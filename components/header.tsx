@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { APP_NAME } from "@/lib/config";
+import { signOut } from "@/app/actions/auth";
+import type { Profile } from "@/lib/types";
+
+export function Header({ profile }: { profile: Profile | null }) {
+  const home =
+    profile?.role === "seller"
+      ? "/seller/dashboard"
+      : profile?.role === "buyer"
+        ? "/buyer/post"
+        : "/";
+
+  return (
+    <header className="border-b border-[var(--line)] bg-[var(--paper)]/90 backdrop-blur">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4">
+        <Link href={home} className="font-serif text-xl tracking-tight text-[var(--ink)]">
+          {APP_NAME}
+        </Link>
+        <nav className="flex items-center gap-3 text-sm">
+          {profile ? (
+            <>
+              {profile.role === "seller" && (
+                <Link className="text-[var(--muted)] hover:text-[var(--ink)]" href="/seller/dashboard">
+                  Leads
+                </Link>
+              )}
+              {profile.role === "buyer" && (
+                <Link className="text-[var(--muted)] hover:text-[var(--ink)]" href="/buyer/post">
+                  Post a Need
+                </Link>
+              )}
+              <span className="hidden text-[var(--muted)] sm:inline">
+                {profile.company_name}
+              </span>
+              <form action={signOut}>
+                <button type="submit" className="rounded-full border border-[var(--line)] px-3 py-1 text-[var(--ink)]">
+                  Sign out
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-full bg-[var(--ink)] px-4 py-1.5 text-[var(--paper)]"
+            >
+              Login
+            </Link>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}

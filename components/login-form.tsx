@@ -1,0 +1,101 @@
+"use client";
+
+import { useState } from "react";
+import { sendOtp, verifyOtp } from "@/app/actions/auth";
+import { DEMO_OTP } from "@/lib/config";
+import { DEMO_LOGINS } from "@/lib/seed";
+
+export function LoginForm() {
+  const [email, setEmail] = useState("seller-t1@demo.test");
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSend(formData: FormData) {
+    setPending(true);
+    setError(null);
+    const result = await sendOtp(formData);
+    setPending(false);
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
+    setSent(true);
+  }
+
+  async function onVerify(formData: FormData) {
+    setPending(true);
+    setError(null);
+    const result = await verifyOtp(formData);
+    if (result && "error" in result) {
+      setPending(false);
+      setError(result.error);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6 shadow-sm">
+      <p className="mb-4 text-sm text-[var(--muted)]">
+        Email OTP. Local demo code is {DEMO_OTP}. Use only synthetic @demo.test addresses.
+      </p>
+      <div className="mb-5 flex flex-wrap gap-2">
+        {DEMO_LOGINS.map((login) => (
+          <button
+            key={login.email}
+            type="button"
+            onClick={() => {
+              setEmail(login.email);
+              setSent(false);
+            }}
+            className="rounded-full border border-[var(--line)] px-3 py-1 text-xs text-[var(--ink)]"
+          >
+            {login.label}
+          </button>
+        ))}
+      </div>
+
+      {!sent ? (
+        <form action={onSend} className="flex flex-col gap-3">
+          <label className="text-sm">
+            Email
+            <input
+              name="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2"
+            />
+          </label>
+          <button
+            disabled={pending}
+            className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)] disabled:opacity-60"
+          >
+            {pending ? "Sending…" : "Send code"}
+          </button>
+        </form>
+      ) : (
+        <form action={onVerify} className="flex flex-col gap-3">
+          <input type="hidden" name="email" value={email} />
+          <p className="text-sm text-[var(--muted)]">Code sent to {email}</p>
+          <label className="text-sm">
+            One-time code
+            <input
+              name="token"
+              required
+              defaultValue={DEMO_OTP}
+              className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 tracking-widest"
+            />
+          </label>
+          <button
+            disabled={pending}
+            className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)] disabled:opacity-60"
+          >
+            {pending ? "Checking…" : "Verify"}
+          </button>
+        </form>
+      )}
+      {error && <p className="mt-3 text-sm text-red-800">{error}</p>}
+    </div>
+  );
+}

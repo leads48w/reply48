@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { ChatStub } from "@/components/chat-stub";
+import { UnlockButton } from "@/components/unlock-button";
+import { PageShell } from "@/components/page-shell";
+import { getSessionProfile } from "@/lib/auth";
+import { MAX_UNLOCKS_PER_LEAD } from "@/lib/config";
+import { maskEmail, maskPhone } from "@/lib/mask";
+import { matchLabel, passesHardFilters, scoreLead } from "@/lib/matching";
+import { getStore } from "@/lib/store";
+
+export const instant = false;
+export const metadata: Metadata = { title: "Lead" };
+
+export default async function LeadDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const profile = await getSessionProfile();
+  if (!profile) redirect("/login");
+  if (profile.role !== "seller") redirect("/buyer/post");
+
+  const store = await getStore();
+  const lead = store.leads.find((l) => l.id === id);
+  if (!lead) notFound();
+
+  const unlocksForLead = store.unlocks.filter((u) => u.lead_id === id);
+  const myUnlock = unlocksForLead.find((u) => u.seller_id === profile.id);
+  const unlocked = Boolean(myUnlock);
+  const contact = store.contacts.find((c) => c.lead_id === id);
+  const messages = store.messages.filter((m) => m.lead_id === id);
+  const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
+  const computed = scoreLead(lead, profile, sellerUnlocks);
+  const label = matchLabel(computed);
+  const tier0 = profile.verified_status === "Tier 0 Explore";
+  const capped = !unlocked && unlocksForLead.length >= MAX_UNLOCKS_PER_LEAD;
+  const visible = passesHardFilters(lead, profile) && label;
+
+  return (
+    <PageShell>
+      <p className="text-sm text-[var(--muted)]">{lead.buyer_company}</p>
+      <h1 className="mt-1 font-serif text-3xl">{lead.product}</h1>
+      {visible && (
+        <p className="mt-2 text-sm">
+          {label} · score {computed}
+        </p>
+      )}
+
+      <dl className="mt-6 grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 sm:grid-cols-2">
+        <Row label="HS code" value={lead.hs_code} />
+        <Row label="Quantity" value={`${lead.quantity} ${lead.unit}`} />
+        <Row label="Country" value={lead.country} />
+        <Row label="Port" value={lead.port} />
+        <Row label="Payment terms" value={lead.payment_terms} />
+        <Row label="Supplier country allowed" value={lead.supplier_country_allowed} />
+        <Row label="Status" value={lead.status} />
+        <Row
+          label="Contact"
+          value={
+            unlocked && contact
+              ? `${contact.desk_label} · ${contact.email} · ${contact.phone}`
+              : contact
+                ? `${contact.desk_label} · ${maskEmail(contact.email)} · ${maskPhone(contact.phone)}`
+                : "masked"
+          }
+        />
+      </dl>
+
+      <p className="mt-4 text-sm text-[var(--muted)]">
+        Cap: max {MAX_UNLOCKS_PER_LEAD} sellers can unlock one lead. Unlocks used:{" "}
+        {unlocksForLead.length}.
+      </p>
+
+      {!unlocked && <UnlockButton leadId={lead.id} disabled={capped} />}
+
+      {tier0 && !unlocked && (
+        <p className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
+          verification needed at first unlock
+        </p>
+      )}
+
+      {capped && (
+        <p className="mt-3 text-sm text-red-800">This lead has reached the unlock cap.</p>
+      )}
+
+      {unlocked && (
+        <div className="mt-8 space-y-4">
+          <p className="text-sm text-[var(--accent)]">Unlocked. Synthetic contact is visible.</p>
+          <ChatStub leadId={lead.id} messages={messages} />
+        </div>
+      )}
+    </PageShell>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[11px] uppercase tracking-wide text-[var(--muted)]">{label}</dt>
+      <dd className="mt-0.5">{value}</dd>
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { LeadCard } from "@/components/lead-card";
+import { PageShell } from "@/components/page-shell";
+import { getSessionProfile } from "@/lib/auth";
+import { MAX_UNLOCKS_PER_LEAD } from "@/lib/config";
+import { creditsLeft } from "@/lib/credits";
+import { matchLeadsForSeller } from "@/lib/matching";
+import { getStore } from "@/lib/store";
+
+export const instant = false;
+export const metadata: Metadata = { title: "Seller dashboard" };
+
+export default async function SellerDashboardPage() {
+  const profile = await getSessionProfile();
+  if (!profile) redirect("/login");
+  if (!profile.role) redirect("/role");
+  if (profile.role !== "seller") redirect("/buyer/post");
+
+  const store = await getStore();
+  const unlockCountByLead: Record<string, number> = {};
+  for (const u of store.unlocks) {
+    unlockCountByLead[u.lead_id] = (unlockCountByLead[u.lead_id] ?? 0) + 1;
+  }
+  const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
+  const matches = matchLeadsForSeller(
+    store.leads,
+    profile,
+    unlockCountByLead,
+    sellerUnlocks,
+  );
+  const credits = creditsLeft(profile.id, store.unlocks);
+
+  return (
+    <PageShell>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl">Matched leads</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Contact is masked until unlock. Cap: max {MAX_UNLOCKS_PER_LEAD} sellers can
+            unlock one lead.
+          </p>
+        </div>
+        <p className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--paper)]">
+          Credits left: {credits}
+        </p>
+      </div>
+      {profile.verified_status === "Tier 0 Explore" && (
+        <p className="mb-6 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
+          Browse masked leads. Unlock is blocked: verification needed at first unlock.
+        </p>
+      )}
+      {matches.length === 0 ? (
+        <p className="text-[var(--muted)]">No leads pass the hard filters and score floor.</p>
+      ) : (
+        <div className="grid gap-4">
+          {matches.map((lead) => (
+            <LeadCard key={lead.id} lead={lead} />
+          ))}
+        </div>
+      )}
+    </PageShell>
+  );
+}

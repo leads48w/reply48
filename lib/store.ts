@@ -1,0 +1,121 @@
+import { mkdir, readFile, writeFile } from "fs/promises";
+import path from "path";
+import { createSeedStore } from "./seed";
+import type {
+  ChatMessage,
+  DemoStore,
+  Lead,
+  Profile,
+  Unlock,
+} from "./types";
+
+const STORE_PATH = path.join(process.cwd(), "data", "demo-store.json");
+
+let writeQueue: Promise<void> = Promise.resolve();
+
+async function readStore(): Promise<DemoStore> {
+  try {
+    const raw = await readFile(STORE_PATH, "utf8");
+    return JSON.parse(raw) as DemoStore;
+  } catch {
+    const seed = createSeedStore();
+    await persist(seed);
+    return seed;
+  }
+}
+
+async function persist(store: DemoStore): Promise<void> {
+  await mkdir(path.dirname(STORE_PATH), { recursive: true });
+  await writeFile(STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+}
+
+async function mutate<T>(fn: (store: DemoStore) => T): Promise<T> {
+  let result!: T;
+  writeQueue = writeQueue.then(async () => {
+    const store = await readStore();
+    result = fn(store);
+    await persist(store);
+  });
+  await writeQueue;
+  return result;
+}
+
+export async function getStore(): Promise<DemoStore> {
+  return readStore();
+}
+
+export async function getProfileById(id: string): Promise<Profile | null> {
+  const store = await readStore();
+  return store.profiles.find((p) => p.id === id) ?? null;
+}
+
+export async function getProfileByEmail(email: string): Promise<Profile | null> {
+  const store = await readStore();
+  return store.profiles.find((p) => p.email === email.toLowerCase()) ?? null;
+}
+
+export async function upsertProfile(profile: Profile): Promise<Profile> {
+  return mutate((store) => {
+    const idx = store.profiles.findIndex((p) => p.id === profile.id);
+    if (idx >= 0) store.profiles[idx] = profile;
+    else store.profiles.push(profile);
+    return profile;
+  });
+}
+
+export async function setPendingOtp(email: string, code: string): Promise<void> {
+  await mutate((store) => {
+    store.pendingOtps[email.toLowerCase()] = code;
+  });
+}
+
+export async function consumePendingOtp(email: string): Promise<string | null> {
+  return mutate((store) => {
+    const key = email.toLowerCase();
+    const code = store.pendingOtps[key] ?? null;
+    delete store.pendingOtps[key];
+    return code;
+  });
+}
+
+export async function peekPendingOtp(email: string): Promise<string | null> {
+  const store = await readStore();
+  return store.pendingOtps[email.toLowerCase()] ?? null;
+}
+
+export async function insertLead(lead: Lead): Promise<Lead> {
+  return mutate((store) => {
+    store.leads.unshift(lead);
+    store.contacts.push({
+      lead_id: lead.id,
+      desk_label: `${lead.buyer_company} desk`,
+      email: `buyer-${lead.id.slice(-2)}@demo.test`,
+      phone: "+00 111 000 0099",
+    });
+    return lead;
+  });
+}
+
+export async function insertUnlock(unlock: Unlock): Promise<Unlock> {
+  return mutate((store) => {
+    store.unlocks.push(unlock);
+    return unlock;
+  });
+}
+
+export async function insertMessage(message: ChatMessage): Promise<ChatMessage> {
+  return mutate((store) => {
+    store.messages.push(message);
+    return message;
+  });
+}
+
+export async function setUnlockReply(
+  unlockId: string,
+  reply_status: Unlock["reply_status"],
+): Promise<void> {
+  await mutate((store) => {
+    const row = store.unlocks.find((u) => u.id === unlockId);
+    if (row) row.reply_status = reply_status;
+  });
+}
