@@ -31,6 +31,7 @@ export function NeedForm() {
         <Field name="unit" label="Unit" defaultValue="ton" />
       </div>
       <Field name="country" label="Country" defaultValue="Australia" />
+      <p className="text-sm text-[var(--muted)]">Enter delivery terms such as FOB with the port.</p>
       <Field name="port" label="Port" defaultValue="Port AUS-01" />
       <label className="text-sm">
         Payment terms
@@ -58,7 +59,7 @@ export function NeedForm() {
       {result && (
         <div className="rounded-xl border border-[var(--line)] bg-[var(--wash)] p-4 text-sm">
           <p className="font-medium">
-            {result.verified ? "Verified" : "Needs fix"}
+            {result.verified ? "Verified · lead saved" : "Needs fix"}
           </p>
           <ul className="mt-2 space-y-1 text-[var(--muted)]">
             <li>HS format: {result.hsValid ? "valid" : "invalid"}</li>
@@ -89,6 +90,8 @@ function Field({
         name={name}
         type={type}
         defaultValue={defaultValue}
+        step={type === "number" ? "any" : undefined}
+        required
         className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2"
       />
     </label>

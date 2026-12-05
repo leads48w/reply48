@@ -19,17 +19,17 @@ export type NeedCheck = {
 const HS_FORMAT = /^\d{4,6}$/;
 
 export function normalizeHs(hs: string): string {
-  return hs.replace(/\D/g, "");
+  return hs.replace(/[.\s-]/g, "");
 }
 
 export function checkNeed(input: NeedInput): NeedCheck {
   const hsValid = HS_FORMAT.test(normalizeHs(input.hs_code));
-  const quantityPresent = Number(input.quantity) > 0 && Boolean(input.unit.trim());
-  const termsPresent = Boolean(input.payment_terms.trim());
+  const quantityPresent = Number.isFinite(Number(input.quantity)) && Number(input.quantity) > 0 && Boolean(input.unit.trim());
+  const termsPresent = ["TT", "LC"].includes(input.payment_terms.trim());
   return {
     hsValid,
     quantityPresent,
     termsPresent,
-    verified: hsValid && quantityPresent && termsPresent,
+    verified: hsValid && quantityPresent && termsPresent && Boolean(input.product && input.country && input.port && input.supplier_country_allowed),
   };
 }

@@ -17,7 +17,7 @@ export function Header({ profile }: { profile: Profile | null }) {
         <Link href={home} className="font-serif text-xl tracking-tight text-[var(--ink)]">
           {APP_NAME}
         </Link>
-        <nav className="flex items-center gap-3 text-sm">
+        <nav className="flex flex-wrap items-center justify-end gap-3 text-sm">
           {profile ? (
             <>
               {profile.role === "seller" && (
@@ -30,6 +30,9 @@ export function Header({ profile }: { profile: Profile | null }) {
                   Post a Need
                 </Link>
               )}
+              {profile.role === "seller" && <Link href="/wallet">Wallet</Link>}
+              {profile.role && <Link href="/verify">Verify</Link>}
+              <Link href="/profile">Profile</Link>
               <span className="hidden text-[var(--muted)] sm:inline">
                 {profile.company_name}
               </span>

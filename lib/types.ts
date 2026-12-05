@@ -1,6 +1,6 @@
 export type Role = "buyer" | "seller";
 
-export type VerifiedStatus = "Tier 1 Verified" | "Tier 0 Explore" | "Unverified";
+export type VerifiedStatus = "Tier 1 Verified" | "Tier 0 Explore" | "Unverified" | "Verified" | "Needs fix";
 
 export type Profile = {
   id: string;

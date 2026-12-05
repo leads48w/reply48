@@ -32,7 +32,7 @@ function scoreSellerSpeed(unlockCount: number): number {
 }
 
 export function allowsIndia(supplierCountryAllowed: string): boolean {
-  return supplierCountryAllowed.toLowerCase().includes("india");
+  return supplierCountryAllowed.split(/[,;|]/).some((country) => country.trim().toLowerCase() === "india");
 }
 
 /** Hard filters first. Crude 151311 is not treated as exact for refined 151319. */
@@ -41,7 +41,7 @@ export function passesHardFilters(lead: Lead, seller: Profile): boolean {
   const shipsThere = seller.ship_countries.includes(lead.country);
   const termsOk = seller.accepted_terms.includes(lead.payment_terms);
   const originOk = allowsIndia(lead.supplier_country_allowed);
-  return hsExact && shipsThere && termsOk && originOk;
+  return lead.status !== "closed" && hsExact && shipsThere && termsOk && originOk;
 }
 
 /**

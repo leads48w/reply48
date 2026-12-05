@@ -1,0 +1,86 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { buyCredits } from "@/app/actions/billing";
+import { PageShell } from "@/components/page-shell";
+import { requireProfile } from "@/lib/auth";
+import { getStore } from "@/lib/store";
+import { grantedCredits, stripe } from "@/lib/stripe";
+
+type InvoicePreview = {
+  subtotal: number;
+  amount_due: number;
+  total_pretax_credit_amounts?: { amount: number; type: string }[];
+};
+
+const rupees = (amount: number) => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR",
+}).format(amount / 100);
+
+async function preview(customer: string): Promise<InvoicePreview | null> {
+  const subscriptions = await stripe<{ data: { id: string; metadata: { reply48?: string } }[] }>("subscriptions", {
+    fields: { customer, status: "active" },
+  });
+  const subscription = subscriptions.data.find((item) => item.metadata.reply48 === "true");
+  if (!subscription) return null;
+  return stripe("invoices/create_preview", { method: "POST", fields: { customer, subscription: subscription.id } });
+}
+
+export default async function WalletPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+  const profile = await requireProfile();
+  if (profile.role !== "seller") redirect(profile.role ? "/buyer/post" : "/role");
+  const store = await getStore();
+  const unlocks = store.unlocks.filter((unlock) => unlock.seller_id === profile.id)
+    .sort((a, b) => b.unlocked_at.localeCompare(a.unlocked_at));
+  const [grants, invoice] = await Promise.all([
+    grantedCredits(profile).catch(() => null),
+    profile.stripe_customer_id ? preview(profile.stripe_customer_id).catch(() => null) : null,
+  ]);
+  const checkout = (await searchParams).checkout;
+  const title = (id: string) => {
+    const lead = store.leads.find((item) => item.id === id);
+    return lead ? `${lead.product} · HS ${lead.hs_code}` : "Lead";
+  };
+  const invoiceCredits = invoice?.total_pretax_credit_amounts
+    ?.filter((entry) => entry.type === "credit_balance_transaction")
+    .reduce((total, entry) => total + entry.amount, 0) ?? 0;
+
+  return (
+    <PageShell>
+      <h1 className="font-serif text-3xl">Wallet</h1>
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <section className="rounded-2xl border p-5">
+          <h2 className="font-medium">Credits left</h2>
+          <p className="my-2 text-3xl">{grants === null ? "Unavailable" : Math.max(0, grants - unlocks.length)}</p>
+          <p className="mb-3 text-sm">Stripe Billing grants including returns · {grants ?? "Unavailable"}</p>
+          {profile.verified_status === "Tier 1 Verified" ? (
+            <form action={buyCredits}><button className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)]">Buy 10 credits · ₹1,490</button></form>
+          ) : <Link className="underline" href="/verify">Verify to buy credits and unlock</Link>}
+          {checkout === "paid" && <p className="mt-3 text-sm">Checkout complete. Refresh to check for the verified Stripe grant.</p>}
+          {checkout === "unavailable" && <p className="mt-3 text-sm" role="alert">Test Checkout is unavailable. Check billing setup and retry.</p>}
+        </section>
+        <section className="rounded-2xl border p-5">
+          <h2 className="font-medium">Stripe invoice preview</h2>
+          {invoice ? <dl className="mt-3 grid grid-cols-2 gap-2">
+            <dt>Metered usage</dt><dd>{rupees(invoice.subtotal)}</dd>
+            <dt>Billing credits applied</dt><dd>−{rupees(invoiceCredits)}</dd>
+            <dt>Amount due</dt><dd>{rupees(invoice.amount_due)}</dd>
+          </dl> : <p className="mt-3 text-sm">Preview unavailable. Stripe may still be processing billing updates.</p>}
+        </section>
+        <section className="rounded-2xl border p-5">
+          <h2 className="font-medium">Unlock history</h2>
+          {unlocks.length ? <ul className="mt-3 space-y-2">{unlocks.map((unlock) => (
+            <li key={unlock.id}><Link className="underline" href={`/leads/${unlock.lead_id}`}>{title(unlock.lead_id)}</Link>
+              {" · "}{!unlock.stripe_meter_event_id ? "Payment pending" : unlock.refund_pending ? "Credit return pending" : unlock.reply_status === "none" ? "Awaiting reply" : unlock.reply_status}
+            </li>
+          ))}</ul> : <p className="mt-3 text-sm">No unlocks yet.</p>}
+        </section>
+        <section className="rounded-2xl border p-5">
+          <h2 className="font-medium">Refunds</h2>
+          {unlocks.some((unlock) => unlock.refund_grant_id)
+            ? <ul className="mt-3 space-y-2">{unlocks.filter((unlock) => unlock.refund_grant_id).map((unlock) => <li key={unlock.id}>{title(unlock.lead_id)} · 1 credit returned</li>)}</ul>
+            : <p className="mt-3 text-sm">No credits returned yet.</p>}
+        </section>
+      </div>
+    </PageShell>
+  );
+}
