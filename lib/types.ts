@@ -12,6 +12,7 @@ export type Profile = {
   seller_hs_codes: string[];
   ship_countries: string[];
   accepted_terms: string[];
+  stripe_customer_id?: string | null;
 };
 
 export type Lead = {
@@ -35,7 +36,10 @@ export type Unlock = {
   seller_id: string;
   lead_id: string;
   stripe_meter_event_id: string | null;
-  reply_status: "none" | "replied";
+  reply_status: "none" | "replied" | "refunded";
+  refund_grant_id?: string | null;
+  refund_pending?: boolean;
+  refund_started_at?: string | null;
   unlocked_at: string;
 };
 

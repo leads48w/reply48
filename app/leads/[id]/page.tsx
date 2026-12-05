@@ -13,9 +13,10 @@ export const instant = false;
 export const metadata: Metadata = { title: "Lead" };
 
 export default async function LeadDetailPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ refund?: string }>;
 }) {
   const { id } = await params;
   const profile = await getSessionProfile();
@@ -28,15 +29,18 @@ export default async function LeadDetailPage({
 
   const unlocksForLead = store.unlocks.filter((u) => u.lead_id === id);
   const myUnlock = unlocksForLead.find((u) => u.seller_id === profile.id);
-  const unlocked = Boolean(myUnlock);
+  const unlocked = Boolean(myUnlock?.stripe_meter_event_id);
   const contact = store.contacts.find((c) => c.lead_id === id);
-  const messages = store.messages.filter((m) => m.lead_id === id);
+
   const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
   const computed = scoreLead(lead, profile, sellerUnlocks);
   const label = matchLabel(computed);
   const tier0 = profile.verified_status === "Tier 0 Explore";
-  const capped = !unlocked && unlocksForLead.length >= MAX_UNLOCKS_PER_LEAD;
+  const capped = !myUnlock && unlocksForLead.length >= MAX_UNLOCKS_PER_LEAD;
   const visible = passesHardFilters(lead, profile) && label;
+
+  if (!visible && !myUnlock) notFound();
+  const refundError = (await searchParams).refund === "retry";
 
   return (
     <PageShell>
@@ -85,10 +89,10 @@ export default async function LeadDetailPage({
         <p className="mt-3 text-sm text-red-800">This lead has reached the unlock cap.</p>
       )}
 
-      {unlocked && (
+      {unlocked && myUnlock && (
         <div className="mt-8 space-y-4">
           <p className="text-sm text-[var(--accent)]">Unlocked. Synthetic contact is visible.</p>
-          <ChatStub leadId={lead.id} messages={messages} />
+          <ChatStub unlock={myUnlock} refundError={refundError} />
         </div>
       )}
     </PageShell>

@@ -29,7 +29,7 @@ export default async function SellerDashboardPage() {
     unlockCountByLead,
     sellerUnlocks,
   );
-  const credits = creditsLeft(profile.id, store.unlocks);
+  const credits = await creditsLeft(profile, store.unlocks).catch(() => null);
 
   return (
     <PageShell>
@@ -42,7 +42,7 @@ export default async function SellerDashboardPage() {
           </p>
         </div>
         <p className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--paper)]">
-          Credits left: {credits}
+          Credits left: {credits ?? "Unavailable"}
         </p>
       </div>
       {profile.verified_status === "Tier 0 Explore" && (

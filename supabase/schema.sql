@@ -65,3 +65,28 @@ end;
 $$;
 revoke all on function public.post_verified_need(jsonb) from public, anon, authenticated;
 grant execute on function public.post_verified_need(jsonb) to service_role;
+
+alter table unlocks add column if not exists refund_grant_id text;
+alter table unlocks add column if not exists refund_pending boolean not null default false;
+alter table unlocks add column if not exists refund_started_at timestamptz;
+
+create or replace function public.reserve_unlock(seller uuid, lead uuid, credit_limit int)
+returns unlocks language plpgsql set search_path = public as $$
+declare reservation unlocks;
+begin
+  perform 1 from profiles where id = seller and role = 'seller' and verified_status = 'Tier 1 Verified' for update;
+  if not found then raise exception 'Seller verification is needed.'; end if;
+  perform 1 from leads where id = lead and status <> 'closed' for update;
+  if not found then raise exception 'Lead is unavailable.'; end if;
+  select * into reservation from unlocks where seller_id = seller and lead_id = lead;
+  if found then return reservation; end if;
+  if (select count(*) from unlocks where lead_id = lead) >= 3
+    then raise exception 'This lead has reached its three-seller limit.'; end if;
+  if (select count(*) from unlocks where seller_id = seller) >= credit_limit
+    then raise exception 'No credits left. Buy credits in Wallet.'; end if;
+  insert into unlocks (seller_id, lead_id) values (seller, lead) returning * into reservation;
+  return reservation;
+end;
+$$;
+revoke all on function public.reserve_unlock(uuid, uuid, int) from public, anon, authenticated;
+grant execute on function public.reserve_unlock(uuid, uuid, int) to service_role;

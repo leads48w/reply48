@@ -1,7 +1,7 @@
-import { STARTING_CREDITS } from "./config";
-import type { Unlock } from "./types";
+import { grantedCredits } from "./stripe";
+import type { Profile, Unlock } from "./types";
 
-export function creditsLeft(sellerId: string, unlocks: Unlock[]): number {
-  const used = unlocks.filter((u) => u.seller_id === sellerId).length;
-  return Math.max(0, STARTING_CREDITS - used);
+export async function creditsLeft(profile: Profile, unlocks: Unlock[]): Promise<number> {
+  const used = unlocks.filter((u) => u.seller_id === profile.id).length;
+  return Math.max(0, await grantedCredits(profile) - used);
 }

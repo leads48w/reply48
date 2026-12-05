@@ -3,11 +3,9 @@ import path from "path";
 import { database } from "./supabase/admin";
 import { createSeedStore } from "./seed";
 import type {
-  ChatMessage,
   DemoStore,
   Lead,
   Profile,
-  Unlock,
 } from "./types";
 
 const STORE_PATH = path.join(process.cwd(), "data", "demo-store.json");
@@ -116,26 +114,3 @@ export async function insertLead(lead: Lead): Promise<Lead> {
   });
 }
 
-export async function insertUnlock(unlock: Unlock): Promise<Unlock> {
-  return mutate((store) => {
-    store.unlocks.push(unlock);
-    return unlock;
-  });
-}
-
-export async function insertMessage(message: ChatMessage): Promise<ChatMessage> {
-  return mutate((store) => {
-    store.messages.push(message);
-    return message;
-  });
-}
-
-export async function setUnlockReply(
-  unlockId: string,
-  reply_status: Unlock["reply_status"],
-): Promise<void> {
-  await mutate((store) => {
-    const row = store.unlocks.find((u) => u.id === unlockId);
-    if (row) row.reply_status = reply_status;
-  });
-}
