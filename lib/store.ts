@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { database } from "./supabase/admin";
 import { createSeedStore } from "./seed";
 import type {
   ChatMessage,
@@ -17,7 +18,8 @@ async function readStore(): Promise<DemoStore> {
   try {
     const raw = await readFile(STORE_PATH, "utf8");
     return JSON.parse(raw) as DemoStore;
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     const seed = createSeedStore();
     await persist(seed);
     return seed;
@@ -31,30 +33,62 @@ async function persist(store: DemoStore): Promise<void> {
 
 async function mutate<T>(fn: (store: DemoStore) => T): Promise<T> {
   let result!: T;
-  writeQueue = writeQueue.then(async () => {
+  const write = writeQueue.then(async () => {
     const store = await readStore();
     result = fn(store);
     await persist(store);
   });
-  await writeQueue;
+  writeQueue = write.catch(() => {});
+  await write;
   return result;
 }
 
 export async function getStore(): Promise<DemoStore> {
-  return readStore();
+  const db = database();
+  if (!db) return readStore();
+  const [leads, unlocks, contacts] = await Promise.all([
+    db.from("leads").select("*").order("created_at", { ascending: false }),
+    db.from("unlocks").select("*"),
+    db.from("contacts").select("*"),
+  ]);
+  for (const result of [leads, unlocks, contacts]) {
+    if (result.error) throw new Error(result.error.message);
+  }
+  return {
+    profiles: [], pendingOtps: {}, messages: [],
+    leads: leads.data!, unlocks: unlocks.data!, contacts: contacts.data!,
+  };
 }
 
 export async function getProfileById(id: string): Promise<Profile | null> {
+  const db = database();
+  if (db) {
+    const { data, error } = await db.from("profiles").select("*").eq("id", id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  }
   const store = await readStore();
   return store.profiles.find((p) => p.id === id) ?? null;
 }
 
 export async function getProfileByEmail(email: string): Promise<Profile | null> {
+  const db = database();
+  if (db) {
+    const { data, error } = await db.from("profiles").select("*").eq("email", email.toLowerCase()).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  }
   const store = await readStore();
   return store.profiles.find((p) => p.email === email.toLowerCase()) ?? null;
 }
 
 export async function upsertProfile(profile: Profile): Promise<Profile> {
+  const db = database();
+  if (db) {
+    const { data, error } = await db.from("profiles").upsert(profile).select().single();
+    if (error) throw new Error(error.message);
+    return data;
+  }
   return mutate((store) => {
     const idx = store.profiles.findIndex((p) => p.id === profile.id);
     if (idx >= 0) store.profiles[idx] = profile;
@@ -63,27 +97,13 @@ export async function upsertProfile(profile: Profile): Promise<Profile> {
   });
 }
 
-export async function setPendingOtp(email: string, code: string): Promise<void> {
-  await mutate((store) => {
-    store.pendingOtps[email.toLowerCase()] = code;
-  });
-}
-
-export async function consumePendingOtp(email: string): Promise<string | null> {
-  return mutate((store) => {
-    const key = email.toLowerCase();
-    const code = store.pendingOtps[key] ?? null;
-    delete store.pendingOtps[key];
-    return code;
-  });
-}
-
-export async function peekPendingOtp(email: string): Promise<string | null> {
-  const store = await readStore();
-  return store.pendingOtps[email.toLowerCase()] ?? null;
-}
-
 export async function insertLead(lead: Lead): Promise<Lead> {
+  const db = database();
+  if (db) {
+    const { error } = await db.rpc("post_verified_need", { need: lead });
+    if (error) throw new Error(error.message);
+    return lead;
+  }
   return mutate((store) => {
     store.leads.unshift(lead);
     store.contacts.push({

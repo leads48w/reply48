@@ -37,3 +37,31 @@ create table if not exists unlocks (
   unlocked_at timestamptz not null default now(),
   unique (seller_id, lead_id)
 );
+
+alter table profiles add column if not exists stripe_customer_id text unique;
+
+create table if not exists contacts (
+  lead_id uuid primary key references leads (id) on delete cascade,
+  desk_label text not null,
+  email text not null,
+  phone text not null
+);
+
+alter table profiles enable row level security;
+alter table leads enable row level security;
+alter table unlocks enable row level security;
+alter table contacts enable row level security;
+
+create or replace function public.post_verified_need(need jsonb)
+returns void language plpgsql set search_path = public as $$
+declare new_lead leads;
+begin
+  new_lead := jsonb_populate_record(null::leads, need);
+  insert into leads select (new_lead).*;
+  insert into contacts (lead_id, desk_label, email, phone)
+  values (new_lead.id, new_lead.buyer_company || ' desk',
+          'buyer-' || left(new_lead.id::text, 8) || '@demo.test', '+00 111 000 0099');
+end;
+$$;
+revoke all on function public.post_verified_need(jsonb) from public, anon, authenticated;
+grant execute on function public.post_verified_need(jsonb) to service_role;

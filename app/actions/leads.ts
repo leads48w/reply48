@@ -28,8 +28,8 @@ export async function postNeed(formData: FormData) {
   };
 
   const check = checkNeed(input);
-  if (!input.product || !input.country || !input.port || !input.supplier_country_allowed) {
-    return { error: "Fill every field.", check };
+  if (!check.verified || !input.product || !input.country || !input.port || !input.supplier_country_allowed) {
+    return { error: "Fix the need details before publishing.", check };
   }
 
   const lead: Lead = {
@@ -44,7 +44,7 @@ export async function postNeed(formData: FormData) {
     payment_terms: input.payment_terms,
     supplier_country_allowed: input.supplier_country_allowed,
     match_score: 0,
-    status: check.verified ? "open" : "open",
+    status: "open",
     created_at: new Date().toISOString(),
   };
 

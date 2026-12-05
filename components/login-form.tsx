@@ -77,13 +77,13 @@ export function LoginForm() {
       ) : (
         <form action={onVerify} className="flex flex-col gap-3">
           <input type="hidden" name="email" value={email} />
-          <p className="text-sm text-[var(--muted)]">Code sent to {email}</p>
+          <p className="text-sm text-[var(--muted)]">{email.endsWith("@demo.test") ? "Use the demo code" : "Check your test inbox"}</p>
           <label className="text-sm">
             One-time code
             <input
               name="token"
               required
-              defaultValue={DEMO_OTP}
+              defaultValue={email.endsWith("@demo.test") ? DEMO_OTP : ""}
               className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 tracking-widest"
             />
           </label>

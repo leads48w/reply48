@@ -50,3 +50,10 @@ insert into leads (
   ('10000000-0005-4000-8000-000000000005', 'Buyer E', 'Textiles', '5208', 5, 'tons', 'USA', 'Port USA-01', 'TT', 'India', 0, 'open', now() - interval '55 hours'),
   ('10000000-0006-4000-8000-000000000006', 'Buyer F', 'Ayurveda products', '3304', 300, 'kg', 'UK', 'Port GBR-01', 'TT', 'India', 0, 'open', now() - interval '70 hours')
 on conflict (id) do nothing;
+
+insert into contacts (lead_id, desk_label, email, phone)
+select id, buyer_company || ' desk', 'buyer-' || right(id::text, 2) || '@demo.test',
+       '+00 111 000 00' || right(id::text, 2)
+from leads
+where left(id::text, 8) = '10000000'
+on conflict (lead_id) do nothing;
