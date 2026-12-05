@@ -1,44 +1,57 @@
-# Hackathon demo (Prompt A)
+# Reply48
 
-Sellers pay per verified lead that replies, not for a directory listing.
+Pay only for a verified buyer who replies. This prototype uses fictional leads and contacts, format-only verification, and Stripe test mode.
 
-Local app. No domain. No paid services. Stripe is not wired yet. See `PROMPT_B_TODO.md`.
-
-All demo data is fictional and synthetic. Do not add real names, emails, phone numbers, PAN, GST, or IEC.
-
-## Run
+## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:3000
+Open http://localhost:3000. Run `npm run lint` and `npm run build` to check the project.
 
-## Login
+Select **Buyer**, **Seller Tier 0 Explore**, or **Seller Tier 1 Verified** on the login page, then use the displayed demo code. The shared demo accounts are intentionally public and must contain fictional data only. Local mode persists demo data in `data/demo-store.json` and starts with zero credits. A paid unlock requires Supabase and Stripe test mode.
 
-Email OTP. Without Supabase env vars, local demo auth is on.
+## Connect the test services
 
-Synthetic desks:
+1. In the Supabase project `reply48`, run `supabase/schema.sql`, then `supabase/seed.sql` in SQL Editor. This loads six fictional leads and three demo desks (two sellers and one buyer).
+2. Copy `.env.example` to `.env.local`. Set the Supabase project URL, anon key, server-only service role key, and a random `SESSION_SECRET` of at least 32 characters. Set `APP_URL` to the exact app origin.
+3. To exercise Supabase OTP, set `OTP_TEST_INBOX` to a controlled test mailbox and configure the Supabase email template to include `{{ .Token }}`. The inbox stays outside the app profile data. The app uses a fictional profile for the mail test. Demo login remains available independently. OTP signs in the user. The Verify page runs separate prototype checks.
+4. In Stripe test mode, create a **sum** meter with event name `lead_unlock`, customer payload key `stripe_customer_id`, and value key `value`. Create an INR recurring usage-based price for that meter at **₹149 per unit** and copy the price ID into `STRIPE_METERED_PRICE_ID`.
+5. Set `STRIPE_SECRET_KEY` using a test key. Set `STRIPE_WEBHOOK_SECRET` to the signing secret of a test webhook receiving `checkout.session.completed` and `checkout.session.async_payment_succeeded` at `/api/stripe/webhook`. For local testing, Stripe CLI can forward these events to the same path on localhost.
+6. Use Stripe test card `4242 4242 4242 4242`, a future expiry and any test CVC. Use distinct synthetic seller profiles or distinct matched leads for repeated paid runs.
 
-- `seller-t1@demo.test` — Seller Tier 1 Verified (can unlock)
-- `seller-t0@demo.test` — Seller Tier 0 Explore (masked browse, unlock blocked)
-- `buyer@demo.test` — Buyer (post a need)
+## Billing flow
 
-Local one-time code: `424848`
-
-Optional: copy `.env.example` to `.env.local` and set Supabase URL + anon key. Then OTP for non-demo emails goes through Supabase Auth. SQL for Postgres is in `supabase/`.
+1. A Tier 1 seller pays ₹1,490 in Stripe test Checkout for 10 credits.
+2. A signed paid webhook creates the metered subscription and a Stripe Billing credit grant tied to the Checkout session.
+3. Supabase reserves one credit and one of three slots. A successful `lead_unlock` meter request reveals the fictional contact.
+4. **Buyer replies** keeps the credit spent. **Advance 48 hours** simulates the no-reply deadline and issues a one-credit Stripe Billing grant. It does not refund the card.
+5. Wallet derives credits left from Stripe grants minus reserved or metered unlocks. Its invoice preview is fetched from Stripe and can lag behind a newly accepted meter event.
 
 ## Matching
 
-Hard filters first: exact HS code, buyer country in seller ship list, payment terms accepted, supplier country allows India.
+Exact HS code, destination, accepted terms, and allowed supplier country are hard filters. Crude coconut oil `151311` and refined coconut oil `151319` match independently. Score is out of 100 across HS code, quantity, country and port, payment terms, freshness, buyer reply history, and seller speed. Scores of 70+ show **Strong Match** and 50–69 show **Possible**.
 
-Crude HS `151311` is not an exact match for refined `151319`.
+## Deploy to Vercel
 
-Score / 100: HS exact 30, quantity fit 20, country and port 15, payment fit 10, freshness 10, buyer reply history 10, seller speed 5.
+1. In Vercel select **Add New → Project** and import `leads48w/reply48`. Use the repo root and the Next.js preset.
+2. In the project environment variables, add the values in `.env.example`. Use the deployed origin for `APP_URL` and use test accounts and keys. You can set the final origin and webhook secret after Vercel assigns the production URL, then redeploy.
+3. Deploy and copy the production URL. Create the Stripe **test** webhook endpoint at `https://<deployed-host>/api/stripe/webhook`, update the webhook signing secret in Vercel and redeploy. Stripe must be able to reach that route without a Vercel login.
+4. Execute the checklist twice against configured test services and once more at the deployed URL. Check Stripe's event delivery and meter history during the test.
 
-Show 70+ as Strong Match, 50–69 as Possible, hide below 50.
+## End-to-end checklist
 
-Seeded coconut-oil leads match the two fictional sellers. Other seeded HS codes do not.
+1. Open the landing page. Check the headline and floating **Help** button.
+2. Sign in as Buyer and post coconut oil, HS `151311`, 1 ton, Australia, an FOB port entry, TT, and India allowed. The lead should show **Verified**.
+3. Sign in as Tier 1. Confirm matched leads, masked contact and scores. Set only `151311` in the profile and confirm the refined `151319` lead disappears, then restore both codes.
+4. Sign in as Tier 0 and confirm the same matched leads are masked and **Unlock for 1 credit** returns the verification message.
+5. Sign in as Tier 1 and buy the pack with the test card. Refresh Wallet after the webhook and verify exactly 10 credits were added for that session.
+6. Unlock a matched lead. Confirm one meter event and a one-credit decrease, then check the contact and chat.
+7. Select **Buyer replies** and confirm **Replied**, with the credit still spent.
+8. Unlock a second lead and select **Advance 48 hours**. Confirm **Refunded**, one Stripe return grant, and one additional available credit.
+9. Check Wallet for unlock history, the refund, and Stripe invoice usage, credits and amount due. Open **Help** on the landing page, dashboard and lead detail. Check credits, refunds, HS codes, posting, tiers and the unknown-question fallback.
+10. Refresh Wallet and both lead pages. Confirm persisted state and fictional contact data. Confirm repeat webhook delivery for the same session leaves the grant count unchanged.
 
-Unlock cap: max 3 sellers per lead. Contact stays masked until unlock.
+Tax, contact compliance, classification advice, and document verification are outside the prototype. Keep the test Stripe customer dedicated to Reply48 metered usage. Receipt of a test meter request allows contact reveal. Review asynchronous errors in Stripe before relying on a billing run.

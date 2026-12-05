@@ -1,4 +1,4 @@
--- Demo schema. Stripe meter events stay null until Prompt B.
+-- Reply48 synthetic prototype schema.
 
 create table if not exists profiles (
   id uuid primary key,
@@ -90,3 +90,5 @@ end;
 $$;
 revoke all on function public.reserve_unlock(uuid, uuid, int) from public, anon, authenticated;
 grant execute on function public.reserve_unlock(uuid, uuid, int) to service_role;
+
+grant select, insert, update, delete on profiles, leads, unlocks, contacts to service_role;
