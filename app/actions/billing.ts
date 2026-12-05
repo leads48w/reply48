@@ -3,17 +3,18 @@
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { database } from "@/lib/supabase/admin";
-import { PACK_PRICE, stripe, type CheckoutSession } from "@/lib/stripe";
+import { meteredPrice, PACK_PRICE, stripe, type CheckoutSession } from "@/lib/stripe";
 
 export async function buyCredits(): Promise<void> {
   const profile = await requireProfile();
   if (profile.role !== "seller" || profile.verified_status !== "Tier 1 Verified") redirect("/verify");
   const db = database();
   const origin = process.env.APP_URL;
-  if (!db || !origin || !process.env.STRIPE_SECRET_KEY) redirect("/wallet?checkout=unavailable");
+  if (!db || !origin || !process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_")) redirect("/wallet?checkout=unavailable");
 
   let url: string;
   try {
+    meteredPrice();
     let customer = profile.stripe_customer_id;
     if (!customer) {
       const result = await stripe<{ id: string }>("customers", {

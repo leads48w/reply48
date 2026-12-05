@@ -118,4 +118,3 @@ export async function insertLead(lead: Lead): Promise<Lead> {
     return lead;
   });
 }
-
