@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { APP_NAME } from "@/lib/config";
+import { HelpChat } from "@/components/help-chat";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </Suspense>
+        <HelpChat />
       </body>
     </html>
   );
