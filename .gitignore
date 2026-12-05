@@ -36,6 +36,7 @@ yarn-error.log*
 
 # local demo persistence
 /data/demo-store.json
+/data/demo-store.json.tmp
 
 # vercel
 .vercel

@@ -39,7 +39,6 @@ export type Unlock = {
   reply_status: "none" | "replied" | "refunded";
   refund_grant_id?: string | null;
   refund_pending?: boolean;
-  refund_started_at?: string | null;
   unlocked_at: string;
 };
 
@@ -50,21 +49,11 @@ export type SyntheticContact = {
   phone: string;
 };
 
-export type ChatMessage = {
-  id: string;
-  lead_id: string;
-  sender: "buyer" | "seller";
-  body: string;
-  created_at: string;
-};
-
 export type DemoStore = {
   profiles: Profile[];
   leads: Lead[];
   unlocks: Unlock[];
   contacts: SyntheticContact[];
-  messages: ChatMessage[];
-  pendingOtps: Record<string, string>;
 };
 
 export type MatchedLead = Lead & {

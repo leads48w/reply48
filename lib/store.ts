@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readFile, rename, writeFile } from "fs/promises";
 import path from "path";
 import { database } from "./supabase/admin";
 import { createSeedStore } from "./seed";
@@ -18,15 +18,15 @@ async function readStore(): Promise<DemoStore> {
     return JSON.parse(raw) as DemoStore;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    const seed = createSeedStore();
-    await persist(seed);
-    return seed;
+    return createSeedStore();
   }
 }
 
 async function persist(store: DemoStore): Promise<void> {
   await mkdir(path.dirname(STORE_PATH), { recursive: true });
-  await writeFile(STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+  const temporary = `${STORE_PATH}.tmp`;
+  await writeFile(temporary, JSON.stringify(store, null, 2), "utf8");
+  await rename(temporary, STORE_PATH);
 }
 
 async function mutate<T>(fn: (store: DemoStore) => T): Promise<T> {
@@ -53,7 +53,7 @@ export async function getStore(): Promise<DemoStore> {
     if (result.error) throw new Error(result.error.message);
   }
   return {
-    profiles: [], pendingOtps: {}, messages: [],
+    profiles: [],
     leads: leads.data!, unlocks: unlocks.data!, contacts: contacts.data!,
   };
 }
@@ -83,7 +83,12 @@ export async function getProfileByEmail(email: string): Promise<Profile | null> 
 export async function upsertProfile(profile: Profile): Promise<Profile> {
   const db = database();
   if (db) {
-    const { data, error } = await db.from("profiles").upsert(profile).select().single();
+    const { data, error } = await db.from("profiles").upsert({
+      id: profile.id, email: profile.email, role: profile.role,
+      company_name: profile.company_name, country: profile.country,
+      verified_status: profile.verified_status, seller_hs_codes: profile.seller_hs_codes,
+      ship_countries: profile.ship_countries, accepted_terms: profile.accepted_terms,
+    }).select().single();
     if (error) throw new Error(error.message);
     return data;
   }

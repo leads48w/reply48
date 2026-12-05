@@ -68,7 +68,6 @@ grant execute on function public.post_verified_need(jsonb) to service_role;
 
 alter table unlocks add column if not exists refund_grant_id text;
 alter table unlocks add column if not exists refund_pending boolean not null default false;
-alter table unlocks add column if not exists refund_started_at timestamptz;
 
 create or replace function public.reserve_unlock(seller uuid, lead uuid, credit_limit int)
 returns unlocks language plpgsql set search_path = public as $$

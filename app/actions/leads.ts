@@ -126,7 +126,7 @@ export async function advance48Hours(formData: FormData) {
   if (!db || profile.role !== "seller" || !profile.stripe_customer_id) return;
   try {
     const { error: claimError } = await db.from("unlocks").update({
-      refund_pending: true, refund_started_at: new Date().toISOString(),
+      refund_pending: true,
     }).eq("lead_id", leadId).eq("seller_id", profile.id).eq("reply_status", "none")
       .eq("refund_pending", false).not("stripe_meter_event_id", "is", null);
     if (claimError) throw new Error(claimError.message);

@@ -26,7 +26,6 @@ export const DEMO_LOGINS = [
 
 export function createSeedStore(): DemoStore {
   return {
-    pendingOtps: {},
     profiles: [
       {
         id: SEED_PROFILE_IDS.sellerTier1,
@@ -193,6 +192,5 @@ export function createSeedStore(): DemoStore {
         phone: "+00 111 000 0006",
       },
     ],
-    messages: [],
   };
 }
