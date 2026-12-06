@@ -1,3 +1,4 @@
+import { isApproved } from "@/lib/types";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { buyCredits } from "@/app/actions/billing";
@@ -27,7 +28,7 @@ async function preview(customer: string): Promise<InvoicePreview | null> {
 
 export default async function WalletPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const profile = await requireProfile();
-  if (profile.role !== "seller") redirect(profile.role ? "/buyer/post" : "/role");
+  if (!profile.role) redirect("/role");
   const store = await getStore();
   const unlocks = store.unlocks.filter((unlock) => unlock.seller_id === profile.id)
     .sort((a, b) => b.unlocked_at.localeCompare(a.unlocked_at));
@@ -51,8 +52,8 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <section className="rounded-2xl border p-5">
           <h2 className="font-medium">Credits left</h2>
           <p className="my-2 text-3xl">{grants === null ? "Unavailable" : Math.max(0, grants - unlocks.length)}</p>
-          <p className="mb-3 text-sm">Stripe Billing grants including returns · {grants ?? "Unavailable"}</p>
-          {profile.verified_status === "Tier 1 Verified" ? (
+          <p className="mb-3 text-sm">Credits used · {unlocks.filter(row => row.stripe_meter_event_id && !row.refund_grant_id).length}<br />Stripe Billing grants including returns · {grants ?? "Unavailable"}</p>
+          {isApproved(profile) ? (
             <form action={buyCredits}><button className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)]">Buy 10 credits · ₹1,490</button></form>
           ) : <Link className="underline" href="/verify">Verify to buy credits and unlock</Link>}
           {checkout === "paid" && <p className="mt-3 text-sm">Checkout complete. Refresh to check for the verified Stripe grant.</p>}

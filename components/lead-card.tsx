@@ -24,10 +24,11 @@ export function LeadCard({ lead }: { lead: MatchedLead }) {
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         <Item label="HS" value={lead.hs_code} />
-        <Item label="Qty" value={`${lead.quantity} ${lead.unit}`} />
+        {!lead.supplier_profile_id && <Item label="Qty" value={`${lead.quantity} ${lead.unit}`} />}
         <Item label="Country" value={lead.country} />
-        <Item label="Port" value={lead.port} />
+        <Item label={lead.supplier_profile_id ? "Ships to" : "Port"} value={lead.port} />
         <Item label="Terms" value={lead.payment_terms} />
+        <Item label="Unlock spots left" value={String(Math.max(0, 3 - lead.unlock_count))} />
         <Item label="Score" value={String(lead.computed_score)} />
       </dl>
     </Link>

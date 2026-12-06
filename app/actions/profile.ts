@@ -17,7 +17,8 @@ export async function verifyBusiness(form: FormData) {
   const buyerValid = Boolean(company && country &&
     /^[\w.+-]+@demo\.test$/i.test(field(form, "business_email")) &&
     /\.(pdf|png|jpe?g)$/i.test(field(form, "licence")));
-  const sellerValid = Boolean(company && country &&
+  const catalog = field(form, "catalog").split(",").map(code => code.trim());
+  const sellerValid = Boolean(company && country && catalog.every(code => /^\d{4,6}$/.test(code)) &&
     /^[A-Z]{5}\d{4}[A-Z]$/.test(field(form, "pan").toUpperCase()) &&
     /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(field(form, "gstin").toUpperCase()) &&
     /^[A-Z0-9]{10}$/.test(field(form, "iec").toUpperCase()) &&
@@ -27,10 +28,12 @@ export async function verifyBusiness(form: FormData) {
   await upsertProfile({
     ...profile, company_name: company || profile.company_name,
     country: country || profile.country,
+    seller_hs_codes: profile.role === "seller" && sellerValid ? catalog : profile.seller_hs_codes,
     verified_status: profile.role === "buyer"
       ? buyerValid ? "Verified" : "Needs fix"
       : sellerValid ? "Tier 1 Verified" : "Tier 0 Explore",
   });
+  if (profile.role === "buyer" ? buyerValid : sellerValid) redirect("/seller/dashboard");
   redirect("/verify?checked=1");
 }
 

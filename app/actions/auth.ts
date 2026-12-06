@@ -54,11 +54,48 @@ export async function verifyOtp(formData: FormData): Promise<{ error: string } |
 
   await setSession(profile.id);
   if (!profile.role) redirect("/role");
-  redirect(profile.role === "seller" ? "/seller/dashboard" : "/buyer/post");
+  redirect("/seller/dashboard");
 }
 
 export async function signOut(): Promise<void> {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
   redirect("/");
+}
+
+export async function passwordAccount(form: FormData): Promise<{ message: string }> {
+  const email = readEmail(form);
+  const password = String(form.get("password") ?? "");
+  const role = form.get("role");
+  const client = createSupabaseServer();
+  if (!client || !allowedOtpEmail(email)) return { message: "Use the configured test work inbox for this prototype, or choose a demo account below." };
+  if (form.get("mode") === "confirm") {
+    const token = String(form.get("token") ?? "").trim();
+    const { error } = await client.auth.verifyOtp({ email, token, type: "email" });
+    return { message: error ? "That confirmation code is invalid or expired." : "Email confirmed. Sign in with your password." };
+  }
+  if (form.get("mode") === "signup") {
+    if (role !== "seller" && role !== "buyer") return { message: "Select Buyer or Seller." };
+    if (password.length < 8) return { message: "Use at least 8 characters for your password." };
+    const { error } = await client.auth.signUp({ email, password, options: { data: { role } } });
+    if (error) return { message: "Sign-up could not be completed. If you already have an account, sign in." };
+    return { message: "Confirm your work email, then sign in with your password." };
+  }
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error || !data.user.email_confirmed_at) return { message: "Check your email confirmation and sign-in details." };
+  const user = data.user;
+  const alias = `account-${user.id}@auth.invalid`;
+  let profile = await getProfileByEmail(alias);
+  if (!profile) {
+    const selected = user.user_metadata.role;
+    profile = await upsertProfile({
+      id: user.id, email: alias, role: selected === "seller" || selected === "buyer" ? selected : null,
+      company_name: "New desk", country: "India", verified_status: "Tier 0 Explore",
+      seller_hs_codes: [], ship_countries: [], accepted_terms: [],
+    });
+  }
+  await setSession(profile.id);
+  if (!profile.role) redirect("/role");
+  if (profile.company_name === "New desk") redirect("/verify");
+  redirect("/seller/dashboard");
 }

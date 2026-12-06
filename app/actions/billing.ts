@@ -1,5 +1,6 @@
 "use server";
 
+import { isApproved } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { database } from "@/lib/supabase/admin";
@@ -7,7 +8,7 @@ import { meteredPrice, PACK_PRICE, stripe, type CheckoutSession } from "@/lib/st
 
 export async function buyCredits(): Promise<void> {
   const profile = await requireProfile();
-  if (profile.role !== "seller" || profile.verified_status !== "Tier 1 Verified") redirect("/verify");
+  if (!isApproved(profile)) redirect("/verify");
   const db = database();
   const origin = process.env.APP_URL;
   if (!db || !origin || !process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_")) redirect("/wallet?checkout=unavailable");

@@ -1,5 +1,6 @@
 "use server";
 
+import { isApproved } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getStore, insertLead } from "@/lib/store";
@@ -60,11 +61,11 @@ export async function unlockLead(
   const profile = await requireProfile();
   const leadId = String(formData.get("lead_id") ?? "");
 
-  if (profile.role !== "seller") {
+  if (!profile.role) {
     return { error: "Only a seller can unlock a lead." };
   }
 
-  if (profile.verified_status !== "Tier 1 Verified") {
+  if (!isApproved(profile)) {
     return { error: "Verification needed at first unlock." };
   }
   const customer = profile.stripe_customer_id;
@@ -111,7 +112,7 @@ export async function sendBuyerReply(formData: FormData) {
   const profile = await requireProfile();
   const leadId = String(formData.get("lead_id") ?? "");
   const db = database();
-  if (!db || profile.role !== "seller") return;
+  if (!db || !profile.role) return;
   const { error } = await db.from("unlocks").update({ reply_status: "replied" })
     .eq("lead_id", leadId).eq("seller_id", profile.id).eq("reply_status", "none")
     .eq("refund_pending", false).not("stripe_meter_event_id", "is", null);
@@ -123,7 +124,7 @@ export async function advance48Hours(formData: FormData) {
   const profile = await requireProfile();
   const leadId = String(formData.get("lead_id") ?? "");
   const db = database();
-  if (!db || profile.role !== "seller" || !profile.stripe_customer_id) return;
+  if (!db || !profile.role || !profile.stripe_customer_id) return;
   try {
     const { error: claimError } = await db.from("unlocks").update({
       refund_pending: true,

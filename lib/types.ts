@@ -16,6 +16,7 @@ export type Profile = {
 };
 
 export type Lead = {
+  supplier_profile_id?: string | null;
   id: string;
   buyer_company: string;
   product: string;
@@ -61,3 +62,8 @@ export type MatchedLead = Lead & {
   match_label: "Strong Match" | "Possible";
   unlock_count: number;
 };
+
+export function isApproved(profile: Profile) {
+  return profile.role === "buyer" ? profile.verified_status === "Verified" :
+    profile.role === "seller" && profile.verified_status === "Tier 1 Verified";
+}

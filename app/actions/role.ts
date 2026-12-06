@@ -7,7 +7,7 @@ import type { Role } from "@/lib/types";
 
 export async function chooseRole(formData: FormData): Promise<void> {
   const profile = await requireProfile();
-  if (profile.role) redirect(profile.role === "seller" ? "/seller/dashboard" : "/buyer/post");
+  if (profile.role) redirect("/seller/dashboard");
   const role = String(formData.get("role")) as Role;
   if (role !== "buyer" && role !== "seller") {
     redirect("/role");

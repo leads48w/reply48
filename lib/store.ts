@@ -43,7 +43,19 @@ async function mutate<T>(fn: (store: DemoStore) => T): Promise<T> {
 
 export async function getStore(): Promise<DemoStore> {
   const db = database();
-  if (!db) return readStore();
+  if (!db) {
+    const store = await readStore();
+    for (const seller of store.profiles.filter(profile => profile.role === "seller" && profile.verified_status === "Tier 1 Verified")) {
+      store.leads.push({
+        id: seller.id, supplier_profile_id: seller.id, buyer_company: seller.company_name,
+        product: "Supplier catalog", hs_code: seller.seller_hs_codes.join(", "),
+        country: seller.country, port: seller.ship_countries.join(", "), quantity: 0, unit: "",
+        payment_terms: seller.accepted_terms.join(", "), supplier_country_allowed: seller.country,
+        match_score: 0, status: "open", created_at: "2026-12-03T00:00:00Z",
+      });
+    }
+    return store;
+  }
   const [leads, unlocks, contacts] = await Promise.all([
     db.from("leads").select("*").order("created_at", { ascending: false }),
     db.from("unlocks").select("*"),

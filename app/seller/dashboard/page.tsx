@@ -11,11 +11,11 @@ import { getStore } from "@/lib/store";
 export const instant = false;
 export const metadata: Metadata = { title: "Seller dashboard" };
 
-export default async function SellerDashboardPage() {
+export default async function SellerDashboardPage({ searchParams }: { searchParams: Promise<{ country?: string; industry?: string; today?: string }> }) {
   const profile = await getSessionProfile();
   if (!profile) redirect("/login");
   if (!profile.role) redirect("/role");
-  if (profile.role !== "seller") redirect("/buyer/post");
+
 
   const store = await getStore();
   const unlockCountByLead: Record<string, number> = {};
@@ -23,19 +23,22 @@ export default async function SellerDashboardPage() {
     unlockCountByLead[u.lead_id] = (unlockCountByLead[u.lead_id] ?? 0) + 1;
   }
   const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
+  const filters = await searchParams;
   const matches = matchLeadsForSeller(
     store.leads,
     profile,
     unlockCountByLead,
     sellerUnlocks,
-  );
+  ).filter(lead => (!filters.country || lead.country.toLowerCase() === filters.country.toLowerCase()) &&
+    (!filters.industry || (lead.product + " " + lead.hs_code).toLowerCase().includes(filters.industry.toLowerCase())) &&
+    (!filters.today || lead.created_at.slice(0,10) === new Date().toISOString().slice(0,10)));
   const credits = await creditsLeft(profile, store.unlocks).catch(() => null);
 
   return (
     <PageShell>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl">Matched leads</h1>
+          <h1 className="font-serif text-3xl">{profile.role === "buyer" ? "Find sellers" : "Find buyers"}</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Contact is masked until unlock. Cap: max {MAX_UNLOCKS_PER_LEAD} sellers can
             unlock one lead.
@@ -50,6 +53,12 @@ export default async function SellerDashboardPage() {
           Browse masked leads. Unlock is blocked: verification needed at first unlock.
         </p>
       )}
+      <form className="mb-5 flex flex-wrap items-end gap-3">
+        <label>Country<input name="country" defaultValue={filters.country} className="block rounded border p-2" /></label>
+        <label>Product or HS code<input name="industry" defaultValue={filters.industry} className="block rounded border p-2" /></label>
+        <label><input type="checkbox" name="today" defaultChecked={Boolean(filters.today)} /> New today (UTC)</label>
+        <button className="rounded-full border px-4 py-2">Apply filters</button>
+      </form>
       {matches.length === 0 ? (
         <p className="text-[var(--muted)]">No leads pass the hard filters and score floor.</p>
       ) : (

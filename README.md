@@ -15,7 +15,7 @@ Select **Buyer**, **Seller Tier 0 Explore**, or **Seller Tier 1 Verified** on th
 
 ## Connect the test services
 
-1. In the Supabase project `reply48`, run `supabase/schema.sql`, then `supabase/seed.sql` in SQL Editor. This loads six fictional leads and three demo desks (two sellers and one buyer).
+1. In the Supabase project `reply48`, run `supabase/schema.sql`, then the SQL files in `supabase/migrations/` in filename order, then `supabase/seed.sql` in SQL Editor. This loads six fictional leads and three demo desks (two sellers and one buyer).
 2. Copy `.env.example` to `.env.local`. Set the Supabase project URL, anon key, server-only service role key, and a random `SESSION_SECRET` of at least 32 characters. Set `APP_URL` to the exact app origin.
 3. To exercise Supabase OTP, set `OTP_TEST_INBOX` to a controlled test mailbox and configure the Supabase email template to include `{{ .Token }}`. The inbox stays outside the app profile data. The app uses a fictional profile for the mail test. Demo login remains available independently. OTP signs in the user. The Verify page runs separate prototype checks.
 4. In Stripe test mode, create a **sum** meter with event name `lead_unlock`, customer payload key `stripe_customer_id`, and value key `value`. Create an INR recurring usage-based price for that meter at **₹149 per unit** and copy the price ID into `STRIPE_METERED_PRICE_ID`.

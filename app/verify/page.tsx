@@ -4,7 +4,7 @@ import { PageShell } from "@/components/page-shell";
 import { requireProfile } from "@/lib/auth";
 
 const buyerFields = [
-  ["business_email", "Synthetic business email", "company@demo.test"],
+  ["business_email", "Procurement contact email (fictional)", "company@demo.test"],
   ["licence", "Trade licence filename (upload placeholder)", "fictional-licence.pdf"],
 ];
 const sellerFields = [
@@ -29,6 +29,7 @@ export default async function VerifyPage() {
       <form action={verifyBusiness} className="mt-5 grid max-w-lg gap-3 rounded-2xl border p-5">
         <label>Company<input className="block w-full rounded border bg-white p-2" name="company" defaultValue={profile.company_name} required /></label>
         <label>Country<input className="block w-full rounded border bg-white p-2" name="country" defaultValue={profile.country} required /></label>
+        {!buyer && <label>Catalog HS codes<input className="block w-full rounded border bg-white p-2" name="catalog" defaultValue={profile.seller_hs_codes.join(", ")} placeholder="151311, 151319" required /></label>}
         {fields.map(([name, label, placeholder]) => (
           <label key={name}>{label}
             <input className="block w-full rounded border bg-white p-2" name={name} placeholder={placeholder} required autoComplete="off" />

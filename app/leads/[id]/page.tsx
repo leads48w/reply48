@@ -1,3 +1,6 @@
+import { isApproved } from "@/lib/types";
+import Link from "next/link";
+import { creditsLeft } from "@/lib/credits";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ChatStub } from "@/components/chat-stub";
@@ -21,7 +24,7 @@ export default async function LeadDetailPage({
   const { id } = await params;
   const profile = await getSessionProfile();
   if (!profile) redirect("/login");
-  if (profile.role !== "seller") redirect("/buyer/post");
+  if (!profile.role) redirect("/role");
 
   const store = await getStore();
   const lead = store.leads.find((l) => l.id === id);
@@ -35,11 +38,12 @@ export default async function LeadDetailPage({
   const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
   const computed = scoreLead(lead, profile, sellerUnlocks);
   const label = matchLabel(computed);
-  const tier0 = profile.verified_status === "Tier 0 Explore";
+  const tier0 = !isApproved(profile);
   const capped = !myUnlock && unlocksForLead.length >= MAX_UNLOCKS_PER_LEAD;
   const visible = passesHardFilters(lead, profile) && label;
 
   if (!visible && !myUnlock) notFound();
+  const balance = !unlocked && !tier0 && !capped ? await creditsLeft(profile, store.unlocks).catch(() => null) : null;
   const refundError = (await searchParams).refund === "retry";
 
   return (
@@ -54,9 +58,9 @@ export default async function LeadDetailPage({
 
       <dl className="mt-6 grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 sm:grid-cols-2">
         <Row label="HS code" value={lead.hs_code} />
-        <Row label="Quantity" value={`${lead.quantity} ${lead.unit}`} />
+        {!lead.supplier_profile_id && <Row label="Quantity" value={`${lead.quantity} ${lead.unit}`} />}
         <Row label="Country" value={lead.country} />
-        <Row label="Port" value={lead.port} />
+        <Row label={lead.supplier_profile_id ? "Ships to" : "Port"} value={lead.port} />
         <Row label="Payment terms" value={lead.payment_terms} />
         <Row label="Supplier country allowed" value={lead.supplier_country_allowed} />
         <Row label="Status" value={lead.status} />
@@ -77,7 +81,19 @@ export default async function LeadDetailPage({
         {unlocksForLead.length}.
       </p>
 
-      {!unlocked && <UnlockButton leadId={lead.id} disabled={capped} />}
+      {!unlocked && !tier0 && !capped && (
+        myUnlock ? <UnlockButton leadId={id} disabled={false} /> :
+        balance === null ? <p>Credit balance unavailable. Refresh to try again.</p> :
+        balance < 1 ? <Link className="mt-4 underline" href="/wallet">Buy credits to unlock this contact</Link> :
+        <details className="mt-5 rounded-xl border p-4">
+          <summary className="cursor-pointer">Unlock for 1 credit</summary>
+          <p className="mt-3">Confirm unlock of {lead.buyer_company} in {lead.country}.</p>
+          <p>Match score {computed}% · {MAX_UNLOCKS_PER_LEAD - unlocksForLead.length} spots left</p>
+          <p>Balance after unlock: {balance - 1} credits</p>
+          <UnlockButton leadId={id} disabled={false} />
+          <Link className="underline" href="/seller/dashboard">Cancel</Link>
+        </details>
+      )}
 
       {tier0 && !unlocked && (
         <p className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
