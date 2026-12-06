@@ -26,6 +26,7 @@ export async function setSession(id: string) {
 
 export async function getSessionProfile() {
   const jar = await cookies();
+  if (process.env.VERCEL && (process.env.SESSION_SECRET?.length ?? 0) < 32) return null;
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const [id, expiry, signature, extra] = token.split(".");

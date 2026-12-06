@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Login" };
 export default async function LoginPage() {
   const profile = await getSessionProfile();
   if (profile?.role === "seller") redirect("/seller/dashboard");
-  if (profile?.role === "buyer") redirect("/seller/dashboard");
+  if (profile?.role === "buyer") redirect("/buyer/post");
   if (profile) redirect("/role");
 
   return (

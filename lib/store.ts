@@ -8,7 +8,7 @@ import type {
   Profile,
 } from "./types";
 
-const STORE_PATH = path.join(process.cwd(), "data", "demo-store.json");
+const STORE_PATH = process.env.VERCEL ? "/tmp/demo-store.json" : path.join(process.cwd(), "data", "demo-store.json");
 
 let writeQueue: Promise<void> = Promise.resolve();
 
@@ -16,17 +16,20 @@ async function readStore(): Promise<DemoStore> {
   try {
     const raw = await readFile(STORE_PATH, "utf8");
     return JSON.parse(raw) as DemoStore;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  } catch {
     return createSeedStore();
   }
 }
 
 async function persist(store: DemoStore): Promise<void> {
-  await mkdir(path.dirname(STORE_PATH), { recursive: true });
-  const temporary = `${STORE_PATH}.tmp`;
-  await writeFile(temporary, JSON.stringify(store, null, 2), "utf8");
-  await rename(temporary, STORE_PATH);
+  try {
+    await mkdir(path.dirname(STORE_PATH), { recursive: true });
+    const temporary = `${STORE_PATH}.tmp`;
+    await writeFile(temporary, JSON.stringify(store, null, 2), "utf8");
+    await rename(temporary, STORE_PATH);
+  } catch (error) {
+    console.error("Demo store write failed", error);
+  }
 }
 
 async function mutate<T>(fn: (store: DemoStore) => T): Promise<T> {
