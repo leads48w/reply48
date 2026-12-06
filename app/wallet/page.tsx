@@ -28,12 +28,12 @@ async function preview(customer: string): Promise<InvoicePreview | null> {
 
 export default async function WalletPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const profile = await requireProfile();
-  if (!profile.role) redirect("/role");
+  if (profile.role !== 'seller') redirect('/seller/dashboard');
   const store = await getStore();
   const unlocks = store.unlocks.filter((unlock) => unlock.seller_id === profile.id)
     .sort((a, b) => b.unlocked_at.localeCompare(a.unlocked_at));
   const [grants, invoice] = await Promise.all([
-    grantedCredits(profile).catch(() => null),
+    grantedCredits(profile, unlocks).catch(() => null),
     profile.stripe_customer_id ? preview(profile.stripe_customer_id).catch(() => null) : null,
   ]);
   const checkout = (await searchParams).checkout;
@@ -56,6 +56,8 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           {isApproved(profile) ? (
             <form action={buyCredits}><button className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)]">Buy 10 credits · ₹1,490</button></form>
           ) : <Link className="underline" href="/verify">Verify to buy credits and unlock</Link>}
+          <p className="mt-2">Welcome: 3 credits on Tier 1 approval, valid for 30 days.</p>
+          {checkout === "welcome-pending" && <p>Stripe has not confirmed your welcome credits. <Link href="/verify" className="underline">Retry verification</Link></p>}
           {checkout === "paid" && <p className="mt-3 text-sm">Checkout complete. Refresh to check for the verified Stripe grant.</p>}
           {checkout === "unavailable" && <p className="mt-3 text-sm" role="alert">Test Checkout is unavailable. Check billing setup and retry.</p>}
         </section>

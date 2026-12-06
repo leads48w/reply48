@@ -31,7 +31,7 @@ export function Header({ profile }: { profile: Profile | null }) {
                 </Link>
               )}
               {profile.role && <Link href="/my-leads">My leads</Link>}
-              {profile.role && <Link href="/wallet">Wallet</Link>}
+              {profile.role === "seller" && <Link href="/wallet">Wallet</Link>}
               {profile.role && <Link href="/verify">Verify</Link>}
               <Link href="/profile">Profile</Link>
               <span className="hidden text-[var(--muted)] sm:inline">

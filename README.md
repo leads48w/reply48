@@ -55,3 +55,11 @@ Exact HS code, destination, accepted terms, and allowed supplier country are har
 10. Refresh Wallet and both lead pages. Confirm persisted state and fictional contact data. Confirm repeat webhook delivery for the same session leaves the grant count unchanged.
 
 Tax, contact compliance, classification advice, and document verification are outside the prototype. Keep the test Stripe customer dedicated to Reply48 metered usage. Receipt of a test meter request allows contact reveal. Review asynchronous errors in Stripe before relying on a billing run.
+
+### Miro onboarding and support
+
+Apply all SQL files in supabase/migrations in filename order after schema.sql. Buyers post free and their first verified live need sorts first among otherwise eligible matches. Tier 1 seller approval issues one promotional Stripe grant for three unlocks, expiring 30 days after approval. Rechecking verification retries an unconfirmed grant using the same source ID.
+
+Set SUPPORT_OPS_IDS to the comma-separated profile IDs of authorized password-authenticated operators, and SUPPORT_EMAIL to the monitored fallback inbox. Operators visit /support to see queues and respond. Sellers can attach fictional evidence to an unlocked lead within 48 hours. Contact reviews are due within 24 hours. A confirmed report removes the listing, flags its linked buyer for re-verification and returns one metered credit. Historical seed listings without a linked buyer can only be removed.
+
+Trusted test delivery integrations can POST JSON with unlock_id and kind (hard_bounce or disconnected) to /api/contact-events, using Authorization: Bearer followed by the server-side CONTACT_EVENT_SECRET. This route requires a secret of at least 32 characters. Seller-reported invalid contacts above 30% of metered unlocks route subsequent system events to manual review. The prototype uses the in-app queue; shared inbox and WhatsApp require production integrations.

@@ -40,12 +40,11 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
         <div>
           <h1 className="font-serif text-3xl">{profile.role === "buyer" ? "Find sellers" : "Find buyers"}</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Contact is masked until unlock. Cap: max {MAX_UNLOCKS_PER_LEAD} sellers can
-            unlock one lead.
+            {profile.role === "seller" ? `Up to ${MAX_UNLOCKS_PER_LEAD} sellers can unlock each buyer need.` : "Post your first need for priority matching. Buyers post free."}
           </p>
         </div>
         <p className="rounded-full bg-[var(--ink)] px-4 py-2 text-sm text-[var(--paper)]">
-          Credits left: {credits ?? "Unavailable"}
+          {profile.role === "seller" ? `Credits left: ${credits ?? "Unavailable"}` : "Buyer account · Free"}
         </p>
       </div>
       {profile.verified_status === "Tier 0 Explore" && (

@@ -1,4 +1,4 @@
-import type { Profile } from "./types";
+import type { Profile, Unlock } from "./types";
 
 export const CREDIT_PRICE = 14_900;
 export const PACK_PRICE = CREDIT_PRICE * 10;
@@ -62,21 +62,28 @@ async function* grants(customer: string) {
   } while (cursor);
 }
 
-export async function grantedCredits(profile: Profile) {
+// Preserve credits already consumed before a promotional grant expired.
+// Stripe supplies grant amounts and eligibility. Reservations consume the
+// earliest-expiring eligible grant, including while a meter event is pending.
+export async function grantedCredits(profile: Profile, unlocks: Unlock[] = []) {
   if (!profile.stripe_customer_id) return 0;
-  let total = 0;
-  const now = Date.now() / 1000;
+  const lots = [];
   for await (const grant of grants(profile.stripe_customer_id)) {
-    if (grant.metadata.reply48_source && !grant.voided_at &&
-        (!grant.expires_at || grant.expires_at > now) &&
-        grant.effective_at <= now && grant.amount.monetary.currency === "inr") {
-      total += grant.amount.monetary.value;
-    }
+    if (!grant.metadata.reply48_source || grant.voided_at || grant.amount.monetary.currency !== "inr") continue;
+    lots.push({ start: grant.effective_at, end: grant.expires_at ?? Infinity, left: Math.floor(grant.amount.monetary.value / CREDIT_PRICE), used: 0 });
   }
-  return Math.floor(total / CREDIT_PRICE);
+  lots.sort((a,b) => a.end-b.end || a.start-b.start);
+  const own = unlocks.filter(u=>u.seller_id === profile.id).sort((a,b)=>a.unlocked_at.localeCompare(b.unlocked_at));
+  for (const unlock of own) {
+    const at = Date.parse(unlock.unlocked_at)/1000;
+    const lot = lots.find(l=>l.start <= at && at < l.end && l.left > 0);
+    if (lot) { lot.left--; lot.used++; }
+  }
+  const now = Date.now()/1000;
+  return lots.reduce((total,l)=>total + l.used + (l.start <= now && now < l.end ? l.left : 0), 0);
 }
 
-export async function grantCredits(customer: string, source: string, amount: number) {
+export async function grantCredits(customer: string, source: string, amount: number, expiresAt?: number) {
   for await (const grant of grants(customer)) {
     if (grant.metadata.reply48_source === source) return grant.id;
   }
@@ -86,7 +93,8 @@ export async function grantCredits(customer: string, source: string, amount: num
     fields: {
       customer,
       category: source.startsWith("checkout-") ? "paid" : "promotional",
-      name: source.startsWith("checkout-") ? "Reply48 10-credit pack" : "Reply48 no-reply credit",
+      ...(expiresAt ? { expires_at: String(expiresAt) } : {}),
+      name: source.startsWith("welcome-") ? "Reply48 seller welcome" : source.startsWith("checkout-") ? "Reply48 10-credit pack" : "Reply48 returned credit",
       "amount[type]": "monetary",
       "amount[monetary][currency]": "inr",
       "amount[monetary][value]": String(amount),

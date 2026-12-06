@@ -17,6 +17,8 @@ export async function postNeed(formData: FormData) {
     return { error: "Only a buyer can post a need." };
   }
 
+  if (profile.verified_status !== "Verified") return { error: "Complete buyer verification before posting a need." };
+
   const input: NeedInput = {
     product: String(formData.get("product") ?? "").trim(),
     hs_code: String(formData.get("hs_code") ?? "").trim(),
@@ -37,6 +39,7 @@ export async function postNeed(formData: FormData) {
 
   const lead: Lead = {
     id: crypto.randomUUID(),
+    buyer_profile_id: profile.id,
     buyer_company: profile.company_name || "Buyer desk",
     product: input.product,
     hs_code: normalizeHs(input.hs_code),
@@ -61,7 +64,7 @@ export async function unlockLead(
   const profile = await requireProfile();
   const leadId = String(formData.get("lead_id") ?? "");
 
-  if (!profile.role) {
+  if (profile.role !== "seller") {
     return { error: "Only a seller can unlock a lead." };
   }
 
@@ -79,7 +82,7 @@ export async function unlockLead(
 
   try {
     const { data, error } = await db.rpc("reserve_unlock", {
-      seller: profile.id, lead: leadId, credit_limit: await grantedCredits(profile),
+      seller: profile.id, lead: leadId, credit_limit: await grantedCredits(profile, store.unlocks),
     });
     if (error) return { error: error.message };
     const unlock = data as Unlock;

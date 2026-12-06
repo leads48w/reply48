@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
+import { issueWelcome } from "@/lib/welcome";
 import { upsertProfile } from "@/lib/store";
 
 function field(form: FormData, name: string) {
@@ -25,7 +26,7 @@ export async function verifyBusiness(form: FormData) {
     /^\d{9,18}$/.test(field(form, "bank_account")) &&
     /^[A-Z]{4}0[A-Z0-9]{6}$/.test(field(form, "ifsc").toUpperCase()));
 
-  await upsertProfile({
+  const saved = await upsertProfile({
     ...profile, company_name: company || profile.company_name,
     country: country || profile.country,
     seller_hs_codes: profile.role === "seller" && sellerValid ? catalog : profile.seller_hs_codes,
@@ -33,6 +34,9 @@ export async function verifyBusiness(form: FormData) {
       ? buyerValid ? "Verified" : "Needs fix"
       : sellerValid ? "Tier 1 Verified" : "Tier 0 Explore",
   });
+  if (sellerValid && saved.role === "seller") {
+    try { await issueWelcome(saved); } catch { redirect("/wallet?checkout=welcome-pending"); }
+  }
   if (profile.role === "buyer" ? buyerValid : sellerValid) redirect("/seller/dashboard");
   redirect("/verify?checked=1");
 }

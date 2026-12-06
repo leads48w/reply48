@@ -120,6 +120,7 @@ export async function insertLead(lead: Lead): Promise<Lead> {
     return lead;
   }
   return mutate((store) => {
+    lead.first_need = !store.leads.some(item => item.buyer_profile_id === lead.buyer_profile_id);
     store.leads.unshift(lead);
     store.contacts.push({
       lead_id: lead.id,

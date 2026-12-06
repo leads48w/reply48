@@ -43,7 +43,7 @@ export default async function LeadDetailPage({
   const visible = passesHardFilters(lead, profile) && label;
 
   if (!visible && !myUnlock) notFound();
-  const balance = !unlocked && !tier0 && !capped ? await creditsLeft(profile, store.unlocks).catch(() => null) : null;
+  const balance = profile.role === 'seller' && !unlocked && !tier0 && !capped ? await creditsLeft(profile, store.unlocks).catch(() => null) : null;
   const refundError = (await searchParams).refund === "retry";
 
   return (
@@ -81,7 +81,7 @@ export default async function LeadDetailPage({
         {unlocksForLead.length}.
       </p>
 
-      {!unlocked && !tier0 && !capped && (
+      {profile.role === 'seller' && !unlocked && !tier0 && !capped && (
         myUnlock ? <UnlockButton leadId={id} disabled={false} /> :
         balance === null ? <p>Credit balance unavailable. Refresh to try again.</p> :
         balance < 1 ? <Link className="mt-4 underline" href="/wallet">Buy credits to unlock this contact</Link> :
@@ -95,7 +95,7 @@ export default async function LeadDetailPage({
         </details>
       )}
 
-      {tier0 && !unlocked && (
+      {profile.role === 'seller' && tier0 && !unlocked && (
         <p className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
           verification needed at first unlock
         </p>
@@ -105,6 +105,7 @@ export default async function LeadDetailPage({
         <p className="mt-3 text-sm text-red-800">This lead has reached the unlock cap.</p>
       )}
 
+      {profile.role === "buyer" && <Link className="underline" href="/buyer/post">Post your need for free</Link>}
       {unlocked && myUnlock && (
         <div className="mt-8 space-y-4">
           <p className="text-sm text-[var(--accent)]">Unlocked. Synthetic contact is visible.</p>

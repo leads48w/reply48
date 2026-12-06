@@ -16,6 +16,8 @@ export type Profile = {
 };
 
 export type Lead = {
+  buyer_profile_id?: string;
+  first_need?: boolean;
   supplier_profile_id?: string | null;
   id: string;
   buyer_company: string;

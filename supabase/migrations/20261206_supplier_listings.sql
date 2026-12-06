@@ -5,8 +5,8 @@ language plpgsql set search_path = public as $$
 declare listing_id uuid;
 begin
   if new.role is distinct from 'seller' then return new; end if;
-  insert into leads (supplier_profile_id,buyer_company,product,hs_code,quantity,unit,country,port,payment_terms,supplier_country_allowed,status)
-  values (new.id,new.company_name,'Supplier catalog',array_to_string(new.seller_hs_codes, ', '),0,'',new.country,
+  insert into leads (id,supplier_profile_id,buyer_company,product,hs_code,quantity,unit,country,port,payment_terms,supplier_country_allowed,status)
+  values (gen_random_uuid(),new.id,new.company_name,'Supplier catalog',array_to_string(new.seller_hs_codes, ', '),0,'',new.country,
           array_to_string(new.ship_countries, ', '),array_to_string(new.accepted_terms, ', '),new.country,
           case when new.verified_status = 'Tier 1 Verified' then 'open' else 'closed' end)
   on conflict (supplier_profile_id) do update set buyer_company=excluded.buyer_company,

@@ -109,5 +109,5 @@ export function matchLeadsForSeller(
     });
   }
 
-  return matched.sort((a, b) => b.computed_score - a.computed_score);
+  return matched.sort((a, b) => Number(Boolean(b.first_need)) - Number(Boolean(a.first_need)) || b.computed_score - a.computed_score);
 }

@@ -8,6 +8,7 @@ import { meteredPrice, PACK_PRICE, stripe, type CheckoutSession } from "@/lib/st
 
 export async function buyCredits(): Promise<void> {
   const profile = await requireProfile();
+  if (profile.role !== "seller") redirect("/buyer/post");
   if (!isApproved(profile)) redirect("/verify");
   const db = database();
   const origin = process.env.APP_URL;
