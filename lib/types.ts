@@ -91,6 +91,7 @@ export type SyntheticContact = {
 
 export type FounderCallRequest={id:string;profile_id:string;name:string;company:string;country:string;role:string;trade:string;preferred_time:string;created_at:string};
 export type DemoStore = {
+  help_counts?:Record<string,number>;
   founder_calls?:FounderCallRequest[];
   profiles: Profile[];
   leads: Lead[];

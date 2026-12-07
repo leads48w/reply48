@@ -1,3 +1,5 @@
+import {getSessionProfile} from "@/lib/auth";
+import {creditsLeft} from "@/lib/credits";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
@@ -31,6 +33,11 @@ export const metadata: Metadata = {
     "Sellers pay per verified lead that replies, not for a directory listing.",
 };
 
+async function ContextualHelp(){
+ const p=await getSessionProfile().catch(()=>null);
+ const balance=p?.role==="seller"?await creditsLeft(p).catch(()=>null):null;
+ return <HelpChat key={p?.id??"visitor"} role={p?.role??"visitor"} tier={p?.tier??0} walletBand={balance===null?"unknown":balance===0?"empty":balance<=2?"low":"available"}/>;
+}
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -47,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </Suspense>
-        <HelpChat />
+        <Suspense fallback={null}><ContextualHelp/></Suspense>
       </body>
     </html>
   );
