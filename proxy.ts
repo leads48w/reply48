@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/role");
 
   if (gated && !session) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(new URL("/login?required=1", request.url));
   }
   return NextResponse.next();
 }

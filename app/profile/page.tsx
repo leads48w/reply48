@@ -19,6 +19,7 @@ export default async function ProfilePage() {
   return (
     <PageShell>
       <h1 className="font-serif text-3xl">Profile</h1>
+      <a href="/onboarding?change=1">Experience: {profile.experience_level??"Choose"} · Change</a>
       <dl className="my-5 grid gap-3 sm:grid-cols-2">
         {details.map(([label, value]) => <div key={label}><dt className="text-sm text-[var(--muted)]">{label}</dt><dd>{value}</dd></div>)}
       </dl>

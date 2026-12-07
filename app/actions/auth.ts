@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
+import {afterLogin} from "@/lib/onboarding";
 import { setSession } from "@/lib/auth";
 import { DEMO_OTP, SESSION_COOKIE } from "@/lib/config";
 import { getProfileByEmail, upsertProfile } from "@/lib/store";
@@ -37,17 +38,19 @@ export async function verifyOtp(formData: FormData): Promise<{ error: string } |
   try {
     const email = readEmail(formData);
     const token = String(formData.get("token") ?? "").trim();
+    let authId: string | undefined;
     if (demoEmail(email)) {
       if (token !== DEMO_OTP) return { error: "That demo code is invalid." };
     } else {
       if (!allowedOtpEmail(email)) return { error: "Use the configured test inbox." };
-      const { error } = await createSupabaseServer()!.auth.verifyOtp({ email, token, type: "email" });
-      if (error) return { error: "That code is invalid or expired." };
+      const { data, error } = await createSupabaseServer()!.auth.verifyOtp({ email, token, type: "email" });
+      if (error || !data.user) return { error: "That code is invalid or expired." };
+      authId = data.user.id;
     }
 
-    const profileEmail = demoEmail(email) ? email : "otp-buyer@demo.test";
+    const profileEmail = authId ? `account-${authId}@auth.invalid` : email;
     const profile = await getProfileByEmail(profileEmail) ?? await upsertProfile({
-      id: crypto.randomUUID(),
+      id: authId ?? crypto.randomUUID(),
       email: profileEmail,
       role: null,
       company_name: "New desk",
@@ -60,7 +63,7 @@ export async function verifyOtp(formData: FormData): Promise<{ error: string } |
 
     await setSession(profile.id);
     if (!profile.role) redirect("/role");
-    redirect(profile.role === "buyer" ? "/buyer/post" : "/seller/dashboard");
+    redirect(afterLogin(profile));
   } catch (error) {
     unstable_rethrow(error);
     return { error: "Could not start your session. Please retry or contact support." };
@@ -77,7 +80,7 @@ export async function passwordAccount(form: FormData): Promise<{ message: string
   try {
     const email = readEmail(form);
     const password = String(form.get("password") ?? "");
-    const role = form.get("role");
+
     const client = createSupabaseServer();
     if (!client || !allowedOtpEmail(email)) return { message: "Use the configured test work inbox for this prototype, or choose a demo account below." };
     if (form.get("mode") === "confirm") {
@@ -86,9 +89,9 @@ export async function passwordAccount(form: FormData): Promise<{ message: string
       return { message: error ? "That confirmation code is invalid or expired." : "Email confirmed. Sign in with your password." };
     }
     if (form.get("mode") === "signup") {
-      if (role !== "seller" && role !== "buyer") return { message: "Select Buyer or Seller." };
+
       if (password.length < 8) return { message: "Use at least 8 characters for your password." };
-      const { error } = await client.auth.signUp({ email, password, options: { data: { role } } });
+      const { error } = await client.auth.signUp({ email, password });
       if (error) return { message: "Sign-up could not be completed. If you already have an account, sign in." };
       return { message: "Confirm your work email, then sign in with your password." };
     }
@@ -98,17 +101,17 @@ export async function passwordAccount(form: FormData): Promise<{ message: string
     const alias = `account-${user.id}@auth.invalid`;
     let profile = await getProfileByEmail(alias);
     if (!profile) {
-      const selected = user.user_metadata.role;
+
       profile = await upsertProfile({
-        id: user.id, email: alias, role: selected === "seller" || selected === "buyer" ? selected : null,
+        id: user.id, email: alias, role:null,
         company_name: "New desk", country: "India", verified_status: "Unverified", tier: 0,
         seller_hs_codes: [], ship_countries: [], accepted_terms: [],
       });
     }
     await setSession(profile.id);
     if (!profile.role) redirect("/role");
-    if (profile.company_name === "New desk") redirect("/verify");
-    redirect(profile.role === "buyer" ? "/buyer/post" : "/seller/dashboard");
+    
+    redirect(afterLogin(profile));
   } catch (error) {
     unstable_rethrow(error);
     return { message: "Account access is unavailable. Please retry or use a demo desk." };

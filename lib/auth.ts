@@ -33,11 +33,11 @@ export async function getSessionProfile() {
   if (extra || !id || !expiry || !signature || !/^\d+$/.test(expiry) ||
       Number(expiry) <= Date.now() / 1000 || !/^[a-f0-9]{64}$/.test(signature)) return null;
   if (!timingSafeEqual(Buffer.from(signature), Buffer.from(sign(`${id}.${expiry}`)))) return null;
-  return getProfileById(id);
+  return getProfileById(id).catch(() => null);
 }
 
 export async function requireProfile() {
   const profile = await getSessionProfile();
-  if (!profile) redirect("/login");
+  if (!profile) redirect("/login?required=1");
   return profile;
 }

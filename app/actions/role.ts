@@ -15,7 +15,7 @@ export async function chooseRole(formData: FormData): Promise<void> {
 
   await upsertProfile({
     ...profile,
-    role,
+    role,onboarding_pending:role==="seller",
     company_name:
       profile.company_name === "New desk"
         ? role === "seller"
@@ -28,6 +28,6 @@ export async function chooseRole(formData: FormData): Promise<void> {
         : profile.verified_status,
   });
 
-  if (role === "seller") redirect("/seller/dashboard");
+  if (role === "seller") redirect("/onboarding");
   redirect("/buyer/post");
 }

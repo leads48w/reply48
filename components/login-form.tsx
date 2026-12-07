@@ -5,8 +5,8 @@ import { sendOtp, verifyOtp } from "@/app/actions/auth";
 import { DEMO_OTP } from "@/lib/config";
 import { DEMO_LOGINS } from "@/lib/seed";
 
-export function LoginForm() {
-  const [email, setEmail] = useState("seller-t1@demo.test");
+export function LoginForm({desks=true}:{desks?:boolean}) {
+  const [email, setEmail] = useState(desks?"seller-t1@demo.test":"");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -39,7 +39,7 @@ export function LoginForm() {
         Email OTP. Local demo code is {DEMO_OTP}. Use only synthetic @demo.test addresses.
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
-        {DEMO_LOGINS.map((login) => (
+        {desks && DEMO_LOGINS.map((login) => (
           <button
             key={login.email}
             type="button"

@@ -23,7 +23,7 @@ export default async function LeadDetailPage({
 }) {
   const { id } = await params;
   const profile = await getSessionProfile();
-  if (!profile) redirect("/login");
+  if (!profile) redirect("/login?required=1");
   if (!profile.role) redirect("/role");
 
   const store = await getStore();
@@ -99,7 +99,7 @@ export default async function LeadDetailPage({
 
       {profile.role === 'seller' && tier0 && !unlocked && (
         <p className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
-          Tier 1 verification needed at first unlock
+          Tier 1 verification needed at first unlock. <Link href="/verify">Verify now</Link>
         </p>
       )}
 

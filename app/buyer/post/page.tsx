@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Post a Need" };
 
 export default async function PostNeedPage() {
   const profile = await getSessionProfile();
-  if (!profile) redirect("/login");
+  if (!profile) redirect("/login?required=1");
   if (!profile.role) redirect("/role");
   if (profile.role !== "buyer") redirect("/seller/dashboard");
 
@@ -19,7 +19,7 @@ export default async function PostNeedPage() {
       <p className="mb-6 text-[var(--muted)]">
         Simple check: HS format, quantity present, terms present. Then save as a lead.
       </p>
-      <NeedForm />
+      {profile.tier===1?<NeedForm />:<p>Tier 1 verification is required to post a live need. <a href="/verify">Verify now</a></p>}
     </PageShell>
   );
 }

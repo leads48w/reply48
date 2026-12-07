@@ -6,6 +6,7 @@ export type Profile = {
   id: string;
   email: string;
   role: Role | null;
+  experience_level?:"newbie"|"trader"; checklist?:string[]; monthly_volume?:string; onboarding_pending?:boolean;
   tier?: 0 | 1;
   registry_id?: string | null;
   tax_id?: string | null;
@@ -88,7 +89,9 @@ export type SyntheticContact = {
   phone: string;
 };
 
+export type FounderCallRequest={id:string;profile_id:string;name:string;company:string;country:string;role:string;trade:string;preferred_time:string;created_at:string};
 export type DemoStore = {
+  founder_calls?:FounderCallRequest[];
   profiles: Profile[];
   leads: Lead[];
   unlocks: Unlock[];

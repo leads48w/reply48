@@ -1,20 +1,15 @@
+import {creditsLeft} from "@/lib/credits";
 import Link from "next/link";
 import { APP_NAME } from "@/lib/config";
 import { signOut } from "@/app/actions/auth";
 import type { Profile } from "@/lib/types";
 
-export function Header({ profile }: { profile: Profile | null }) {
-  const home =
-    profile?.role === "seller"
-      ? "/seller/dashboard"
-      : profile?.role === "buyer"
-        ? "/buyer/post"
-        : "/";
-
+export async function Header({ profile }: { profile: Profile | null }) {
+  const balance=profile?.role==="seller"?await creditsLeft(profile).catch(()=>null):null;
   return (
     <header className="border-b border-[var(--line)] bg-[var(--paper)]/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4">
-        <Link href={home} className="font-serif text-xl tracking-tight text-[var(--ink)]">
+        <Link href="/" className="font-serif text-xl tracking-tight text-[var(--ink)]">
           {APP_NAME}
         </Link>
         <nav className="flex flex-wrap items-center justify-end gap-3 text-sm">
@@ -31,11 +26,11 @@ export function Header({ profile }: { profile: Profile | null }) {
                 </Link>
               )}
               {profile.role && <Link href="/my-leads">My leads</Link>}
-              {profile.role === "seller" && <Link href="/wallet">Wallet</Link>}
+              {profile.role === "seller" && <Link href="/wallet">Wallet · {balance??"Unavailable"} credits</Link>}
               {profile.role && <Link href="/verify">Verify</Link>}
               <Link href="/profile">Profile</Link>
               <span className="hidden text-[var(--muted)] sm:inline">
-                {profile.company_name}
+                {profile.role} · Tier {profile.tier??0} · {profile.company_name}
               </span>
               <form action={signOut}>
                 <button type="submit" className="rounded-full border border-[var(--line)] px-3 py-1 text-[var(--ink)]">

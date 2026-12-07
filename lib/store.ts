@@ -103,6 +103,7 @@ export async function upsertProfile(profile: Profile): Promise<Profile> {
   const db = database();
   if (db) {
     const { data, error } = await db.from("profiles").upsert({
+      experience_level:profile.experience_level, checklist:profile.checklist, monthly_volume:profile.monthly_volume, onboarding_pending:profile.onboarding_pending,
       id: profile.id, email: profile.email, role: profile.role,
       registry_id:profile.registry_id, tax_id:profile.tax_id, trade_id:profile.trade_id, tier:profile.tier,
       company_name: profile.company_name, country: profile.country,

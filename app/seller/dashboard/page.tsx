@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Seller dashboard" };
 
 export default async function SellerDashboardPage({ searchParams }: { searchParams: Promise<{ country?: string; industry?: string; today?: string }> }) {
   const profile = await getSessionProfile();
-  if (!profile) redirect("/login");
+  if (!profile) redirect("/login?required=1");
   if (!profile.role) redirect("/role");
 
 
@@ -25,7 +25,11 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
     unlockCountByLead[u.lead_id] = (unlockCountByLead[u.lead_id] ?? 0) + 1;
   }
   const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
-  const filters = await searchParams;
+  const query = await searchParams;
+  const trader = profile.experience_level === "trader";
+  const filters = {...query, country: query.country ?? (trader ? profile.ship_countries.join(", ") : ""),
+    industry: query.industry ?? (trader ? profile.seller_hs_codes.join(", ") : "")};
+  const values = (s: string) => s.toLowerCase().split(",").map(value => value.trim()).filter(Boolean);
   const allMatches = matchLeadsForSeller(
     store.leads,
     profile,
@@ -34,8 +38,8 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
   );
   const now=new Date();
   const stats=monthlyStats(profile.id,store.unlocks,now);
-  const matches=allMatches.filter(lead => (!filters.country || lead.country.toLowerCase() === filters.country.toLowerCase()) &&
-    (!filters.industry || (lead.product + " " + lead.hs_code).toLowerCase().includes(filters.industry.toLowerCase())) &&
+  const matches=allMatches.filter(lead => (!filters.country || values(filters.country).includes(lead.country.toLowerCase())) &&
+    (!filters.industry || values(filters.industry).some(value => (lead.product + " " + lead.hs_code).toLowerCase().includes(value))) &&
     (!filters.today || lead.created_at.slice(0,10) === new Date().toISOString().slice(0,10)));
   const credits = await creditsLeft(profile, store.unlocks).catch(() => null);
 
@@ -54,7 +58,7 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
       </div>
       {profile.tier === 0 && (
         <p className="mb-6 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
-          Browse masked leads. Unlock is blocked: verification needed at first unlock.
+          Browse masked leads. Verify your business to unlock a lead. <a className="underline" href="/verify">Verify now</a>
         </p>
       )}
       {profile.role==="seller" && <><section aria-label="This month in UTC" className="my-5 grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
