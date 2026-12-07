@@ -1,3 +1,4 @@
+import { BetaWaitlist } from "@/components/beta-waitlist";
 import Link from "next/link";
 import { getSessionProfile } from "@/lib/auth";
 import { Header } from "@/components/header";
@@ -37,6 +38,13 @@ export default async function LandingPage() {
         <p className="mt-6 max-w-lg text-sm text-[var(--muted)]">
           Prototype verification, fictional data, and Stripe test payments.
         </p>
+        <section className="mt-10"><h2 className="font-serif text-3xl">How it works</h2><p>Buyers post a sourcing need for free. Matched sellers see the details, unlock one of three spots and send a quote in chat.</p></section>
+        <section className="mt-8"><h2 className="font-serif text-3xl">Verification</h2><p>Browse at Tier 0. Complete the prototype business checks to publish a need or unlock a contact at Tier 1.</p></section>
+        <section className="mt-8"><h2 className="font-serif text-3xl">Pricing</h2><p>Rs 149 per replied lead. Tier 1 sellers qualify for three welcome credits, valid for 30 days. A confirmed invalid contact or an unanswered unlock qualifies for a credit return.</p></section>
+        <section className="mt-8"><h2 className="font-serif text-3xl">Who the beta is for</h2><p>Indian agri-food exporters with IEC and GST who have tried paid leads and can ship to the USA, UAE, Netherlands, UK or Singapore. Buyers are importers or distributors in those markets with an active registry and tax ID.</p>
+        <p className="mt-2">Participants get founder-led onboarding and direct support. Sellers try three unlocks. Buyers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
+        <p className="mt-2">Beta targets: 50 sellers and 20 buyers on the waitlist, 10 sellers onboarded, over 40% replies within 48 hours and under 20% refunds.</p></section>
+        <BetaWaitlist />
       </main>
     </div>
   );

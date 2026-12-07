@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { monthlyStats,buyerHistory } from "@/lib/beta-metrics";
+import { MatchAlerts } from "@/components/match-alerts";
 import { LeadCard } from "@/components/lead-card";
 import { PageShell } from "@/components/page-shell";
 import { getSessionProfile } from "@/lib/auth";
@@ -24,12 +26,15 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
   }
   const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
   const filters = await searchParams;
-  const matches = matchLeadsForSeller(
+  const allMatches = matchLeadsForSeller(
     store.leads,
     profile,
     unlockCountByLead,
     sellerUnlocks,
-  ).filter(lead => (!filters.country || lead.country.toLowerCase() === filters.country.toLowerCase()) &&
+  );
+  const now=new Date();
+  const stats=monthlyStats(profile.id,store.unlocks,now);
+  const matches=allMatches.filter(lead => (!filters.country || lead.country.toLowerCase() === filters.country.toLowerCase()) &&
     (!filters.industry || (lead.product + " " + lead.hs_code).toLowerCase().includes(filters.industry.toLowerCase())) &&
     (!filters.today || lead.created_at.slice(0,10) === new Date().toISOString().slice(0,10)));
   const credits = await creditsLeft(profile, store.unlocks).catch(() => null);
@@ -52,6 +57,9 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
           Browse masked leads. Unlock is blocked: verification needed at first unlock.
         </p>
       )}
+      {profile.role==="seller" && <><section aria-label="This month in UTC" className="my-5 grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
+        {[["Unlocks this month",stats.unlocks],["48-hour reply rate",stats.replies],["Credits refunded this month",stats.refunds],["Credits available",credits ?? "Unavailable"]].map(([label,value])=><div key={label}><p className="text-sm">{label}</p><strong>{value}</strong></div>)}</section>
+        <MatchAlerts seller={profile.id} leads={allMatches.filter(l=>l.buyer_profile_id && l.computed_score>=70 && now.getTime()-Date.parse(l.created_at)<7*86400000 && !store.unlocks.some(u=>u.seller_id===profile.id && u.lead_id===l.id)).map(l=>({id:l.id,product:l.product}))}/></>}
       <form className="mb-5 flex flex-wrap items-end gap-3">
         <label>Country<input name="country" defaultValue={filters.country} className="block rounded border p-2" /></label>
         <label>Product or HS code<input name="industry" defaultValue={filters.industry} className="block rounded border p-2" /></label>
@@ -63,7 +71,7 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
       ) : (
         <div className="grid gap-4">
           {matches.map((lead) => (
-            <LeadCard key={lead.id} lead={lead} />
+            <LeadCard key={lead.id} lead={lead} history={buyerHistory(lead.buyer_profile_id,store.leads,store.unlocks,now.getTime())} checks={store.verification_checks.filter(c=>c.profile_id===(lead.supplier_profile_id ?? lead.buyer_profile_id) && c.result==="Pass")}/>
           ))}
         </div>
       )}

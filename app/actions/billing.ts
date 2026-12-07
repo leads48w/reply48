@@ -3,7 +3,7 @@
 import { isApproved } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
-import {billingCustomer} from "@/lib/welcome";
+import {billingCustomer, issueWelcome} from "@/lib/welcome";
 import { meteredPrice, PACK_PRICE, stripe, type CheckoutSession } from "@/lib/stripe";
 
 export async function buyCredits(): Promise<void> {
@@ -38,4 +38,11 @@ export async function buyCredits(): Promise<void> {
     redirect("/wallet?checkout=unavailable");
   }
   redirect(url);
+}
+
+export async function claimWelcome() {
+  const profile=await requireProfile();
+  if(profile.role!=="seller" || !isApproved(profile)) redirect("/verify");
+  try { await issueWelcome(profile); } catch {redirect("/wallet?checkout=welcome-pending");}
+  redirect("/wallet");
 }

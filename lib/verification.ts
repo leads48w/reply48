@@ -18,7 +18,10 @@ export function checkBusiness(p:Profile,form:FormData) {
  check("Trade ID",Boolean(registry && registry.trade===trade),"Use the trade ID registered to this business.");
  check("Country",Boolean(field("country")),"Enter the business country.");
  if(buyer) {
-   check("Business email",/^[\w.+-]+@(?:[a-z0-9-]+\.)*demo\.test$/i.test(field("business_email")),"Use a fictional business address ending in demo.test. Free-mail addresses are ineligible.");
+   const email=field("business_email").toLowerCase();
+   const freeMail=/^[^@\s]+@(?:gmail\.com|outlook\.com|hotmail\.com|yahoo\.com|freemail\.demo\.test)$/.test(email);
+   if(freeMail) checks.push({id:crypto.randomUUID(),profile_id:p.id,check_name:"Business email",result:"Pending",detail:"Free-mail address. Manual review takes 24 to 48 hours.",created_at:new Date().toISOString()});
+   else check("Business email",/^[\w.+-]+@(?:[a-z0-9-]+\.)*demo\.test$/i.test(email),"Enter a fictional business email ending in demo.test.");
    check("Website",/^https?:\/\/(?:[a-z0-9-]+\.)*demo\.test\/?$/i.test(field("website")),"Enter a fictional company website under demo.test.");
    check("Phone",/^\+00[\d -]{7,20}$/.test(field("phone")),"Use a fictional +00 phone number.");
  } else {
@@ -33,7 +36,7 @@ export function checkBusiness(p:Profile,form:FormData) {
  }
  const passed=checks.every(c=>c.result==="Pass");
  const profile:Profile={...p,company_name:field("company"),country:field("country"),registry_id:registry ? field("registry"):null,tax_id:registry?.tax===tax ? tax:null,trade_id:registry?.trade===trade ? trade:null,
-  welcome_approved_at:p.welcome_approved_at ?? (passed && !buyer ? new Date().toISOString() : null),verified_status:passed?"Verified":"Needs fix",tier:passed?1:0,
+  welcome_approved_at:p.welcome_approved_at ?? (passed && !buyer ? new Date().toISOString() : null),verified_status:passed?"Verified":checks.some(c=>c.result==="Fail")?"Needs fix":"Manual Review",tier:passed?1:0,
   seller_hs_codes:buyer?p.seller_hs_codes:list("catalog"),ship_countries:buyer?p.ship_countries:list("countries"),accepted_terms:buyer?p.accepted_terms:list("terms").map(t=>t.toUpperCase())};
  return {profile,checks,passed};
 }

@@ -1,7 +1,7 @@
 import { isApproved } from "@/lib/types";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { buyCredits } from "@/app/actions/billing";
+import { buyCredits,claimWelcome } from "@/app/actions/billing";
 import { PageShell } from "@/components/page-shell";
 import { requireProfile } from "@/lib/auth";
 import { getStore } from "@/lib/store";
@@ -61,6 +61,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           ) : <Link className="underline" href="/verify">Verify to buy credits and unlock</Link>}
           <p className="mt-2">Welcome: 3 credits on Tier 1 approval, valid for 30 days.</p>
           <p>{lots.find(l=>l.source==="welcome")?.expires_at ? "Welcome expiry: " + lots.find(l=>l.source==="welcome")!.expires_at!.slice(0,10) : "Welcome grant awaiting Stripe confirmation."}</p>
+          {isApproved(profile) && !lots.some(l=>l.source==="welcome") && process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") && process.env.STRIPE_METERED_PRICE_ID && <form action={claimWelcome}><button className="mt-2 rounded border p-2">Claim welcome credits</button></form>}
           {checkout === "welcome-pending" && <p>Stripe has not confirmed your welcome credits. <Link href="/verify" className="underline">Retry verification</Link></p>}
           {checkout === "paid" && <p className="mt-3 text-sm">Checkout complete. Refresh to check for the verified Stripe grant.</p>}
           {checkout === "unavailable" && <p className="mt-3 text-sm" role="alert">Test Checkout is unavailable. Check billing setup and retry.</p>}

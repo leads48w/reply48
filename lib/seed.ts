@@ -29,6 +29,7 @@ export function createSeedStore(): DemoStore {
     profiles: [
       {
         id: SEED_PROFILE_IDS.sellerTier1,
+        welcome_approved_at: "2026-12-07T00:00:00Z",
         email: "seller-t1@demo.test",
         role: "seller",
         company_name: "Seller Tier 1 Verified",

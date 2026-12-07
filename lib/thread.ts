@@ -24,10 +24,10 @@ export async function returnUnanswered(u:Unlock, advance=false) {
   await updateUnlock(u.id,{refund_grant_id:grant,refund_pending:false,reply_status:"refunded",refunded_at:new Date().toISOString(),state:"Refunded no-reply"});
 }
 
-export async function postMessage(thread:string,actor:string,body:string) {
+export async function postMessage(thread:string,actor:string,body:string,quote?:import("./quote").Quote) {
   const db=database();
   if(db) {
-    const r=await db.rpc("send_market_message",{thread,actor,content:body});
+    const r=quote ? await db.rpc("send_market_quote",{thread,actor,offer:quote}) : await db.rpc("send_market_message",{thread,actor,content:body});
     if(r.error) throw r.error;
     return;
   }
@@ -35,9 +35,10 @@ export async function postMessage(thread:string,actor:string,body:string) {
     const u=store.unlocks.find(u=>u.id===thread && u.stripe_meter_event_id);
     const buyer=store.leads.find(l=>l.id===u?.lead_id)?.buyer_profile_id;
     if(!u || (actor!==buyer && actor!==u.seller_id)) throw new Error("Thread unavailable.");
+    if(quote && actor!==u.seller_id) throw new Error("Only the seller can quote.");
     if(u.refund_pending || u.reply_status==="refunded" || (u.reply_status==="none" && Date.parse(u.reply_deadline!)<=Date.now())) throw new Error("Reply window closed.");
     const now=new Date().toISOString();
-    store.messages.push({id:crypto.randomUUID(),unlock_id:thread,sender_profile_id:actor,body,created_at:now});
+    store.messages.push({id:crypto.randomUUID(),unlock_id:thread,sender_profile_id:actor,body,quote,created_at:now});
     if(actor===buyer && u.reply_status==="none"){u.reply_status="replied";u.replied_at=now;}
   });
 }

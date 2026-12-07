@@ -28,7 +28,7 @@ export default async function VerifyPage() {
       <p className="mt-2 text-sm">Prototype verification checks formats. Production verification uses verification APIs.</p>
       <p className="mt-2 text-sm">Use fictional details only. Demo registry: {buyer ? "Buyer Desk, DEMO-BUY-01, DEMO-TAX-01, DEMO-TRADE-01" : "Demo Export Desk, DEMO-SELL-01, PAN and IEC ABCDE0000A"}.</p>
       <p className="mt-3 font-medium" role="status">Tier {profile.tier} · {profile.verified_status}</p>
-      <ul>{checks.map(c=><li key={c.id}>{c.check_name}: {c.result}{c.result==="Fail" && " · "+c.detail}</li>)}</ul>
+      <ul>{checks.map(c=><li key={c.id}>{c.check_name}: {c.result}{c.result!=="Pass" && " · "+c.detail}</li>)}</ul>
       <form action={verifyBusiness} className="mt-5 grid max-w-lg gap-3 rounded-2xl border p-5">
         <label>Company<input className="block w-full rounded border bg-white p-2" name="company" defaultValue={profile.company_name} required /></label>
         <label>Country<input className="block w-full rounded border bg-white p-2" name="country" defaultValue={profile.country} required /></label>

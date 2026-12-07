@@ -1,4 +1,5 @@
 "use server";
+import {readQuote} from "@/lib/quote";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getStore } from "@/lib/store";
@@ -20,4 +21,12 @@ export async function advanceClock(form:FormData) {
     try { await returnUnanswered(u,true); } catch { redirect(`/chat/${id}?error=billing`); }
   }
   redirect(`/chat/${encodeURIComponent(id)}`);
+}
+
+export async function sendQuote(form:FormData) {
+ const p=await requireProfile(),id=String(form.get("thread")??""),quote=readQuote(form);
+ if(!quote || p.role!=="seller") redirect(`/chat/${encodeURIComponent(id)}?error=quote`);
+ try {await postMessage(id,p.id,"Supplier quote",quote);}
+ catch {redirect(`/chat/${encodeURIComponent(id)}?error=quote`);}
+ redirect(`/chat/${encodeURIComponent(id)}`);
 }
