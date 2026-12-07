@@ -17,7 +17,7 @@ export default async function LandingPage() {
           Pay only for a verified buyer who replies.
         </h1>
         <p className="mt-5 max-w-xl text-lg text-[var(--muted)]">
-          Post a sourcing need or match with buyers. If a buyer stays silent for 48 hours, you get your unlock credit back.
+          Rs 149 per replied lead. One credit per unlock. Buy a 10-credit pack for Rs 1,490.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
@@ -33,7 +33,8 @@ export default async function LandingPage() {
             View Leads
           </Link>
         </div>
-        <p className="mt-16 max-w-lg text-sm text-[var(--muted)]">
+        <ul className="mt-10 flex flex-wrap gap-4 text-sm">{["Verified buyers","HS and document checks","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul>
+        <p className="mt-6 max-w-lg text-sm text-[var(--muted)]">
           Prototype verification, fictional data, and Stripe test payments.
         </p>
       </main>

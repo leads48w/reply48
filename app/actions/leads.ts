@@ -4,9 +4,10 @@ import { isApproved } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getStore, insertLead } from "@/lib/store";
+import { reserve, updateUnlock } from "@/lib/ledger";
 import { passesHardFilters } from "@/lib/matching";
-import { database } from "@/lib/supabase/admin";
-import { CREDIT_PRICE, grantCredits, grantedCredits, stripe } from "@/lib/stripe";
+
+import { stripe } from "@/lib/stripe";
 
 import { checkNeed, normalizeHs, type NeedInput } from "@/lib/validate-need";
 import type { Lead, Unlock } from "@/lib/types";
@@ -54,7 +55,10 @@ export async function postNeed(formData: FormData) {
     created_at: new Date().toISOString(),
   };
 
-  await insertLead(lead);
+  try { await insertLead(lead); }
+  catch (error) {
+    return {error:error instanceof Error && error.message==="Duplicate need" ? "This need is already live." : "Could not save this need. Please retry.",check:{...check,verified:false,duplicate:error instanceof Error && error.message==="Duplicate need"}};
+  }
   return { check, leadId: lead.id };
 }
 
@@ -69,23 +73,21 @@ export async function unlockLead(
   }
 
   if (!isApproved(profile)) {
-    return { error: "Verification needed at first unlock." };
+    return { error: "Tier 1 seller verification is required to unlock." };
   }
   const customer = profile.stripe_customer_id;
   if (!customer) return { error: "Buy credits in Wallet before unlocking." };
-  const db = database();
-  if (!db) return { error: "Billing requires the Supabase database." };
-
   const store = await getStore();
   const lead = store.leads.find((item) => item.id === leadId);
-  if (!lead || !passesHardFilters(lead, profile)) return { error: "This lead is unavailable." };
+  const retry=store.unlocks.some(u=>u.seller_id===profile.id && u.lead_id===leadId);
+  if (!lead || (!retry && !passesHardFilters(lead, profile))) return { error: "This lead is unavailable." };
 
+  let threadId:string;
   try {
-    const { data, error } = await db.rpc("reserve_unlock", {
-      seller: profile.id, lead: leadId, credit_limit: await grantedCredits(profile, store.unlocks),
-    });
-    if (error) return { error: error.message };
-    const unlock = data as Unlock;
+    let unlock: Unlock;
+    try { unlock = await reserve(profile,leadId); }
+    catch(error) { return {error:error instanceof Error ? error.message : "Could not reserve this lead."}; }
+    threadId=unlock.id;
     if (!unlock.stripe_meter_event_id) {
       if (Date.now() - Date.parse(unlock.unlocked_at) >= 23 * 3600_000) {
         return { error: "This unlock needs billing reconciliation before it can be retried." };
@@ -99,55 +101,12 @@ export async function unlockLead(
         },
       });
       if (event.identifier !== unlock.id) throw new Error("Unexpected meter event identifier.");
-      const { error: saveError } = await db.from("unlocks").update({
-        stripe_meter_event_id: event.identifier,
-      }).eq("id", unlock.id);
-      if (saveError) throw new Error(saveError.message);
+      await updateUnlock(unlock.id,{stripe_meter_event_id:event.identifier});
     }
   } catch (error) {
     console.error("Reply48 unlock", error);
     return { error: "Billing could not confirm the unlock. Retry to check the same transaction." };
   }
-  redirect(`/leads/${leadId}`);
+  redirect(`/chat/${threadId}`);
 }
 
-export async function sendBuyerReply(formData: FormData) {
-  const profile = await requireProfile();
-  const leadId = String(formData.get("lead_id") ?? "");
-  const db = database();
-  if (!db || !profile.role) return;
-  const { error } = await db.from("unlocks").update({ reply_status: "replied" })
-    .eq("lead_id", leadId).eq("seller_id", profile.id).eq("reply_status", "none")
-    .eq("refund_pending", false).not("stripe_meter_event_id", "is", null);
-  if (error) throw new Error(error.message);
-  redirect(`/leads/${leadId}`);
-}
-
-export async function advance48Hours(formData: FormData) {
-  const profile = await requireProfile();
-  const leadId = String(formData.get("lead_id") ?? "");
-  const db = database();
-  if (!db || !profile.role || !profile.stripe_customer_id) return;
-  try {
-    const { error: claimError } = await db.from("unlocks").update({
-      refund_pending: true,
-    }).eq("lead_id", leadId).eq("seller_id", profile.id).eq("reply_status", "none")
-      .eq("refund_pending", false).not("stripe_meter_event_id", "is", null);
-    if (claimError) throw new Error(claimError.message);
-    const { data, error } = await db.from("unlocks").select("id")
-      .eq("lead_id", leadId).eq("seller_id", profile.id).eq("reply_status", "none")
-      .eq("refund_pending", true).maybeSingle();
-    if (error) throw new Error(error.message);
-    if (data) {
-      const grant = await grantCredits(profile.stripe_customer_id, `refund-${data.id}`, CREDIT_PRICE);
-      const { error: saveError } = await db.from("unlocks").update({
-        refund_pending: false, refund_grant_id: grant, reply_status: "refunded",
-      }).eq("id", data.id);
-      if (saveError) throw new Error(saveError.message);
-    }
-  } catch (error) {
-    console.error("Reply48 refund", error);
-    redirect(`/leads/${leadId}?refund=retry`);
-  }
-  redirect(`/leads/${leadId}`);
-}

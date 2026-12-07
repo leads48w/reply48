@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { issueWelcome } from "@/lib/welcome";
-import { upsertProfile } from "@/lib/store";
+import { database } from "@/lib/supabase/admin";
+import { checkBusiness } from "@/lib/verification";
+import { mutate,upsertProfile } from "@/lib/store";
 
 function field(form: FormData, name: string) {
   return String(form.get(name) ?? "").trim().slice(0, 300);
@@ -13,31 +15,19 @@ export async function verifyBusiness(form: FormData) {
   const profile = await requireProfile();
   if (!profile.role) redirect("/role");
 
-  const company = field(form, "company");
-  const country = field(form, "country");
-  const buyerValid = Boolean(company && country &&
-    /^[\w.+-]+@demo\.test$/i.test(field(form, "business_email")) &&
-    /\.(pdf|png|jpe?g)$/i.test(field(form, "licence")));
-  const catalog = field(form, "catalog").split(",").map(code => code.trim());
-  const sellerValid = Boolean(company && country && catalog.every(code => /^\d{4,6}$/.test(code)) &&
-    /^[A-Z]{5}\d{4}[A-Z]$/.test(field(form, "pan").toUpperCase()) &&
-    /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(field(form, "gstin").toUpperCase()) &&
-    /^[A-Z0-9]{10}$/.test(field(form, "iec").toUpperCase()) &&
-    /^\d{9,18}$/.test(field(form, "bank_account")) &&
-    /^[A-Z]{4}0[A-Z0-9]{6}$/.test(field(form, "ifsc").toUpperCase()));
-
-  const saved = await upsertProfile({
-    ...profile, company_name: company || profile.company_name,
-    country: country || profile.country,
-    seller_hs_codes: profile.role === "seller" && sellerValid ? catalog : profile.seller_hs_codes,
-    verified_status: profile.role === "buyer"
-      ? buyerValid ? "Verified" : "Needs fix"
-      : sellerValid ? "Verified" : "Needs fix",
+  const evaluated=checkBusiness(profile,form);
+  const db=database();
+  if(db){
+    const result=await db.from("verification_checks").upsert(evaluated.checks,{onConflict:"profile_id,check_name"});
+    if(result.error) redirect("/verify?error=save");
+    await upsertProfile(evaluated.profile);
+  } else await mutate(store=>{
+    store.profiles=store.profiles.map(p=>p.id===profile.id?evaluated.profile:p);
+    store.verification_checks=store.verification_checks.filter(c=>c.profile_id!==profile.id).concat(evaluated.checks);
   });
-  if (sellerValid && saved.role === "seller") {
-    try { await issueWelcome(saved); } catch { redirect("/wallet?checkout=welcome-pending"); }
+  if(evaluated.passed && profile.role==="seller") {
+    try {await issueWelcome(evaluated.profile);} catch {redirect("/wallet?checkout=welcome-pending");}
   }
-  if (profile.role === "buyer" ? buyerValid : sellerValid) redirect("/seller/dashboard");
   redirect("/verify?checked=1");
 }
 

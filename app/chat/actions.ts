@@ -1,0 +1,23 @@
+"use server";
+import { redirect } from "next/navigation";
+import { requireProfile } from "@/lib/auth";
+import { getStore } from "@/lib/store";
+import { postMessage,returnUnanswered } from "@/lib/thread";
+
+export async function sendMessage(form:FormData) {
+  const p=await requireProfile(), id=String(form.get("thread")), body=String(form.get("body") ?? "").trim().slice(0,2000);
+  if(body) {
+    try { await postMessage(id,p.id,body); }
+    catch { redirect(`/chat/${encodeURIComponent(id)}?error=message`); }
+  }
+  redirect(`/chat/${encodeURIComponent(id)}`);
+}
+export async function advanceClock(form:FormData) {
+  const p=await requireProfile(), id=String(form.get("thread"));
+  const {unlocks}=await getStore();
+  const u=unlocks.find(x=>x.id===id && x.seller_id===p.id && x.stripe_meter_event_id);
+  if(u) {
+    try { await returnUnanswered(u,true); } catch { redirect(`/chat/${id}?error=billing`); }
+  }
+  redirect(`/chat/${encodeURIComponent(id)}`);
+}

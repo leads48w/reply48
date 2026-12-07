@@ -28,8 +28,8 @@ export function LeadCard({ lead }: { lead: MatchedLead }) {
         <Item label="Country" value={lead.country} />
         <Item label={lead.supplier_profile_id ? "Ships to" : "Port"} value={lead.port} />
         <Item label="Terms" value={lead.payment_terms} />
-        <Item label="Unlock spots left" value={String(Math.max(0, 3 - lead.unlock_count))} />
-        <Item label="Score" value={String(lead.computed_score)} />
+        <Item label="Unlock spots left" value={`${Math.max(0, 3 - lead.unlock_count)} of 3 unlock spots left`} />
+        <Item label="Score" value={`${lead.computed_score}%`} />
       </dl>
     </Link>
   );

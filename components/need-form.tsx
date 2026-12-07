@@ -62,6 +62,7 @@ export function NeedForm() {
             {result.verified ? "Verified · lead saved" : "Needs fix"}
           </p>
           <ul className="mt-2 space-y-1 text-[var(--muted)]">
+            <li>Duplicate check: {result.duplicate ? "already posted" : result.verified ? "clear" : "publish checks incomplete"}</li>
             <li>HS format: {result.hsValid ? "valid" : "invalid"}</li>
             <li>Quantity: {result.quantityPresent ? "present" : "missing"}</li>
             <li>Terms: {result.termsPresent ? "present" : "missing"}</li>

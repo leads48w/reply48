@@ -1,5 +1,5 @@
 import { mkdir, readFile, rename, writeFile } from "fs/promises";
-import { profileRecord, storeRecords } from "./records";
+import { leadRecord, profileRecord, storeRecords } from "./records";
 import path from "path";
 import { database } from "./supabase/admin";
 import { createSeedStore } from "./seed";
@@ -120,16 +120,22 @@ export async function upsertProfile(profile: Profile): Promise<Profile> {
   });
 }
 
+export function sameNeed(a: Lead,b: Lead) {
+  return a.status === "Open" && a.buyer_profile_id === b.buyer_profile_id && a.hs_code===b.hs_code &&
+    a.quantity===b.quantity && [a.product,a.unit,a.country,a.port,a.payment_terms,a.supplier_country_allowed].join("|").toLowerCase() ===
+    [b.product,b.unit,b.country,b.port,b.payment_terms,b.supplier_country_allowed].join("|").toLowerCase();
+}
 export async function insertLead(lead: Lead): Promise<Lead> {
   const db = database();
   if (db) {
     const { error } = await db.rpc("post_verified_need", { need: lead });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(error.code === "23505" ? "Duplicate need" : error.message);
     return lead;
   }
   return mutate((store) => {
-    lead.first_need = !store.leads.some(item => item.buyer_profile_id === lead.buyer_profile_id);
-    store.leads.unshift(lead);
+    if (store.leads.some(existing=>sameNeed(existing,lead))) throw new Error("Duplicate need");
+    lead.first_need = !store.leads.some(item => item.buyer_profile_id === lead.buyer_profile_id && item.first_need);
+    store.leads.unshift(leadRecord(lead,0));
     store.contacts.push({
       lead_id: lead.id,
       desk_label: `${lead.buyer_company} desk`,

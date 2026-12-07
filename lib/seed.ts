@@ -55,7 +55,7 @@ export function createSeedStore(): DemoStore {
         role: "buyer",
         company_name: "Buyer Desk",
         country: "India",
-        verified_status: "Unverified",
+        verified_status: "Verified",
         seller_hs_codes: [],
         ship_countries: [],
         accepted_terms: [],
@@ -63,7 +63,7 @@ export function createSeedStore(): DemoStore {
     ],
     leads: [
       {
-        id: "lead-01",
+        id: "lead-01", buyer_profile_id: SEED_PROFILE_IDS.buyer,
         buyer_company: "Buyer A",
         product: "Coconut oil",
         hs_code: "151311",

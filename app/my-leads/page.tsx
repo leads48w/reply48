@@ -8,7 +8,7 @@ export default async function MyLeadsPage() {
   const profile = await requireProfile();
   if (!profile.role) redirect("/role");
   const { leads, unlocks, contacts } = await getStore();
-  const saved = unlocks.filter(row => row.seller_id === profile.id && row.stripe_meter_event_id);
+  const saved = unlocks.filter(row => row.stripe_meter_event_id && (row.seller_id === profile.id || leads.some(lead=>lead.id===row.lead_id && lead.buyer_profile_id===profile.id)));
   return <PageShell>
     <h1 className="font-serif text-3xl">My leads</h1>
     {saved.length === 0 && <p className="my-4">Your unlocked contacts will appear here. <Link className="underline" href="/seller/dashboard">Browse matches</Link></p>}
@@ -18,7 +18,7 @@ export default async function MyLeadsPage() {
       return lead && <li key={unlock.id} className="rounded-xl border p-4">
         <Link className="font-medium underline" href={`/leads/${lead.id}`}>{lead.buyer_company} · {lead.product}</Link>
         <p>{lead.country} · {contact?.email}</p>
-        <p>{unlock.reply_status === "none" ? "Awaiting reply" : unlock.reply_status}</p>
+        <p>{unlock.state}</p><Link className="underline" href={`/chat/${unlock.id}`}>Open chat</Link>
       </li>;
     })}</ul>
   </PageShell>;

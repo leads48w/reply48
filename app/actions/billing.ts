@@ -3,30 +3,21 @@
 import { isApproved } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
-import { database } from "@/lib/supabase/admin";
+import {billingCustomer} from "@/lib/welcome";
 import { meteredPrice, PACK_PRICE, stripe, type CheckoutSession } from "@/lib/stripe";
 
 export async function buyCredits(): Promise<void> {
   const profile = await requireProfile();
   if (profile.role !== "seller") redirect("/buyer/post");
   if (!isApproved(profile)) redirect("/verify");
-  const db = database();
+
   const origin = process.env.APP_URL;
-  if (!db || !origin || !process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_")) redirect("/wallet?checkout=unavailable");
+  if (!origin || !process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_")) redirect("/wallet?checkout=unavailable");
 
   let url: string;
   try {
     meteredPrice();
-    let customer = profile.stripe_customer_id;
-    if (!customer) {
-      const result = await stripe<{ id: string }>("customers", {
-        method: "POST", key: `reply48-customer-${profile.id}`,
-        fields: { email: profile.email, "metadata[reply48_profile]": profile.id },
-      });
-      const { error } = await db.from("profiles").update({ stripe_customer_id: result.id }).eq("id", profile.id);
-      if (error) throw new Error(error.message);
-      customer = result.id;
-    }
+    const customer=await billingCustomer(profile);
     const session = await stripe<CheckoutSession>("checkout/sessions", {
       method: "POST",
       fields: {

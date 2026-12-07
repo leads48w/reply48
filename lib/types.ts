@@ -11,6 +11,7 @@ export type Profile = {
   tax_id?: string | null;
   trade_id?: string | null;
   welcome_grant_claimed?: boolean;
+  welcome_approved_at?: string | null;
   created_at?: string;
   min_quantity_kg?: number;
   max_quantity_kg?: number;

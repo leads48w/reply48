@@ -2,7 +2,7 @@ import type { Lead, MatchedLead, Profile } from "./types";
 
 function quantityInKg(quantity: number, unit: string): number {
   const u = unit.toLowerCase();
-  if (u === "ton" || u === "tons") return quantity * 1000;
+  if (["ton","tons","tonne","tonnes"].includes(u)) return quantity * 1000;
   return quantity;
 }
 
@@ -42,7 +42,10 @@ export function passesHardFilters(lead: Lead, seller: Profile): boolean {
   const hsExact = seller.seller_hs_codes.includes(lead.hs_code);
   const shipsThere = seller.ship_countries.includes(lead.country);
   const termsOk = seller.accepted_terms.includes(lead.payment_terms);
-  const originOk = allowsIndia(lead.supplier_country_allowed);
+  const originOk = lead.supplier_country_allowed.split(",").some(c=>c.trim().toLowerCase() === seller.country.toLowerCase());
+  const kg=quantityInKg(lead.quantity,lead.unit);
+  if (kg <= 0 || kg < (seller.min_quantity_kg ?? 0) || kg > (seller.max_quantity_kg ?? 1000000)) return false;
+  if ((lead.unlock_count ?? 0) >= 3 || (lead.expires_at && Date.parse(lead.expires_at) <= Date.now())) return false;
   return lead.status === "Open" && hsExact && shipsThere && termsOk && originOk;
 }
 

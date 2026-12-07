@@ -1,24 +1,26 @@
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { getSessionProfile } from "@/lib/auth";
+import {getStore} from "@/lib/store";
 import { database } from "@/lib/supabase/admin";
 import { isSupportOps, topics, queues } from "@/lib/support";
 import { fileTicket,reviewTicket,addMessage } from "./actions";
 
-export default async function Support({searchParams}:{searchParams:Promise<{lead?:string,error?:string}>}) {
+export default async function Support({searchParams}:{searchParams:Promise<{lead?:string,error?:string,topic?:string,thread?:string}>}) {
  const profile=await getSessionProfile(), db=database(), params=await searchParams;
+ const context=params.thread && profile ? (await getStore()).unlocks.find(u=>u.id===params.thread && u.seller_id===profile.id) : null;
  const ops=profile && isSupportOps(profile);
  let query=db?.from("support_tickets").select("*").order("created_at",{ascending:false});
  if (query && !ops && profile) query=query.eq("profile_id",profile.id);
- const tickets=profile && query ? await query : null;
+ const tickets=profile && query ? await query : profile ? {error:null,data:(await getStore()).support_tickets.filter(t=>ops||t.profile_id===profile.id).map(t=>({...t,evidence:t.body,status:t.status.toLowerCase()}))} : null;
  const ticketIds=tickets?.data?.map(ticket=>ticket.id) ?? [];
  const thread=ticketIds.length ? await db?.from("support_messages").select("ticket_id,from_ops,message").in("ticket_id",ticketIds).order("created_at") : null;
  const messages:Record<string,string>={offline:"Ticket service unavailable. Please retry.",window:"Contact reports require a metered unlock within the last 48 hours.",details:"Check the ticket details and try again.",duplicate:"This contact already has a report. See the ticket below."};
  return <PageShell><h1 className="font-serif text-3xl">Talk to a person</h1>
  <p className="my-3">Contact reports are due for review within 24 hours. Include fictional evidence only.</p>
  {params.error && <p role="alert">{messages[params.error]}</p>}
- {profile ? <form action={fileTicket} className="grid gap-3 max-w-xl"><label>Topic <select name="topic">{topics.map(topic=><option key={topic}>{topic}</option>)}</select></label>
- <label>Related lead ID (optional)<input className="block border p-2" name="lead" defaultValue={params.lead}/></label>
+ {profile ? <form action={fileTicket} className="grid gap-3 max-w-xl"><label>Topic <select name="topic" defaultValue={params.topic==="invalid"?"Invalid contact":"Other"}>{topics.map(topic=><option key={topic}>{topic}</option>)}</select></label>
+ <label>Related lead ID (optional)<input className="block border p-2" name="lead" defaultValue={context?.lead_id ?? params.lead}/></label>
  <label>Message or evidence<textarea required maxLength={2000} name="evidence" className="block w-full border p-2"/></label><button className="rounded border p-2">Create ticket</button></form> : <Link href="/login" className="underline">Sign in to open and track a ticket</Link>}
  {process.env.SUPPORT_EMAIL && <a className="my-3 block underline" href={'mailto:'+process.env.SUPPORT_EMAIL}>Email support</a>}
  {tickets?.error && <p>Ticket history unavailable.</p>}

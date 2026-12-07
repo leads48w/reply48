@@ -1,7 +1,7 @@
-import { grantedCredits } from "./stripe";
+import { availableLots, walletLots } from "./ledger";
 import type { Profile, Unlock } from "./types";
 
-export async function creditsLeft(profile: Profile, unlocks: Unlock[]): Promise<number> {
-  const used = unlocks.filter((u) => u.seller_id === profile.id).length;
-  return Math.max(0, await grantedCredits(profile, unlocks) - used);
+export async function creditsLeft(profile: Profile, _unlocks?: Unlock[]) {
+  void _unlocks;
+  return availableLots(await walletLots(profile),profile.id).reduce((total,lot)=>total+lot.credits_remaining,0);
 }

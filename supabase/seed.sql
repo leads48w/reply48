@@ -10,7 +10,7 @@ insert into profiles (
     'seller',
     'Seller Tier 1 Verified',
     'India',
-    'Tier 1 Verified',
+    'Verified',
     array['151311', '151319'],
     array['Australia', 'Germany', 'UAE'],
     array['TT', 'LC']
@@ -21,7 +21,7 @@ insert into profiles (
     'seller',
     'Seller Tier 0 Explore',
     'India',
-    'Tier 0 Explore',
+    'Unverified',
     array['151311', '151319'],
     array['Australia', 'Germany', 'UAE'],
     array['TT', 'LC']
@@ -57,3 +57,5 @@ select id, buyer_company || ' desk', 'buyer-' || right(id::text, 2) || '@demo.te
 from leads
 where left(id::text, 8) = '10000000'
 on conflict (lead_id) do nothing;
+
+update profiles set tier=1, verified_status='Verified' where email in ('buyer@demo.test','seller-t1@demo.test');

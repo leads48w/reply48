@@ -1,3 +1,4 @@
+import { recordGrant } from "./ledger";
 import type { Profile, Unlock } from "./types";
 
 export const CREDIT_PRICE = 14_900;
@@ -85,7 +86,11 @@ export async function grantedCredits(profile: Profile, unlocks: Unlock[] = []) {
 
 export async function grantCredits(customer: string, source: string, amount: number, expiresAt?: number) {
   for await (const grant of grants(customer)) {
-    if (grant.metadata.reply48_source === source) return grant.id;
+    if (grant.metadata.reply48_source === source) {
+      if (grant.voided_at || grant.amount.monetary.currency !== "inr" || grant.amount.monetary.value !== amount) throw new Error("Stripe grant mismatch");
+      await recordGrant(customer,grant.id,source,amount/CREDIT_PRICE,grant.expires_at);
+      return grant.id;
+    }
   }
   const grant = await stripe<Grant>("billing/credit_grants", {
     method: "POST",
@@ -102,6 +107,7 @@ export async function grantCredits(customer: string, source: string, amount: num
       "metadata[reply48_source]": source,
     },
   });
+  await recordGrant(customer,grant.id,source,amount/CREDIT_PRICE,grant.expires_at);
   return grant.id;
 }
 

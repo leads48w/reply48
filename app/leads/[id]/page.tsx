@@ -3,7 +3,7 @@ import Link from "next/link";
 import { creditsLeft } from "@/lib/credits";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ChatStub } from "@/components/chat-stub";
+
 import { UnlockButton } from "@/components/unlock-button";
 import { PageShell } from "@/components/page-shell";
 import { getSessionProfile } from "@/lib/auth";
@@ -44,7 +44,7 @@ export default async function LeadDetailPage({
 
   if (!visible && !myUnlock) notFound();
   const balance = profile.role === 'seller' && !unlocked && !tier0 && !capped ? await creditsLeft(profile, store.unlocks).catch(() => null) : null;
-  const refundError = (await searchParams).refund === "retry";
+  await searchParams;
 
   return (
     <PageShell>
@@ -56,6 +56,7 @@ export default async function LeadDetailPage({
         </p>
       )}
 
+      {profile.role === "seller" && visible && <section className="mt-4"><h2>Why this need matches</h2><ul><li>Exact catalog HS code {lead.hs_code}</li><li>{lead.country} is a shipping destination you serve.</li><li>{lead.payment_terms} is one of your accepted terms.</li></ul></section>}
       <dl className="mt-6 grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 sm:grid-cols-2">
         <Row label="HS code" value={lead.hs_code} />
         {!lead.supplier_profile_id && <Row label="Quantity" value={`${lead.quantity} ${lead.unit}`} />}
@@ -89,6 +90,7 @@ export default async function LeadDetailPage({
           <summary className="cursor-pointer">Unlock for 1 credit</summary>
           <p className="mt-3">Confirm unlock of {lead.buyer_company} in {lead.country}.</p>
           <p>Match score {computed}% · {MAX_UNLOCKS_PER_LEAD - unlocksForLead.length} spots left</p>
+          <p>Credit returns if the buyer does not reply in 48 hours, or if the contact is invalid.</p>
           <p>Balance after unlock: {balance - 1} credits</p>
           <UnlockButton leadId={id} disabled={false} />
           <Link className="underline" href="/seller/dashboard">Cancel</Link>
@@ -97,7 +99,7 @@ export default async function LeadDetailPage({
 
       {profile.role === 'seller' && tier0 && !unlocked && (
         <p className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
-          verification needed at first unlock
+          Tier 1 verification needed at first unlock
         </p>
       )}
 
@@ -109,7 +111,7 @@ export default async function LeadDetailPage({
       {unlocked && myUnlock && (
         <div className="mt-8 space-y-4">
           <p className="text-sm text-[var(--accent)]">Unlocked. Synthetic contact is visible.</p>
-          <ChatStub unlock={myUnlock} refundError={refundError} />
+          <p>{myUnlock.state}</p><Link className="underline" href={`/chat/${myUnlock.id}`}>Open chat</Link> · <Link className="underline" href={`/support?lead=${id}&topic=invalid`}>Report invalid contact</Link>
         </div>
       )}
     </PageShell>

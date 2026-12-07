@@ -5,7 +5,8 @@ import { buyCredits } from "@/app/actions/billing";
 import { PageShell } from "@/components/page-shell";
 import { requireProfile } from "@/lib/auth";
 import { getStore } from "@/lib/store";
-import { grantedCredits, stripe } from "@/lib/stripe";
+import { availableLots } from "@/lib/ledger";
+import { stripe } from "@/lib/stripe";
 
 type InvoicePreview = {
   subtotal: number;
@@ -32,10 +33,10 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   const store = await getStore();
   const unlocks = store.unlocks.filter((unlock) => unlock.seller_id === profile.id)
     .sort((a, b) => b.unlocked_at.localeCompare(a.unlocked_at));
-  const [grants, invoice] = await Promise.all([
-    grantedCredits(profile, unlocks).catch(() => null),
-    profile.stripe_customer_id ? preview(profile.stripe_customer_id).catch(() => null) : null,
-  ]);
+  const lots=store.credit_lots.filter(l=>l.profile_id===profile.id);
+  const grants=lots.reduce((sum,l)=>sum+l.credits_total,0);
+  const balance=availableLots(lots,profile.id).reduce((sum,l)=>sum+l.credits_remaining,0);
+  const invoice=profile.stripe_customer_id ? await preview(profile.stripe_customer_id).catch(()=>null) : null;
   const checkout = (await searchParams).checkout;
   const title = (id: string) => {
     const lead = store.leads.find((item) => item.id === id);
@@ -48,15 +49,18 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   return (
     <PageShell>
       <h1 className="font-serif text-3xl">Wallet</h1>
+      {!process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") && <p role="status" className="mt-3">Stripe test payments need setup. Purchases, paid unlocks and credit returns become available after test billing is connected.</p>}
+      {balance <= 2 && <p className="mt-3">Low credit balance. Top up before your next unlock.</p>}
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <section className="rounded-2xl border p-5">
           <h2 className="font-medium">Credits left</h2>
-          <p className="my-2 text-3xl">{grants === null ? "Unavailable" : Math.max(0, grants - unlocks.length)}</p>
+          <p className="my-2 text-3xl">{balance}</p>
           <p className="mb-3 text-sm">Credits used · {unlocks.filter(row => row.stripe_meter_event_id && !row.refund_grant_id).length}<br />Stripe Billing grants including returns · {grants ?? "Unavailable"}</p>
           {isApproved(profile) ? (
             <form action={buyCredits}><button className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)]">Buy 10 credits · ₹1,490</button></form>
           ) : <Link className="underline" href="/verify">Verify to buy credits and unlock</Link>}
           <p className="mt-2">Welcome: 3 credits on Tier 1 approval, valid for 30 days.</p>
+          <p>{lots.find(l=>l.source==="welcome")?.expires_at ? "Welcome expiry: " + lots.find(l=>l.source==="welcome")!.expires_at!.slice(0,10) : "Welcome grant awaiting Stripe confirmation."}</p>
           {checkout === "welcome-pending" && <p>Stripe has not confirmed your welcome credits. <Link href="/verify" className="underline">Retry verification</Link></p>}
           {checkout === "paid" && <p className="mt-3 text-sm">Checkout complete. Refresh to check for the verified Stripe grant.</p>}
           {checkout === "unavailable" && <p className="mt-3 text-sm" role="alert">Test Checkout is unavailable. Check billing setup and retry.</p>}
@@ -70,10 +74,12 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           </dl> : <p className="mt-3 text-sm">Preview unavailable. Stripe may still be processing billing updates.</p>}
         </section>
         <section className="rounded-2xl border p-5">
-          <h2 className="font-medium">Unlock history</h2>
+          <h2 className="font-medium">Transactions</h2>
+          {lots.map(l=><p key={l.id}>{l.created_at.slice(0,10)} · {l.source} · +{l.credits_total} credits · Rs {l.credits_total*149}</p>)}
+          <h2 className="mt-3 font-medium">Unlock history</h2>
           {unlocks.length ? <ul className="mt-3 space-y-2">{unlocks.map((unlock) => (
             <li key={unlock.id}><Link className="underline" href={`/leads/${unlock.lead_id}`}>{title(unlock.lead_id)}</Link>
-              {" · "}{!unlock.stripe_meter_event_id ? "Payment pending" : unlock.refund_pending ? "Credit return pending" : unlock.reply_status === "none" ? "Awaiting reply" : unlock.reply_status}
+              {unlock.unlocked_at.slice(0,10)} · 1 credit · Rs 149{" · "}{!unlock.stripe_meter_event_id ? "Payment pending" : unlock.refund_pending ? "Credit return pending" : unlock.reply_status === "none" ? "Awaiting reply" : unlock.reply_status}
             </li>
           ))}</ul> : <p className="mt-3 text-sm">No unlocks yet.</p>}
         </section>
