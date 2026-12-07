@@ -101,7 +101,7 @@ export async function passwordAccount(form: FormData): Promise<{ message: string
       const selected = user.user_metadata.role;
       profile = await upsertProfile({
         id: user.id, email: alias, role: selected === "seller" || selected === "buyer" ? selected : null,
-        company_name: "New desk", country: "India", verified_status: "Tier 0 Explore",
+        company_name: "New desk", country: "India", verified_status: "Unverified", tier: 0,
         seller_hs_codes: [], ship_countries: [], accepted_terms: [],
       });
     }

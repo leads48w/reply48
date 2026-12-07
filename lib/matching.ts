@@ -22,8 +22,8 @@ function scoreFreshness(createdAt: string): number {
 }
 
 function scoreReplyHistory(status: Lead["status"]): number {
-  if (status === "replied") return 10;
-  if (status === "open") return 4;
+
+  if (status === "Open") return 4;
   return 0;
 }
 
@@ -37,13 +37,13 @@ export function allowsIndia(supplierCountryAllowed: string): boolean {
 
 /** Hard filters first. Crude 151311 is not treated as exact for refined 151319. */
 export function passesHardFilters(lead: Lead, seller: Profile): boolean {
-  if (seller.role === "buyer") return Boolean(lead.supplier_profile_id) && lead.status === "open";
+  if (seller.role === "buyer") return Boolean(lead.supplier_profile_id) && lead.status === "Open";
   if (lead.supplier_profile_id) return false;
   const hsExact = seller.seller_hs_codes.includes(lead.hs_code);
   const shipsThere = seller.ship_countries.includes(lead.country);
   const termsOk = seller.accepted_terms.includes(lead.payment_terms);
   const originOk = allowsIndia(lead.supplier_country_allowed);
-  return lead.status !== "closed" && hsExact && shipsThere && termsOk && originOk;
+  return lead.status === "Open" && hsExact && shipsThere && termsOk && originOk;
 }
 
 /**

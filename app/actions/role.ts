@@ -24,7 +24,7 @@ export async function chooseRole(formData: FormData): Promise<void> {
         : profile.company_name,
     verified_status:
       role === "seller" && profile.verified_status === "Unverified"
-        ? "Tier 0 Explore"
+        ? "Unverified"
         : profile.verified_status,
   });
 

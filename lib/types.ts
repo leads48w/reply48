@@ -1,11 +1,19 @@
 export type Role = "buyer" | "seller";
 
-export type VerifiedStatus = "Tier 1 Verified" | "Tier 0 Explore" | "Unverified" | "Verified" | "Needs fix";
+export type VerifiedStatus = "Pending" | "Manual Review" | "Unverified" | "Verified" | "Needs fix";
 
 export type Profile = {
   id: string;
   email: string;
   role: Role | null;
+  tier?: 0 | 1;
+  registry_id?: string | null;
+  tax_id?: string | null;
+  trade_id?: string | null;
+  welcome_grant_claimed?: boolean;
+  created_at?: string;
+  min_quantity_kg?: number;
+  max_quantity_kg?: number;
   company_name: string;
   country: string;
   verified_status: VerifiedStatus;
@@ -18,6 +26,12 @@ export type Profile = {
 export type Lead = {
   buyer_profile_id?: string;
   first_need?: boolean;
+  quantity_value?: number;
+  quantity_unit?: string;
+  buyer_country?: string;
+  supplier_countries?: string[];
+  unlock_count?: number;
+  expires_at?: string;
   supplier_profile_id?: string | null;
   id: string;
   buyer_company: string;
@@ -30,19 +44,40 @@ export type Lead = {
   payment_terms: string;
   supplier_country_allowed: string;
   match_score: number;
-  status: "open" | "replied" | "closed";
+  status: "Open" | "Closed" | "Needs fix";
   created_at: string;
 };
 
 export type Unlock = {
   id: string;
   seller_id: string;
+  seller_profile_id?: string;
+  credit_lot_id?: string | null;
+  state?: UnlockState;
+  reply_deadline?: string;
+  replied_at?: string | null;
+  refunded_at?: string | null;
   lead_id: string;
   stripe_meter_event_id: string | null;
   reply_status: "none" | "replied" | "refunded";
   refund_grant_id?: string | null;
   refund_pending?: boolean;
   unlocked_at: string;
+};
+
+export type UnlockState = "Awaiting reply" | "Replied" | "Refunded no-reply" | "Refunded invalid";
+export type CreditLot = {
+  id: string; profile_id: string; source: "welcome" | "purchase" | "refund";
+  credits_total: number; credits_remaining: number; stripe_grant_id: string; expires_at: string | null; created_at: string;
+};
+export type Message = { id: string; unlock_id: string; sender_profile_id: string; body: string; created_at: string };
+export type SupportTicket = {
+  id: string; profile_id: string; tier: string; topic: string; body: string; lead_id?: string | null;
+  unlock_id?: string | null; transaction_id?: string | null; ops_reply?: string;
+  status: "Open" | "In review" | "Resolved"; created_at: string;
+};
+export type VerificationCheck = {
+  id: string; profile_id: string; check_name: string; result: "Pass" | "Fail" | "Pending"; detail: string; created_at: string;
 };
 
 export type SyntheticContact = {
@@ -57,6 +92,10 @@ export type DemoStore = {
   leads: Lead[];
   unlocks: Unlock[];
   contacts: SyntheticContact[];
+  credit_lots: CreditLot[];
+  messages: Message[];
+  support_tickets: SupportTicket[];
+  verification_checks: VerificationCheck[];
 };
 
 export type MatchedLead = Lead & {
@@ -66,6 +105,5 @@ export type MatchedLead = Lead & {
 };
 
 export function isApproved(profile: Profile) {
-  return profile.role === "buyer" ? profile.verified_status === "Verified" :
-    profile.role === "seller" && profile.verified_status === "Tier 1 Verified";
+  return Boolean(profile.role && profile.verified_status === "Verified" && profile.tier === 1);
 }

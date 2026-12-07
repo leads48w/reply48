@@ -47,7 +47,7 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
           {profile.role === "seller" ? `Credits left: ${credits ?? "Unavailable"}` : "Buyer account · Free"}
         </p>
       </div>
-      {profile.verified_status === "Tier 0 Explore" && (
+      {profile.tier === 0 && (
         <p className="mb-6 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
           Browse masked leads. Unlock is blocked: verification needed at first unlock.
         </p>

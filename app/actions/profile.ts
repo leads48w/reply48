@@ -32,7 +32,7 @@ export async function verifyBusiness(form: FormData) {
     seller_hs_codes: profile.role === "seller" && sellerValid ? catalog : profile.seller_hs_codes,
     verified_status: profile.role === "buyer"
       ? buyerValid ? "Verified" : "Needs fix"
-      : sellerValid ? "Tier 1 Verified" : "Tier 0 Explore",
+      : sellerValid ? "Verified" : "Needs fix",
   });
   if (sellerValid && saved.role === "seller") {
     try { await issueWelcome(saved); } catch { redirect("/wallet?checkout=welcome-pending"); }

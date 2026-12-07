@@ -1,4 +1,5 @@
 import { mkdir, readFile, rename, writeFile } from "fs/promises";
+import { profileRecord, storeRecords } from "./records";
 import path from "path";
 import { database } from "./supabase/admin";
 import { createSeedStore } from "./seed";
@@ -15,9 +16,9 @@ let writeQueue: Promise<void> = Promise.resolve();
 async function readStore(): Promise<DemoStore> {
   try {
     const raw = await readFile(STORE_PATH, "utf8");
-    return JSON.parse(raw) as DemoStore;
+    return storeRecords(JSON.parse(raw));
   } catch {
-    return createSeedStore();
+    return storeRecords(createSeedStore());
   }
 }
 
@@ -32,7 +33,7 @@ async function persist(store: DemoStore): Promise<void> {
   }
 }
 
-async function mutate<T>(fn: (store: DemoStore) => T): Promise<T> {
+export async function mutate<T>(fn: (store: DemoStore) => T): Promise<T> {
   let result!: T;
   const write = writeQueue.then(async () => {
     const store = await readStore();
@@ -48,29 +49,31 @@ export async function getStore(): Promise<DemoStore> {
   const db = database();
   if (!db) {
     const store = await readStore();
-    for (const seller of store.profiles.filter(profile => profile.role === "seller" && profile.verified_status === "Tier 1 Verified")) {
+    for (const seller of store.profiles.filter(profile => profile.role === "seller" && profile.verified_status === "Verified")) {
       store.leads.push({
         id: seller.id, supplier_profile_id: seller.id, buyer_company: seller.company_name,
         product: "Supplier catalog", hs_code: seller.seller_hs_codes.join(", "),
         country: seller.country, port: seller.ship_countries.join(", "), quantity: 0, unit: "",
         payment_terms: seller.accepted_terms.join(", "), supplier_country_allowed: seller.country,
-        match_score: 0, status: "open", created_at: "2026-12-03T00:00:00Z",
+        match_score: 0, status: "Open", created_at: "2026-12-03T00:00:00Z",
       });
     }
     return store;
   }
-  const [leads, unlocks, contacts] = await Promise.all([
+  const [leads, unlocks, contacts, lots, messages, checks, tickets] = await Promise.all([
     db.from("leads").select("*").order("created_at", { ascending: false }),
     db.from("unlocks").select("*"),
     db.from("contacts").select("*"),
+    db.from("credit_lots").select("*"), db.from("messages").select("*"),
+    db.from("verification_checks").select("*"), db.from("support_tickets").select("*"),
   ]);
-  for (const result of [leads, unlocks, contacts]) {
+  for (const result of [leads, unlocks, contacts,lots,messages,checks,tickets]) {
     if (result.error) throw new Error(result.error.message);
   }
-  return {
-    profiles: [],
+  return storeRecords({
+    credit_lots:lots.data!, messages:messages.data!, verification_checks:checks.data!, support_tickets:tickets.data!, profiles: [],
     leads: leads.data!, unlocks: unlocks.data!, contacts: contacts.data!,
-  };
+  });
 }
 
 export async function getProfileById(id: string): Promise<Profile | null> {
@@ -78,7 +81,7 @@ export async function getProfileById(id: string): Promise<Profile | null> {
   if (db) {
     const { data, error } = await db.from("profiles").select("*").eq("id", id).maybeSingle();
     if (error) throw new Error(error.message);
-    return data;
+    return data ? profileRecord(data) : null;
   }
   const store = await readStore();
   return store.profiles.find((p) => p.id === id) ?? null;
@@ -89,17 +92,19 @@ export async function getProfileByEmail(email: string): Promise<Profile | null> 
   if (db) {
     const { data, error } = await db.from("profiles").select("*").eq("email", email.toLowerCase()).maybeSingle();
     if (error) throw new Error(error.message);
-    return data;
+    return data ? profileRecord(data) : null;
   }
   const store = await readStore();
   return store.profiles.find((p) => p.email === email.toLowerCase()) ?? null;
 }
 
 export async function upsertProfile(profile: Profile): Promise<Profile> {
+  profile = profileRecord(profile);
   const db = database();
   if (db) {
     const { data, error } = await db.from("profiles").upsert({
       id: profile.id, email: profile.email, role: profile.role,
+      registry_id:profile.registry_id, tax_id:profile.tax_id, trade_id:profile.trade_id, tier:profile.tier,
       company_name: profile.company_name, country: profile.country,
       verified_status: profile.verified_status, seller_hs_codes: profile.seller_hs_codes,
       ship_countries: profile.ship_countries, accepted_terms: profile.accepted_terms,

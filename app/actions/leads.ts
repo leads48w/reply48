@@ -50,7 +50,7 @@ export async function postNeed(formData: FormData) {
     payment_terms: input.payment_terms,
     supplier_country_allowed: input.supplier_country_allowed,
     match_score: 0,
-    status: "open",
+    status: "Open",
     created_at: new Date().toISOString(),
   };
 

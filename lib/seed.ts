@@ -33,7 +33,7 @@ export function createSeedStore(): DemoStore {
         role: "seller",
         company_name: "Seller Tier 1 Verified",
         country: "India",
-        verified_status: "Tier 1 Verified",
+        verified_status: "Verified", tier: 1,
         seller_hs_codes: ["151311", "151319"],
         ship_countries: ["Australia", "Germany", "UAE"],
         accepted_terms: ["TT", "LC"],
@@ -44,7 +44,7 @@ export function createSeedStore(): DemoStore {
         role: "seller",
         company_name: "Seller Tier 0 Explore",
         country: "India",
-        verified_status: "Tier 0 Explore",
+        verified_status: "Unverified", tier: 0,
         seller_hs_codes: ["151311", "151319"],
         ship_countries: ["Australia", "Germany", "UAE"],
         accepted_terms: ["TT", "LC"],
@@ -74,7 +74,7 @@ export function createSeedStore(): DemoStore {
         payment_terms: "TT",
         supplier_country_allowed: "India",
         match_score: 0,
-        status: "replied",
+        status: "Open",
         created_at: hoursAgo(6),
       },
       {
@@ -89,7 +89,7 @@ export function createSeedStore(): DemoStore {
         payment_terms: "LC",
         supplier_country_allowed: "India",
         match_score: 0,
-        status: "open",
+        status: "Open",
         created_at: hoursAgo(18),
       },
       {
@@ -104,7 +104,7 @@ export function createSeedStore(): DemoStore {
         payment_terms: "TT",
         supplier_country_allowed: "India",
         match_score: 0,
-        status: "open",
+        status: "Open",
         created_at: hoursAgo(30),
       },
       {
@@ -119,7 +119,7 @@ export function createSeedStore(): DemoStore {
         payment_terms: "LC",
         supplier_country_allowed: "India",
         match_score: 0,
-        status: "open",
+        status: "Open",
         created_at: hoursAgo(40),
       },
       {
@@ -134,7 +134,7 @@ export function createSeedStore(): DemoStore {
         payment_terms: "TT",
         supplier_country_allowed: "India",
         match_score: 0,
-        status: "open",
+        status: "Open",
         created_at: hoursAgo(55),
       },
       {
@@ -149,11 +149,11 @@ export function createSeedStore(): DemoStore {
         payment_terms: "TT",
         supplier_country_allowed: "India",
         match_score: 0,
-        status: "open",
+        status: "Open",
         created_at: hoursAgo(70),
       },
     ],
-    unlocks: [],
+    unlocks: [], messages: [], credit_lots: [], verification_checks: [], support_tickets: [],
     contacts: [
       {
         lead_id: "lead-01",

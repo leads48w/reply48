@@ -3,7 +3,7 @@ import { CREDIT_PRICE, grantCredits, meterSubscription, stripe } from "./stripe"
 import type { Profile } from "./types";
 
 export async function issueWelcome(profile: Profile) {
-  if (profile.role !== "seller" || profile.verified_status !== "Tier 1 Verified") return;
+  if (profile.role !== "seller" || profile.verified_status !== "Verified") return;
   const db = database();
   if (!db) throw new Error("Test billing is unavailable.");
   const { data, error } = await db.from("profiles").select("welcome_approved_at,welcome_grant_id").eq("id", profile.id).single();
