@@ -1,3 +1,4 @@
+import { ProductPhoto } from "@/components/product-photo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
@@ -16,6 +17,7 @@ export default async function MyLeadsPage() {
       const lead = leads.find(item => item.id === unlock.lead_id);
       const contact = contacts.find(item => item.lead_id === unlock.lead_id);
       return lead && <li key={unlock.id} className="rounded-xl border p-4">
+        <ProductPhoto hs={lead.hs_code}/>
         <Link className="font-medium underline" href={`/leads/${lead.id}`}>{lead.buyer_company} · {lead.product}</Link>
         <p>{lead.country} · {contact?.email}</p>
         <p>{unlock.state}</p><Link className="underline" href={`/chat/${unlock.id}`}>Open chat</Link>

@@ -27,3 +27,14 @@ body {
 .font-serif {
   font-family: var(--font-source-serif), Georgia, serif;
 }
+
+.opening section {margin-top:3rem}
+.opening h2 {font-family:var(--font-source-serif),serif;font-size:clamp(1.6rem,3vw,2.3rem);margin-bottom:1rem}
+.market-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:1rem;margin:1rem 0}
+.market-card,.country-tile {border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--paper)}
+.market-card>div:last-child,.country-tile {padding:1rem}
+.market-card h3,.country-tile strong {font-size:1.15rem;font-weight:600}
+.market-card p,.country-tile small {color:var(--muted);margin:.35rem 0}
+.market-card a,.opening footer a {text-decoration:underline;text-underline-offset:3px}
+.product-photo {display:grid;place-items:center;aspect-ratio:2.2;background:linear-gradient(125deg,#d4e2cb,#ecdabb);color:#264533;font-weight:600}
+.product-photo img {width:100%;height:100%;object-fit:cover;min-height:0}

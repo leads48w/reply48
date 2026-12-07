@@ -1,3 +1,4 @@
+import {ProductPhoto} from "./product-photo";
 import Link from "next/link";
 import type { MatchedLead, VerificationCheck } from "@/lib/types";
 
@@ -6,6 +7,7 @@ export function LeadCard({ lead, history, checks }: { lead: MatchedLead; history
     <article
       className="block rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 transition hover:border-[var(--accent)]"
     >
+      <ProductPhoto hs={lead.hs_code}/>
       <div className="flex items-start justify-between gap-3">
         <div>
           <Link className="font-medium underline" href={`/leads/${lead.id}`}>{lead.product}</Link>
