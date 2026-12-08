@@ -6,7 +6,7 @@ import { sendOtp, verifyOtp } from "@/app/actions/auth";
 import { DEMO_OTP } from "@/lib/config";
 import { DEMO_LOGINS } from "@/lib/seed";
 
-export function LoginForm({desks=true}:{desks?:boolean}) {
+export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
   const [email, setEmail] = useState(desks?"seller-t1@demo.test":"");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +31,7 @@ export function LoginForm({desks=true}:{desks?:boolean}) {
     setPending(true);
     setError(null);
     try {
+      formData.set("next",next);
       const result = await verifyOtp(formData);
       if (result && "error" in result) setError(result.error);
     } catch (cause) {

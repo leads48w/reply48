@@ -1,11 +1,12 @@
 "use server";
+import {launchCountries} from "@/lib/entry";
 import { createClient } from "@supabase/supabase-js";
 
 export async function joinWaitlist(_previous:string, form:FormData): Promise<string> {
   const value=(name:string)=>String(form.get(name) ?? "").trim();
   const email=value("email").toLowerCase(),role=value("role");
   const fields=[value("company"),value("country"),value("products"),value("volume")];
-  if(!["buyer","seller"].includes(role) || !/^[a-z0-9._+-]+@demo\.test$/.test(email) || email.length>200 || fields.some(s=>!s || s.length>160))
+  if(!launchCountries(role).includes(value("country")) || !["buyer","seller"].includes(role) || !/^[a-z0-9._+-]+@demo\.test$/.test(email) || email.length>200 || fields.some(s=>!s || s.length>160))
     return "Choose a role and complete every field with fictional details and an @demo.test address.";
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const offline="Waitlist registration is unavailable. Please try again later.";

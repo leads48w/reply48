@@ -1,3 +1,4 @@
+import {HsField,ShippingCountries} from "@/components/market-fields";
 import {ExperienceChoice} from "@/components/experience-choice";
 import Link from "next/link";
 import {PageShell} from "@/components/page-shell";
@@ -11,6 +12,6 @@ export default async function Onboarding({searchParams}:{searchParams:Promise<{c
  {Object.entries(steps).map(([k,desc])=><label className="block py-2" key={k}><input type="checkbox" name="done" value={k} defaultChecked={p.checklist?.includes(k)}/> {k==="Bank"?"Bank account":k} · {desc}</label>)}
  <button>Save progress</button><button name="finish" value="yes">See your first matched leads</button> <Link href="/talk-to-founder">Talk to the founder</Link></form>:
  <form action={savePath}><h2>Trading preferences</h2>{query.error==="1" && <p role="alert">Enter HS codes, shipping countries, TT or LC terms, and monthly volume.</p>}
- {([["hs","HS codes",p.seller_hs_codes],["countries","Ship countries",p.ship_countries],["terms","Payment terms",p.accepted_terms],["volume","Monthly volume",p.monthly_volume??""]] as const).map(([k,label,v])=><label key={k} className="block py-2">{label}<input required name={k} defaultValue={typeof v==="string"?v:v.join(", ")} className="block border p-2"/></label>)}
+ {([["hs","HS codes",p.seller_hs_codes],["countries","Ship countries",p.ship_countries],["terms","Payment terms",p.accepted_terms],["volume","Monthly volume",p.monthly_volume??""]] as const).map(([k,label,v])=>k==="hs"?<HsField key={k} name={k} value={p.seller_hs_codes}/>:k==="countries"?<ShippingCountries key={k} value={p.ship_countries}/>:<label key={k} className="block py-2">{label}<input required name={k} defaultValue={typeof v==="string"?v:v.join(", ")} className="block border p-2"/></label>)}
  <button name="finish" value="yes">Save and view dashboard</button></form>}</PageShell>;
 }

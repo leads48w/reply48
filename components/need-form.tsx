@@ -1,100 +1,21 @@
 "use client";
-
-import { useState } from "react";
-import { postNeed } from "@/app/actions/leads";
-import type { NeedCheck } from "@/lib/validate-need";
-
-export function NeedForm() {
-  const [pending, setPending] = useState(false);
-  const [result, setResult] = useState<NeedCheck | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function onSubmit(formData: FormData) {
-    setPending(true);
-    setError(null);
-    const res = await postNeed(formData);
-    setPending(false);
-    if ("error" in res && res.error) {
-      setError(res.error);
-      if (res.check) setResult(res.check);
-      return;
-    }
-    if ("check" in res && res.check) setResult(res.check);
-  }
-
-  return (
-    <form action={onSubmit} className="grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6">
-      <Field name="product" label="Product" defaultValue="Coconut oil" />
-      <Field name="hs_code" label="HS code" defaultValue="151311" />
-      <div className="grid grid-cols-2 gap-3">
-        <Field name="quantity" label="Quantity" defaultValue="1" type="number" />
-        <Field name="unit" label="Unit" defaultValue="ton" />
-      </div>
-      <Field name="country" label="Country" defaultValue="Australia" />
-      <p className="text-sm text-[var(--muted)]">Enter delivery terms such as FOB with the port.</p>
-      <Field name="port" label="Port" defaultValue="Port AUS-01" />
-      <label className="text-sm">
-        Payment terms
-        <select
-          name="payment_terms"
-          defaultValue="TT"
-          className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2"
-        >
-          <option value="TT">TT</option>
-          <option value="LC">LC</option>
-        </select>
-      </label>
-      <Field
-        name="supplier_country_allowed"
-        label="Supplier country allowed"
-        defaultValue="India"
-      />
-      <button
-        disabled={pending}
-        className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)] disabled:opacity-60"
-      >
-        {pending ? "Checking…" : "Save lead"}
-      </button>
-      {error && <p className="text-sm text-red-800">{error}</p>}
-      {result && (
-        <div className="rounded-xl border border-[var(--line)] bg-[var(--wash)] p-4 text-sm">
-          <p className="font-medium">
-            {result.verified ? "Verified · lead saved" : "Needs fix"}
-          </p>
-          <ul className="mt-2 space-y-1 text-[var(--muted)]">
-            <li>Duplicate check: {result.duplicate ? "already posted" : result.verified ? "clear" : "publish checks incomplete"}</li>
-            <li>HS format: {result.hsValid ? "valid" : "invalid"}</li>
-            <li>Quantity: {result.quantityPresent ? "present" : "missing"}</li>
-            <li>Terms: {result.termsPresent ? "present" : "missing"}</li>
-          </ul>
-        </div>
-      )}
-    </form>
-  );
-}
-
-function Field({
-  name,
-  label,
-  defaultValue,
-  type = "text",
-}: {
-  name: string;
-  label: string;
-  defaultValue?: string;
-  type?: string;
-}) {
-  return (
-    <label className="text-sm">
-      {label}
-      <input
-        name={name}
-        type={type}
-        defaultValue={defaultValue}
-        step={type === "number" ? "any" : undefined}
-        required
-        className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2"
-      />
-    </label>
-  );
+import {useState} from "react";
+import Link from "next/link";
+import {TradePicker} from "./trade-picker";
+import {options,ports} from "@/lib/entry";
+import {incoterms} from "@/lib/quote";
+import {postNeed} from "@/app/actions/leads";
+export function NeedForm({country,approved}:{country:string;approved:boolean}){
+ const [step,S]=useState(1),[codes,C]=useState<string[]>([]),[qty,Q]=useState(""),[unit,U]=useState("kg"),[port,P]=useState(ports[country]?.[0]??""),[term,T]=useState("TT"),[inc,I]=useState("FOB"),[allowed,A]=useState(true),[error,E]=useState(""),[saved,L]=useState(""),[busy,B]=useState(false);
+ const sub=options.find(o=>o.hs===codes[0]);
+ if(saved)return <p role="status">Your need is live. <Link href={"/leads/"+saved}>View details</Link></p>;
+ return <form className="wizard" onSubmit={async e=>{e.preventDefault();E("");if(step===1&&!sub){E("Select an HS code to publish. Use Help if you are unsure.");return}if(step===2&&(!allowed||!port)){E("Select a port and supplier country.");return}if(step<3){S(step+1);return}
+ const f=new FormData();for(const [k,v] of Object.entries({product:sub?.name??"",hs_code:codes[0],quantity:qty,unit,country,port,payment_terms:term,incoterm:inc,supplier_country_allowed:"India"}))f.set(k,v);
+ B(true);try{const r=await postNeed(f);if(r.error)E(r.error);else if(r.leadId)L(r.leadId)}catch{E("Please try again.")}finally{B(false)}}}>
+ <h2>Step {step} of 3 · {["What","Terms","Review"][step-1]}</h2>
+ {step===1&&<><TradePicker value={codes} onChange={C} single/><label>Quantity<input required type="number" min="0.001" step="any" value={qty} onChange={e=>Q(e.target.value)}/></label><label>Unit<select value={unit} onChange={e=>U(e.target.value)}><option>kg</option><option>ton</option></select></label></>}
+ {step===2&&<><p>Buyer country · {country}</p><label>Destination port<select value={port} onChange={e=>P(e.target.value)}>{ports[country]?.map(p=><option key={p}>{p}</option>)}</select></label>
+ <label>Incoterm<select value={inc} onChange={e=>I(e.target.value)}>{incoterms.map(i=><option key={i}>{i}</option>)}</select></label><label>Payment terms<select value={term} onChange={e=>T(e.target.value)}><option>TT</option><option>LC</option></select></label><label>Allowed suppliers<select multiple value={allowed?["India"]:[]} onChange={e=>A(e.target.selectedOptions.length>0)}><option>India</option></select></label></>}
+ {step===3&&<><p>{sub?.name} · HS {codes[0]} · {qty} {unit}</p><p>{country} · {port} · {inc} · {term} · Suppliers from India</p><p>Check your quantity, destination and payment terms so sellers can quote accurately.</p></>}
+ {error&&<p role="alert">{error}</p>}{step>1&&<button type="button" onClick={()=>S(step-1)}>Back</button>} {step===3&&!approved?<p>Verify your business to publish this need for free. <Link href="/verify">Verify now</Link></p>:<button className="primary" disabled={busy}>{step===3?"Publish free":"Continue"}</button>}</form>;
 }

@@ -1,3 +1,5 @@
+import {SignupWizard} from "@/components/signup-wizard";
+import {destination} from "@/lib/entry";
 import {afterLogin} from "@/lib/onboarding";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -8,12 +10,15 @@ import { getSessionProfile } from "@/lib/auth";
 export const instant = false;
 export const metadata: Metadata = { title: "Login" };
 
-export default async function LoginPage({searchParams}:{searchParams:Promise<{required?:string}>}) {
+export default async function LoginPage({searchParams}:{searchParams:Promise<{required?:string;next?:string;error?:string;method?:string}>}) {
   const profile = await getSessionProfile();
-  if(profile)redirect(afterLogin(profile));
+  const q=await searchParams,next=destination(q.next);
+  if(!profile && q.method==="google" && process.env.GOOGLE_AUTH_ENABLED==="true")redirect("/api/auth/google?next="+encodeURIComponent(next));
+  if(profile?.role)redirect(next||afterLogin(profile));
+  if(profile)return <PageShell><SignupWizard next={next}/></PageShell>;
   return (
     <PageShell>
-      {(await searchParams).required && <p>Please sign in to continue</p>}<AccountEntry />
+      {(await searchParams).required && <p>Please sign in to continue</p>}{q.method==="google" && <p role="status">Google sign-in opens with beta invites, use email code</p>}{q.error&&<p role="alert">Google sign-in could not finish. Use email code.</p>}<AccountEntry next={next} google={process.env.GOOGLE_AUTH_ENABLED==="true"}/>
     </PageShell>
   );
 }

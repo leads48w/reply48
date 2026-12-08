@@ -1,3 +1,4 @@
+import {QuickCall} from "@/components/quick-call";
 import {getSessionProfile} from "@/lib/auth";
 import {creditsLeft} from "@/lib/credits";
 import type { Metadata } from "next";
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </Suspense>
-        <Suspense fallback={null}><ContextualHelp/></Suspense>
+        <Suspense fallback={null}><QuickCall/><ContextualHelp/></Suspense>
       </body>
     </html>
   );

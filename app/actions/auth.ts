@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
+import {destination} from "@/lib/entry";
 import {afterLogin} from "@/lib/onboarding";
 import { setSession } from "@/lib/auth";
 import { DEMO_OTP, SESSION_COOKIE } from "@/lib/config";
@@ -62,8 +63,9 @@ export async function verifyOtp(formData: FormData): Promise<{ error: string } |
     });
 
     await setSession(profile.id);
-    if (!profile.role) redirect("/role");
-    redirect(afterLogin(profile));
+    const next=destination(formData.get("next"));
+    if (!profile.role) redirect("/login"+(next?"?next="+encodeURIComponent(next):""));
+    redirect(next||afterLogin(profile));
   } catch (error) {
     unstable_rethrow(error);
     return { error: "Could not start your session. Please retry or contact support." };
@@ -109,9 +111,9 @@ export async function passwordAccount(form: FormData): Promise<{ message: string
       });
     }
     await setSession(profile.id);
-    if (!profile.role) redirect("/role");
+    if (!profile.role) redirect("/login?next="+encodeURIComponent(destination(form.get("next"))));
     
-    redirect(afterLogin(profile));
+    redirect(destination(form.get("next"))||afterLogin(profile));
   } catch (error) {
     unstable_rethrow(error);
     return { message: "Account access is unavailable. Please retry or use a demo desk." };

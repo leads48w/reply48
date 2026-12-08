@@ -1,3 +1,5 @@
+import {DiscoveryFilters} from "@/components/discovery-filters";
+import {filterListings,type Filters} from "@/lib/discovery";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { monthlyStats,buyerHistory } from "@/lib/beta-metrics";
@@ -13,7 +15,7 @@ import { getStore } from "@/lib/store";
 export const instant = false;
 export const metadata: Metadata = { title: "Seller dashboard" };
 
-export default async function SellerDashboardPage({ searchParams }: { searchParams: Promise<{ country?: string; industry?: string; today?: string }> }) {
+export default async function SellerDashboardPage({ searchParams }: { searchParams: Promise<Filters> }) {
   const profile = await getSessionProfile();
   if (!profile) redirect("/login?required=1");
   if (!profile.role) redirect("/role");
@@ -26,10 +28,7 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
   }
   const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;
   const query = await searchParams;
-  const trader = profile.experience_level === "trader";
-  const filters = {...query, country: query.country ?? (trader ? profile.ship_countries.join(", ") : ""),
-    industry: query.industry ?? (trader ? profile.seller_hs_codes.join(", ") : "")};
-  const values = (s: string) => s.toLowerCase().split(",").map(value => value.trim()).filter(Boolean);
+  const filters={...query,hs:query.hs??(profile.experience_level==="trader"?profile.seller_hs_codes.join(","):"")};
   const allMatches = matchLeadsForSeller(
     store.leads,
     profile,
@@ -38,9 +37,7 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
   );
   const now=new Date();
   const stats=monthlyStats(profile.id,store.unlocks,now);
-  const matches=allMatches.filter(lead => (!filters.country || values(filters.country).includes(lead.country.toLowerCase())) &&
-    (!filters.industry || values(filters.industry).some(value => (lead.product + " " + lead.hs_code).toLowerCase().includes(value))) &&
-    (!filters.today || lead.created_at.slice(0,10) === new Date().toISOString().slice(0,10)));
+  const matches=filterListings(allMatches,filters);
   const credits = await creditsLeft(profile, store.unlocks).catch(() => null);
 
   return (
@@ -64,14 +61,9 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
       {profile.role==="seller" && <><section aria-label="This month in UTC" className="my-5 grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
         {[["Unlocks this month",stats.unlocks],["48-hour reply rate",stats.replies],["Credits refunded this month",stats.refunds],["Credits available",credits ?? "Unavailable"]].map(([label,value])=><div key={label}><p className="text-sm">{label}</p><strong>{value}</strong></div>)}</section>
         <MatchAlerts seller={profile.id} leads={allMatches.filter(l=>l.buyer_profile_id && l.computed_score>=70 && now.getTime()-Date.parse(l.created_at)<7*86400000 && !store.unlocks.some(u=>u.seller_id===profile.id && u.lead_id===l.id)).map(l=>({id:l.id,product:l.product}))}/></>}
-      <form className="mb-5 flex flex-wrap items-end gap-3">
-        <label>Country<input name="country" defaultValue={filters.country} className="block rounded border p-2" /></label>
-        <label>Product or HS code<input name="industry" defaultValue={filters.industry} className="block rounded border p-2" /></label>
-        <label><input type="checkbox" name="today" defaultChecked={Boolean(filters.today)} /> New today (UTC)</label>
-        <button className="rounded-full border px-4 py-2">Apply filters</button>
-      </form>
+      <DiscoveryFilters query={filters} suppliers={profile.role==="buyer"}/>
       {matches.length === 0 ? (
-        <p className="text-[var(--muted)]">No leads pass the hard filters and score floor.</p>
+        <p className="text-[var(--muted)]">No matched listings yet. <a href={profile.role==="buyer"?"/needs?view=suppliers":"/needs"}>Browse all listings</a></p>
       ) : (
         <div className="grid gap-4">
           {matches.map((lead) => (

@@ -1,4 +1,3 @@
-import {ExperienceChoice} from "@/components/experience-choice";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NeedForm } from "@/components/need-form";
@@ -20,7 +19,7 @@ export default async function PostNeedPage() {
       <p className="mb-6 text-[var(--muted)]">
         Simple check: HS format, quantity present, terms present. Then save as a lead.
       </p>
-      {profile.onboarding_pending && !profile.experience_level ? <section><h2>Choose your experience</h2><ExperienceChoice /></section> : profile.tier===1?<NeedForm />:<p>Tier 1 verification is required to post a live need. <a href="/verify">Verify now</a></p>}
+      <NeedForm approved={profile.tier===1} country={profile.country}/>
     </PageShell>
   );
 }

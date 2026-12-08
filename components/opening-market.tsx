@@ -1,3 +1,4 @@
+import {DetailDoor} from "./detail-door";
 import Link from "next/link";
 import { catalog, category, countries, inCountry, liveNeeds, marketName } from "@/lib/catalog";
 import { database } from "@/lib/supabase/admin";
@@ -56,7 +57,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
           return <article className="market-card" key={l.id}><ProductPhoto hs={cat.hs}/><div><h4>{l.buyer_company}</h4>
             <p>{[...new Set(codes.map(c=>category(c)?.name??c))].join(", ")} · HS {codes.join(", ")}</p>
             <p>{checks.length?`Passed: ${checks.map(c=>c.check_name).join(", ")}`:"Verified demo listing. Check history unavailable."}</p>
-            <span className="response-badge">{threads.length?`Responded in ${responses.length} of ${threads.length} threads`:"No response history yet"}</span></div></article>;
+            <span className="response-badge">{threads.length?`Responded in ${responses.length} of ${threads.length} threads`:"No response history yet"}</span><DetailDoor id={l.id} signed={!!profile?.role} supplier/></div></article>;
         })}</div></div>;
       })}
       {!suppliers.length && <p>No verified Indian suppliers are listed yet.</p>}

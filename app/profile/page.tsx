@@ -1,3 +1,4 @@
+import {HsField,ShippingCountries} from "@/components/market-fields";
 import { savePreferences } from "@/app/actions/profile";
 import { PageShell } from "@/components/page-shell";
 import { requireProfile } from "@/lib/auth";
@@ -28,7 +29,7 @@ export default async function ProfilePage() {
           <h2 className="font-medium">Matching preferences</h2>
           <p className="text-sm">Separate values with commas.</p>
           {preferences.map(([name, label, values]) => (
-            <label key={name}>{label}
+            name==="hs_codes"?<HsField key={name} name={name} value={values}/>:name==="countries"?<ShippingCountries key={name} value={values}/>:<label key={name}>{label}
               <input className="block w-full rounded border bg-white p-2" name={name} defaultValue={values.join(", ")} />
             </label>
           ))}

@@ -369,3 +369,23 @@ begin
 end $$;
 revoke all on function public.take_help_turn(text) from public;
 grant execute on function public.take_help_turn(text) to anon,authenticated,service_role;
+
+alter table profiles add column if not exists experience_level text check(experience_level in ('newbie','trader')), add column if not exists checklist text[] default '{}',add column if not exists monthly_volume text,add column if not exists onboarding_pending boolean default false;
+create table if not exists founder_call_requests(id uuid primary key,profile_id uuid references profiles not null,name text not null, company text not null,country text not null,role text not null,trade text not null,preferred_time text not null,created_at timestamptz not null default now());
+alter table founder_call_requests enable row level security;
+revoke all on founder_call_requests from public,anon,authenticated;
+grant all on founder_call_requests to service_role;
+alter table public.profiles add column if not exists entry_details jsonb;
+alter table public.leads add column if not exists incoterm text;
+alter table public.founder_call_requests alter column profile_id drop not null, add column if not exists mobile text;
+create or replace function public.request_demo_call(p_name text,p_mobile text,p_country text,p_trade text,p_time text)
+returns void language plpgsql security definer set search_path='' as $$
+begin
+ if p_country not in ('USA','UAE','Netherlands','UK','Singapore','India') or p_mobile !~ '^\+00[0-9 -]{3,24}$'
+ or length(trim(p_name)) not between 1 and 120 or length(trim(p_trade)) not between 1 and 120
+ or length(trim(p_time)) not between 1 and 120 then raise exception 'Invalid call details'; end if;
+ insert into public.founder_call_requests(id,name,company,country,role,trade,preferred_time,mobile)
+ values(gen_random_uuid(),p_name,'Guest desk',p_country,case when p_country='India' then 'seller' else 'buyer' end,p_trade,p_time,p_mobile);
+end $$;
+revoke all on function public.request_demo_call(text,text,text,text,text) from public;
+grant execute on function public.request_demo_call(text,text,text,text,text) to anon,authenticated;

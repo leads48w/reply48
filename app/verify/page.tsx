@@ -1,3 +1,5 @@
+import {launchCountries} from "@/lib/entry";
+import {ShippingCountries,HsField} from "@/components/market-fields";
 import { redirect } from "next/navigation";
 import { verifyBusiness } from "@/app/actions/profile";
 import { PageShell } from "@/components/page-shell";
@@ -31,10 +33,10 @@ export default async function VerifyPage() {
       <ul>{checks.map(c=><li key={c.id}>{c.check_name}: {c.result}{c.result!=="Pass" && " · "+c.detail}</li>)}</ul>
       <form action={verifyBusiness} className="mt-5 grid max-w-lg gap-3 rounded-2xl border p-5">
         <label>Company<input className="block w-full rounded border bg-white p-2" name="company" defaultValue={profile.company_name} required /></label>
-        <label>Country<input className="block w-full rounded border bg-white p-2" name="country" defaultValue={profile.country} required /></label>
-        {!buyer && <label>Catalog HS codes<input className="block w-full rounded border bg-white p-2" name="catalog" defaultValue={profile.seller_hs_codes.join(", ")} placeholder="151311, 151319" required /></label>}
+        <label>Country<select name="country" defaultValue={profile.country}>{launchCountries(profile.role!).map(c=><option key={c}>{c}</option>)}</select></label>
+        {!buyer&&<HsField name="catalog" value={profile.seller_hs_codes}/>}
         <label>Licence or registry ID<input className="block w-full rounded border p-2" required name="registry" placeholder={buyer?"DEMO-BUY-01":"DEMO-SELL-01"}/></label>
-        {!buyer && <><label>Shipping countries<input name="countries" defaultValue={profile.ship_countries.join(", ")} required/></label><label>Accepted terms<input name="terms" defaultValue={profile.accepted_terms.join(", ")} required/></label></>}
+        {!buyer && <><ShippingCountries value={profile.ship_countries}/><label>Accepted terms<input name="terms" defaultValue={profile.accepted_terms.join(", ")} required/></label></>}
         {fields.map(([name, label, placeholder]) => (
           <label key={name}>{label}
             <input className="block w-full rounded border bg-white p-2" name={name} placeholder={placeholder} required autoComplete="off" />

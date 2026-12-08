@@ -1,5 +1,7 @@
 "use server";
 
+import {validHs,ports} from "@/lib/entry";
+import {incoterms} from "@/lib/quote";
 import { isApproved } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
@@ -18,14 +20,14 @@ export async function postNeed(formData: FormData) {
     return { error: "Only a buyer can post a need." };
   }
 
-  if (profile.verified_status !== "Verified") return { error: "Complete buyer verification before posting a need." };
+  if (!isApproved(profile)) return { error: "Complete buyer verification before posting a need." };
 
   const input: NeedInput = {
     product: String(formData.get("product") ?? "").trim(),
     hs_code: String(formData.get("hs_code") ?? "").trim(),
     quantity: String(formData.get("quantity") ?? "").trim(),
     unit: String(formData.get("unit") ?? "").trim(),
-    country: String(formData.get("country") ?? "").trim(),
+    country: profile.country,
     port: String(formData.get("port") ?? "").trim(),
     payment_terms: String(formData.get("payment_terms") ?? "").trim(),
     supplier_country_allowed: String(
@@ -33,6 +35,8 @@ export async function postNeed(formData: FormData) {
     ).trim(),
   };
 
+  const incoterm=String(formData.get("incoterm")??"");
+  if(!validHs(input.hs_code)||!ports[profile.country]?.includes(input.port)||input.supplier_country_allowed!=="India"||!incoterms.includes(incoterm))return {error:"Choose a launch port, supplier country, Incoterm and HS code."};
   const check = checkNeed(input);
   if (!check.verified || !input.product || !input.country || !input.port || !input.supplier_country_allowed) {
     return { error: "Fix the need details before publishing.", check };
@@ -41,7 +45,7 @@ export async function postNeed(formData: FormData) {
   const lead: Lead = {
     id: crypto.randomUUID(),
     buyer_profile_id: profile.id,
-    buyer_company: profile.company_name || "Buyer desk",
+    incoterm, buyer_company: profile.company_name || "Buyer desk",
     product: input.product,
     hs_code: normalizeHs(input.hs_code),
     quantity: Number(input.quantity),

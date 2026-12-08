@@ -55,7 +55,7 @@ export function createSeedStore(): DemoStore {
         email: "buyer@demo.test",
         role: "buyer",
         company_name: "Buyer Desk",
-        country: "India",
+        country: "USA",
         verified_status: "Verified",
         seller_hs_codes: [],
         ship_countries: [],

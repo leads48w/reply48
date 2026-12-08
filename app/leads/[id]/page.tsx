@@ -23,7 +23,7 @@ export default async function LeadDetailPage({
 }) {
   const { id } = await params;
   const profile = await getSessionProfile();
-  if (!profile) redirect("/login?required=1");
+  if (!profile) redirect("/login?required=1&next="+encodeURIComponent("/leads/"+id));
   if (!profile.role) redirect("/role");
 
   const store = await getStore();
@@ -42,8 +42,8 @@ export default async function LeadDetailPage({
   const capped = !myUnlock && unlocksForLead.length >= MAX_UNLOCKS_PER_LEAD;
   const visible = passesHardFilters(lead, profile) && label;
 
-  if (!visible && !myUnlock) notFound();
-  const balance = profile.role === 'seller' && !unlocked && !tier0 && !capped ? await creditsLeft(profile, store.unlocks).catch(() => null) : null;
+  if (!myUnlock && lead.status!=="Open") notFound();
+  const balance = profile.role === 'seller' && visible && !unlocked && !tier0 && !capped ? await creditsLeft(profile, store.unlocks).catch(() => null) : null;
   await searchParams;
 
   return (
@@ -62,6 +62,7 @@ export default async function LeadDetailPage({
         {!lead.supplier_profile_id && <Row label="Quantity" value={`${lead.quantity} ${lead.unit}`} />}
         <Row label="Country" value={lead.country} />
         <Row label={lead.supplier_profile_id ? "Ships to" : "Port"} value={lead.port} />
+        {lead.incoterm&&<Row label="Incoterm" value={lead.incoterm}/>}
         <Row label="Payment terms" value={lead.payment_terms} />
         <Row label="Supplier country allowed" value={lead.supplier_country_allowed} />
         <Row label="Status" value={lead.status} />
@@ -82,7 +83,7 @@ export default async function LeadDetailPage({
         {unlocksForLead.length}.
       </p>
 
-      {profile.role === 'seller' && !unlocked && !tier0 && !capped && (
+      {profile.role === 'seller' && visible && !unlocked && !tier0 && !capped && (
         myUnlock ? <UnlockButton leadId={id} disabled={false} /> :
         balance === null ? <p>Credit balance unavailable. Refresh to try again.</p> :
         balance < 1 ? <Link className="mt-4 underline" href="/wallet">Buy credits to unlock this contact</Link> :

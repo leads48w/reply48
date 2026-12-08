@@ -1,0 +1,13 @@
+import {catalog,countries} from "./catalog";
+export const buyerCountries=countries.filter(c=>c!=="India");
+export const launchCountries=(role:string)=>role==="seller"?["India"]:buyerCountries;
+export const businessTypes=(role:string)=>role==="seller"?["Proprietor","Company","LLP"]:["Importer","Distributor","Retailer","Wholesaler"];
+export const ports:Record<string,string[]>={USA:["Los Angeles","New York","Houston"],UAE:["Jebel Ali","Khalifa"],UK:["Felixstowe","London Gateway"],Netherlands:["Rotterdam","Amsterdam"],Singapore:["Singapore"]};
+const subs:Record<string,[string,string][]>={
+ "1006":[["Rice","1006"],["Milled rice","100630"]],"0910":[["Spices","0910"],["Turmeric","091030"]],
+ "1513":[["Coconut oil crude","151311"],["Coconut oil refined","151319"]],
+ "5208":[["Cotton fabrics","5208"]]
+};
+export const options=catalog.flatMap(c=>(subs[c.hs]??[[c.name,c.hs]]).map(([name,hs])=>({name,hs,category:c.hs})));
+export const validHs=(code:string)=>options.some(o=>o.hs===code);
+export function destination(value:unknown){return typeof value==="string" && /^\/leads\/[a-z0-9-]{1,80}$/i.test(value)?value:"";}

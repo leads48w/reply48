@@ -1,3 +1,4 @@
+import {launchCountries} from "./entry";
 import type { Profile, VerificationCheck } from "./types";
 
 // Fictional registry fixtures. Validation never contacts an external registry.
@@ -16,7 +17,7 @@ export function checkBusiness(p:Profile,form:FormData) {
  check("Active registry",Boolean(registry?.active && registry.role===p.role),"Use an active demo registry ID for this role.");
  check("Tax ID and registered name",Boolean(registry && registry.company.toLowerCase()===field("company").toLowerCase() && registry.tax===tax),"Enter the registered company name and tax ID shown in the demo fixture.");
  check("Trade ID",Boolean(registry && registry.trade===trade),"Use the trade ID registered to this business.");
- check("Country",Boolean(field("country")),"Enter the business country.");
+ check("Country",launchCountries(p.role??"buyer").includes(field("country")),"Enter the business country.");
  if(buyer) {
    const email=field("business_email").toLowerCase();
    const freeMail=/^[^@\s]+@(?:gmail\.com|outlook\.com|hotmail\.com|yahoo\.com|freemail\.demo\.test)$/.test(email);
