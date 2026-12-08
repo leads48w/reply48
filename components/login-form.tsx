@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
 import { sendOtp, verifyOtp } from "@/app/actions/auth";
 import { DEMO_OTP } from "@/lib/config";
@@ -14,29 +15,36 @@ export function LoginForm({desks=true}:{desks?:boolean}) {
   async function onSend(formData: FormData) {
     setPending(true);
     setError(null);
-    const result = await sendOtp(formData);
-    setPending(false);
-    if ("error" in result) {
-      setError(result.error);
-      return;
+    try {
+      const result = await sendOtp(formData);
+      if ("error" in result) setError(result.error);
+      else setSent(true);
+    } catch (cause) {
+      unstable_rethrow(cause);
+      setError("Could not request your code. Check your connection and try again.");
+    } finally {
+      setPending(false);
     }
-    setSent(true);
   }
 
   async function onVerify(formData: FormData) {
     setPending(true);
     setError(null);
-    const result = await verifyOtp(formData);
-    if (result && "error" in result) {
+    try {
+      const result = await verifyOtp(formData);
+      if (result && "error" in result) setError(result.error);
+    } catch (cause) {
+      unstable_rethrow(cause);
+      setError("Could not sign in. Check your connection and try again.");
+    } finally {
       setPending(false);
-      setError(result.error);
     }
   }
 
   return (
     <div className="mx-auto w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6 shadow-sm">
       <p className="mb-4 text-sm text-[var(--muted)]">
-        Email OTP. Local demo code is {DEMO_OTP}. Use only synthetic @demo.test addresses.
+        {desks ? "Choose a fictional desk to try Reply48." : "Use the configured test inbox for an email code, or a fictional @demo.test address to try onboarding."}
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
         {desks && DEMO_LOGINS.map((login) => (
@@ -44,6 +52,7 @@ export function LoginForm({desks=true}:{desks?:boolean}) {
             key={login.email}
             type="button"
             onClick={() => {
+              setError(null);
               setEmail(login.email);
               setSent(false);
             }}
@@ -95,7 +104,7 @@ export function LoginForm({desks=true}:{desks?:boolean}) {
           </button>
         </form>
       )}
-      {error && <p className="mt-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
     </div>
   );
 }

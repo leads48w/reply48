@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
 import { passwordAccount } from "@/app/actions/auth";
 import { LoginForm } from "./login-form";
@@ -8,16 +9,24 @@ export function AccountEntry() {
   const [mode, setMode] = useState<"signup" | "signin">("signup");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  async function submit(form: FormData) {
+    setPending(true);
+    setMessage("");
+    try {
+      setMessage((await passwordAccount(form)).message);
+    } catch (cause) {
+      unstable_rethrow(cause);
+      setMessage("Could not reach account services. Check your connection and try again.");
+    } finally {
+      setPending(false);
+    }
+  }
   return <div className="mx-auto w-full max-w-md">
     <h1 className="mb-4 font-serif text-3xl">{mode === "signup" ? "Create your account" : "Welcome back"}</h1>
     <a className="block rounded border p-3 mb-3" href="/api/auth/google">Continue with Google</a>
     <details className="mb-3"><summary>Email code login</summary><LoginForm desks={false}/></details>
-    <details className="mb-3"><summary>Explore with a fictional demo account</summary><LoginForm /></details>
-    <form className="grid gap-4 rounded-2xl border p-6" action={async form => {
-      setPending(true);
-      try { setMessage((await passwordAccount(form)).message); }
-      finally { setPending(false); }
-    }}>
+    <details className="mb-3"><summary>Demo desks: Seller Tier 1, Seller Tier 0, Buyer</summary><LoginForm /></details>
+    <form className="grid gap-4 rounded-2xl border p-6" action={submit}>
       <input type="hidden" name="mode" value={mode} />
 
       <label>Work email<input className="block w-full rounded border bg-white p-2" name="email" autoComplete="email" type="email" required /></label>
@@ -29,7 +38,7 @@ export function AccountEntry() {
       {mode === "signup" ? "Already registered? Sign in" : "Create an account"}
     </button>
     <details className="mb-3"><summary className="cursor-pointer">Enter email confirmation code</summary>
-      <form className="grid gap-3 p-3" action={async form => setMessage((await passwordAccount(form)).message)}>
+      <form className="grid gap-3 p-3" action={submit}>
         <input type="hidden" name="mode" value="confirm" />
         <label>Work email<input type="email" name="email" required className="block border p-2" /></label>
         <label>Confirmation code<input name="token" required autoComplete="one-time-code" className="block border p-2" /></label>
