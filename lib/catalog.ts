@@ -10,7 +10,12 @@ export const countries=["USA","UAE","Netherlands","UK","Singapore","India"];
 export function liveNeeds(leads:Lead[],now:number){
  return leads.filter(l=>!l.supplier_profile_id && l.status==="Open" && (!l.expires_at || Date.parse(l.expires_at)>now) && (l.unlock_count??0)<3).sort((a,b)=>b.created_at.localeCompare(a.created_at));
 }
-export function inCountry(l:Lead,c:string){return c==="India"?l.supplier_country_allowed.split(",").some(v=>v.trim().toLowerCase()==="india"):l.country.toLowerCase()===c.toLowerCase();}
+export function marketName(input:string){
+ const name=input.trim().toLowerCase();
+ const aliases:Record<string,string>={"united states":"USA","united states of america":"USA","us":"USA","united kingdom":"UK","united arab emirates":"UAE","the netherlands":"Netherlands"};
+ return aliases[name]??countries.find(c=>c.toLowerCase()===name)??input.trim();
+}
+export function inCountry(l:Lead,c:string){return c==="India"?l.supplier_country_allowed.split(",").some(v=>v.trim().toLowerCase()==="india"):marketName(l.country)===marketName(c);}
 export const policies={
  verification:["Verification policy","Tier 0 can browse masked needs. Tier 1 requires business checks. This prototype uses fictional records. Failed checks appear on Verify for correction."],
  refund:["Refund policy","One credit unlocks a lead. If the buyer does not reply within 48 hours, one credit returns through Stripe Billing. Report an invalid contact with evidence within the same window. Confirmed cases qualify for one credit return per unlock."],

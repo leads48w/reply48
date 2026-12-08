@@ -1,22 +1,66 @@
 import Link from "next/link";
-import {catalog,category,countries,inCountry,liveNeeds} from "@/lib/catalog";
-import {ProductPhoto} from "./product-photo";
-import {NeedPreview} from "./need-preview";
-import type {DemoStore,Profile} from "@/lib/types";
-export function OpeningMarket({store,profile}:{store:DemoStore;profile:Profile|null}){
- const now=new Date().getTime(),needs=liveNeeds(store.leads,now);
- const preferred=(hs:string)=>Number(profile?.role==="seller" && profile.seller_hs_codes.some(s=>s.startsWith(hs)));
- const suppliers=store.leads.filter(l=>l.supplier_profile_id && l.status==="Open" && l.country.toLowerCase()==="india");
- return <>
- <section><h2>Countries we serve now</h2><div className="market-grid">{[...countries].sort((a,b)=>Number(profile?.role==="buyer"&&b===profile.country)-Number(profile?.role==="buyer"&&a===profile.country)).map(c=>{
- const matches=needs.filter(l=>inCountry(l,c));const top=catalog.map(cat=>({name:cat.name,n:matches.filter(l=>l.hs_code.startsWith(cat.hs)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,3);
- return <Link className="country-tile" key={c} href={`/needs?country=${c}`}><strong>{c}</strong><p>{c==="India"?"Sellers":"Buyers"} · {matches.length} live needs</p><small>{top.map(x=>x.name).join(", ")||"No active categories"}</small></Link>})}</div></section>
- <section><h2>Category catalog</h2><div className="market-grid">{[...catalog].sort((a,b)=>preferred(b.hs)-preferred(a.hs)).map(c=>{
- const rows=needs.filter(l=>l.hs_code.startsWith(c.hs));return <article key={c.hs} className="market-card"><ProductPhoto hs={c.hs}/><div><h3>{c.name}</h3><p>{rows.length} live needs · HS {[...new Set([c.hs,...rows.map(l=>l.hs_code)])].slice(0,3).join(", ")}</p><Link href={`/needs?hs=${c.hs}`}>View needs</Link></div></article>})}</div></section>
- <section><h2>Trusted buyers</h2><div className="market-grid">{needs.slice(0,6).map(l=><NeedPreview key={l.id} lead={l} store={store} profile={profile} now={now}/>)}</div>{!needs.length&&<p>No live needs yet.</p>}</section>
- <section><h2>Trusted supplier sourcing</h2><div className="market-grid">{suppliers.map(l=>{
- const codes=l.hs_code.split(",").map(x=>x.trim()),checks=store.verification_checks.filter(c=>c.profile_id===l.supplier_profile_id&&c.result==="Pass");
- const threads=store.unlocks.filter(u=>u.seller_id===l.supplier_profile_id && u.stripe_meter_event_id);
- const responses=threads.filter(u=>store.messages.some(m=>m.unlock_id===u.id&&m.sender_profile_id===u.seller_id));
- return <article className="market-card" key={l.id}><ProductPhoto hs={codes[0]}/><div><h3>{l.buyer_company}</h3><p>{[...new Set(codes.map(c=>category(c)?.name??c))].join(", ")} · HS {codes.join(", ")}</p><p>{checks.map(c=>c.check_name).join(", ")||"Verified demo listing; no recorded check history."}</p><p>{threads.length?`Responded in ${responses.length} of ${threads.length} threads`:"No response history yet"}</p></div></article>})}</div><Link href="/talk-to-founder">Request sourcing help</Link></section></>;
+import { catalog, category, countries, inCountry, liveNeeds, marketName } from "@/lib/catalog";
+import { database } from "@/lib/supabase/admin";
+import { ProductPhoto } from "./product-photo";
+import { NeedPreview } from "./need-preview";
+import type { DemoStore, Profile } from "@/lib/types";
+
+export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Profile|null}) {
+  const now = new Date().getTime();
+  const needs = liveNeeds(store.leads, now);
+  const preferred = (hs:string) => Number(profile?.role === "seller" && profile.seller_hs_codes.some(code=>code.startsWith(hs)));
+  const preferredCountry = (name:string) => Number(profile?.role === "buyer" && name === marketName(profile.country));
+  const marketOrder = [...countries].sort((a,b)=>preferredCountry(b)-preferredCountry(a));
+  const categoryOrder = [...catalog].sort((a,b)=>preferred(b.hs)-preferred(a.hs));
+  const listings = store.leads.filter(l=>l.supplier_profile_id && l.status==="Open" && marketName(l.country)==="India");
+  const ids = [...new Set([...needs.map(l=>l.buyer_profile_id), ...listings.map(l=>l.supplier_profile_id)].filter((id):id is string=>Boolean(id)))];
+  const db = database();
+  const profiles = db && ids.length ? (await db.from("profiles").select("id,role,verified_status,tier").in("id",ids)).data ?? [] : store.profiles;
+  const verified = profiles.filter(p=>p.verified_status==="Verified" && p.tier===1);
+  const buyerIds = new Set(verified.filter(p=>p.role==="buyer").map(p=>p.id));
+  const sellerIds = new Set(verified.filter(p=>p.role==="seller").map(p=>p.id));
+  const buyers = needs.filter(l=>buyerIds.has(l.buyer_profile_id)).slice(0,6);
+  const suppliers = listings.filter(l=>sellerIds.has(l.supplier_profile_id));
+
+  return <>
+    <section><h2>Countries we serve now</h2><div className="market-grid country-grid">{marketOrder.map(country=>{
+      const matches=needs.filter(l=>inCountry(l,country));
+      const top=catalog.map(cat=>({name:cat.name,count:matches.filter(l=>l.hs_code.startsWith(cat.hs)).length}))
+        .filter(c=>c.count).sort((a,b)=>b.count-a.count).slice(0,3);
+      return <Link className="country-tile" key={country} href={`/needs?country=${country}`}>
+        <small>{country==="India"?"Seller market":"Buyer market"}</small><strong>{country}</strong>
+        <p>{matches.length} live {matches.length===1?"need":"needs"}</p>
+        <small>{top.map(c=>c.name).join(", ")||"No active categories"}</small></Link>;
+    })}</div></section>
+    <section><h2>Category catalog</h2><div className="market-grid">{categoryOrder.map(cat=>{
+      const rows=needs.filter(l=>l.hs_code.startsWith(cat.hs));
+      const counts=new Map<string,number>();
+      for(const row of rows) counts.set(row.hs_code,(counts.get(row.hs_code)??0)+1);
+      const codes=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([code])=>code);
+      return <article key={cat.hs} className="market-card"><ProductPhoto hs={cat.hs}/><div><h3>{cat.name}</h3>
+        <p>{rows.length} live {rows.length===1?"need":"needs"} · HS {codes.length?codes.join(", "):cat.hs}</p>
+        <Link aria-label={`View needs for ${cat.name}`} href={`/needs?hs=${cat.hs}`}>View needs</Link></div></article>;
+    })}</div></section>
+    <section><h2>Trusted buyers</h2><div className="market-grid">{buyers.map(lead=>
+      <NeedPreview key={lead.id} lead={lead} store={store} profile={profile} now={now}/>)}</div>
+      {!buyers.length&&<p>No verified buyer needs are open yet.</p>}</section>
+    <section><h2>Trusted supplier sourcing</h2>
+      {catalog.map(cat=>{
+        const group=suppliers.filter(l=>l.hs_code.split(",").some(code=>code.trim().startsWith(cat.hs)));
+        if(!group.length)return null;
+        return <div key={cat.hs}><h3>{cat.name}</h3><div className="market-grid">{group.map(l=>{
+          const codes=l.hs_code.split(",").map(x=>x.trim());
+          const checks=store.verification_checks.filter(c=>c.profile_id===l.supplier_profile_id && c.result==="Pass");
+          const threads=store.unlocks.filter(u=>u.seller_id===l.supplier_profile_id && u.stripe_meter_event_id);
+          const responses=threads.filter(u=>store.messages.some(m=>m.unlock_id===u.id && m.sender_profile_id===u.seller_id));
+          return <article className="market-card" key={l.id}><ProductPhoto hs={cat.hs}/><div><h4>{l.buyer_company}</h4>
+            <p>{[...new Set(codes.map(c=>category(c)?.name??c))].join(", ")} · HS {codes.join(", ")}</p>
+            <p>{checks.length?`Passed: ${checks.map(c=>c.check_name).join(", ")}`:"Verified demo listing. Check history unavailable."}</p>
+            <span className="response-badge">{threads.length?`Responded in ${responses.length} of ${threads.length} threads`:"No response history yet"}</span></div></article>;
+        })}</div></div>;
+      })}
+      {!suppliers.length && <p>No verified Indian suppliers are listed yet.</p>}
+      <Link className="market-action" href="/talk-to-founder">Request sourcing help</Link>
+    </section>
+  </>;
 }

@@ -38,3 +38,14 @@ body {
 .market-card a,.opening footer a {text-decoration:underline;text-underline-offset:3px}
 .product-photo {display:grid;place-items:center;aspect-ratio:2.2;background:linear-gradient(125deg,#d4e2cb,#ecdabb);color:#264533;font-weight:600}
 .product-photo img {width:100%;height:100%;object-fit:cover;min-height:0}
+.market-hero {display:grid;align-items:center;gap:2rem}
+.hero-photo {border-radius:1.5rem;overflow:hidden}
+.hero-photo .product-photo {aspect-ratio:1.8}
+@media(min-width:760px){.market-hero{grid-template-columns:1.2fr 1fr}.hero-photo .product-photo{aspect-ratio:1.35}}
+.trust-strip {padding:1rem 0;border-block:1px solid var(--line);color:var(--muted)}
+.country-tile strong {display:block}
+.country-tile:hover,.country-tile:focus-visible {border-color:var(--ink)}
+.country-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+.market-card h4 {font-size:1.1rem;font-weight:600}
+.response-badge {display:inline-block;background:var(--wash);border-radius:1rem;font-size:.8rem;padding:.25rem .65rem}
+.market-action,.opening footer a {display:inline-block;border:1px solid var(--line);border-radius:2rem;padding:.45rem .85rem;text-decoration:none}

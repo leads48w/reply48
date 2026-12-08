@@ -1,3 +1,4 @@
+import {ProductPhoto} from "@/components/product-photo";
 import {OpeningMarket} from "@/components/opening-market";
 import {getStore} from "@/lib/store";
 import {policies} from "@/lib/catalog";
@@ -11,13 +12,13 @@ export const instant = false;
 export default async function LandingPage() {
   const [profile,store]=await Promise.all([getSessionProfile(),getStore()]);
   const postHref = profile ? "/buyer/post" : "/login";
-  const leadsHref = profile?.role === "seller" ? "/seller/dashboard" : "/login";
+  const leadsHref = profile?.role === "seller" ? "/seller/dashboard" : "/needs";
 
   return (
     <div className="flex min-h-full flex-col">
       <Header profile={profile} />
       <main className="opening mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-16">
-        <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-6xl">
+        <div className="market-hero"><div><h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-6xl">
           Pay only for a verified buyer who replies.
         </h1>
         <p className="mt-5 max-w-xl text-lg text-[var(--muted)]">
@@ -37,7 +38,8 @@ export default async function LandingPage() {
             Find Buyers
           </Link>
         </div>
-        <ul className="mt-10 flex flex-wrap gap-4 text-sm">{["Registry-checked buyers","HS and document checks","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul>
+        </div><div className="hero-photo"><ProductPhoto hs="0910"/></div></div>
+        <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Registry-checked buyers","HS and document checks","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul>
         <OpeningMarket store={store} profile={profile}/>
         <section><h2>How it works</h2><ol className="grid gap-4 sm:grid-cols-4">{["Verify your business","Post a need for free","Unlock a match for one credit","Send a quote and get a reply"].map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>
         <section className="mt-8"><h2 className="font-serif text-3xl">Pricing</h2><p>Rs 149 per replied lead. A 10-credit pack costs Rs 1,490. Tier 1 sellers qualify for three welcome credits, valid for 30 days. A confirmed invalid contact or an unanswered unlock qualifies for a credit return.</p></section>
@@ -45,7 +47,7 @@ export default async function LandingPage() {
         <p className="mt-2">Participants get founder-led onboarding and direct support. Sellers try three unlocks. Buyers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
         <p className="mt-2">Beta targets: 50 sellers and 20 buyers on the waitlist, 10 sellers onboarded, over 40% replies within 48 hours and under 20% refunds.</p></section>
         <BetaWaitlist />
-        <footer className="mt-10 flex flex-wrap gap-4 border-t pt-5">{Object.entries(policies).map(([slug,[title]])=><Link key={slug} href={`/policy/${slug}`}>{title}</Link>)}</footer>
+        <footer aria-label="Policies" className="mt-10 flex flex-wrap gap-4 border-t pt-5">{Object.entries(policies).map(([slug,[title]])=><Link key={slug} href={`/policy/${slug}`}>{title}</Link>)}</footer>
       </main>
     </div>
   );
