@@ -3,25 +3,9 @@ import {getSessionProfile} from "@/lib/auth";
 import {creditsLeft} from "@/lib/credits";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { APP_NAME } from "@/lib/config";
 import { HelpChat } from "@/components/help-chat";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
-  subsets: ["latin"],
-});
 
 export const instant = false;
 
@@ -43,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
         <Suspense

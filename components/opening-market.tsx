@@ -33,7 +33,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
         <p>{matches.length} live {matches.length===1?"need":"needs"}</p>
         <small>{top.map(c=>c.name).join(", ")||"No active categories"}</small></Link>;
     })}</div></section>
-    <section><h2>Category catalog</h2><div className="market-grid">{categoryOrder.map(cat=>{
+    <section id="categories"><h2>Category catalog</h2><div className="market-grid">{categoryOrder.map(cat=>{
       const rows=needs.filter(l=>l.hs_code.startsWith(cat.hs));
       const counts=new Map<string,number>();
       for(const row of rows) counts.set(row.hs_code,(counts.get(row.hs_code)??0)+1);

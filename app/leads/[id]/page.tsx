@@ -88,7 +88,7 @@ export default async function LeadDetailPage({
         balance === null ? <p>Credit balance unavailable. Refresh to try again.</p> :
         balance < 1 ? <Link className="mt-4 underline" href="/wallet">Buy credits to unlock this contact</Link> :
         <details className="mt-5 rounded-xl border p-4">
-          <summary className="cursor-pointer">Unlock for 1 credit</summary>
+          <summary className="unlock-action">Unlock for 1 credit</summary>
           <p className="mt-3">Confirm unlock of {lead.buyer_company} in {lead.country}.</p>
           <p>Match score {computed}% · {MAX_UNLOCKS_PER_LEAD - unlocksForLead.length} spots left</p>
           <p>Credit returns if the buyer does not reply in 48 hours, or if the contact is invalid.</p>

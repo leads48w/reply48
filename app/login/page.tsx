@@ -1,3 +1,4 @@
+import {Brand} from "@/components/brand";
 import {SignupWizard} from "@/components/signup-wizard";
 import {destination} from "@/lib/entry";
 import {afterLogin} from "@/lib/onboarding";
@@ -15,9 +16,9 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
   const q=await searchParams,next=destination(q.next);
   if(!profile && q.method==="google" && process.env.GOOGLE_AUTH_ENABLED==="true")redirect("/api/auth/google?next="+encodeURIComponent(next));
   if(profile?.role)redirect(next||afterLogin(profile));
-  if(profile)return <PageShell><SignupWizard next={next}/></PageShell>;
+  if(profile)return <PageShell><Brand/><SignupWizard next={next}/></PageShell>;
   return (
-    <PageShell>
+    <PageShell><Brand/>
       {(await searchParams).required && <p>Please sign in to continue</p>}{q.method==="google" && <p role="status">Google sign-in opens with beta invites, use email code</p>}{q.error&&<p role="alert">Google sign-in could not finish. Use email code.</p>}<AccountEntry next={next} google={process.env.GOOGLE_AUTH_ENABLED==="true"}/>
     </PageShell>
   );

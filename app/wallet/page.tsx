@@ -57,7 +57,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           <p className="my-2 text-3xl">{balance}</p>
           <p className="mb-3 text-sm">Credits used · {unlocks.filter(row => row.stripe_meter_event_id && !row.refund_grant_id).length}<br />Stripe Billing grants including returns · {grants ?? "Unavailable"}</p>
           {isApproved(profile) ? (
-            <form action={buyCredits}><button className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)]">Buy 10 credits · ₹1,490</button></form>
+            <form action={buyCredits}><button className="billing-action">Buy 10 credits · ₹1,490</button></form>
           ) : <Link className="underline" href="/verify">Verify to buy credits and unlock</Link>}
           <p className="mt-2">Welcome: 3 credits on Tier 1 approval, valid for 30 days.</p>
           <p>{lots.find(l=>l.source==="welcome")?.expires_at ? "Welcome expiry: " + lots.find(l=>l.source==="welcome")!.expires_at!.slice(0,10) : "Welcome grant awaiting Stripe confirmation."}</p>

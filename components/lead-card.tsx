@@ -5,7 +5,7 @@ import type { MatchedLead, VerificationCheck } from "@/lib/types";
 export function LeadCard({ lead, history, checks }: { lead: MatchedLead; history:string; checks:VerificationCheck[] }) {
   return (
     <article
-      className="block rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 transition hover:border-[var(--accent)]"
+      className="match-card block rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 transition hover:border-[var(--accent)]"
     >
       <ProductPhoto hs={lead.hs_code}/>
       <div className="flex items-start justify-between gap-3">
@@ -30,12 +30,13 @@ export function LeadCard({ lead, history, checks }: { lead: MatchedLead; history
         <Item label={lead.supplier_profile_id ? "Ships to" : "Port"} value={lead.port} />
         <Item label="Terms" value={lead.payment_terms} />
         <Item label="Unlock spots left" value={`${Math.max(0, 3 - lead.unlock_count)} of 3 unlock spots left`} />
-        <Item label="Score" value={`${lead.computed_score}%`} />
+        <div className="score-ring" aria-label={`Match score ${lead.computed_score}%`}>{lead.computed_score}%</div>
       </dl>
       {!lead.supplier_profile_id && <p className="mt-3 text-sm">{history}</p>}
       <details className="mt-2 text-sm"><summary>{checks.length ? "Verification details" : "Prototype verification details"}</summary>
         {checks.length ? <ul>{checks.map(c=><li key={c.id}>{c.check_name} · {c.result} · {c.created_at.slice(0,10)}</li>)}</ul> : <p>No dated checks are recorded for this demo listing.</p>}
       </details>
+      <Link className="card-door primary" href={`/leads/${lead.id}`}>View details</Link>
     </article>
   );
 }
