@@ -21,7 +21,7 @@ export async function buyCredits(): Promise<void> {
     const session = await stripe<CheckoutSession>("checkout/sessions", {
       method: "POST",
       fields: {
-        customer, mode: "payment", "payment_method_types[0]": "card",
+        customer, mode: "payment", "allowed_payment_method_types[0]": "card",
         client_reference_id: profile.id,
         "metadata[reply48_pack]": "10",
         "line_items[0][quantity]": "1",
