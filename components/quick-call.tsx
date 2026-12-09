@@ -1,12 +1,47 @@
 "use client";
+
 import {useState} from "react";
 import {usePathname} from "next/navigation";
 import {quickCall} from "@/app/actions/founder";
 import {countries} from "@/lib/catalog";
-export function QuickCall(){
- const page=usePathname(),[open,O]=useState(false),[message,M]=useState(""),[busy,B]=useState(false),[country,setCountry]=useState(countries[0]);
- if(!["/","/needs","/seller/dashboard"].includes(page))return null;
- return <aside className="quick-call">{open&&<form className="call-panel" onSubmit={async event=>{event.preventDefault();const f=new FormData(event.currentTarget);B(true);try{M(await quickCall(f))}catch{M("Please retry.")}finally{B(false)}}}><h2>Talk to the founder</h2><p>Use fictional details for this demo.</p>
- {([["name","Name"],["company","Company"],["mobile","Mobile or WhatsApp (+00)"],["trade","What you trade"],["time","Preferred time"]] as const).map(([k,label])=><label key={k}>{label}<input required name={k}/></label>)}<label>Country<select name="country" value={country} onChange={e=>setCountry(e.target.value)}>{countries.map(c=><option key={c}>{c}</option>)}</select></label><button disabled={busy}>Request call</button><p role="status">{message}</p></form>}
- <button aria-expanded={open} onClick={()=>O(!open)}>☎ Quick call for onboarding</button></aside>;
+
+export function QuickCallForm({onRequest}: {onRequest?: () => void}) {
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [country, setCountry] = useState(countries[0]);
+
+  return <form className="quick-call-form" onSubmit={async event=>{
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setBusy(true);
+    try {
+      const result = await quickCall(data);
+      setMessage(result);
+      if (result.startsWith("Request received")) onRequest?.();
+    } catch {
+      setMessage("Could not save the request. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }}>
+    <h2>Talk to the founder</h2>
+    <p>Use fictional details for this demo.</p>
+    {([["name","Name"],["company","Company"],["mobile","Mobile or WhatsApp (+00)"],["trade","What you trade"],["time","Preferred time"]] as const).map(([field,label])=>
+      <label key={field}>{label}<input required name={field} maxLength={120}/></label>)}
+    <label>Country<select name="country" value={country} onChange={event=>setCountry(event.target.value)}>
+      {countries.map(item=><option key={item}>{item}</option>)}
+    </select></label>
+    <button className="primary" disabled={busy}>{busy?"Sending…":"Request call"}</button>
+    {message && <p role={message.startsWith("Request received")?"status":"alert"}>{message}</p>}
+  </form>;
+}
+
+export function QuickCall() {
+  const page = usePathname();
+  const [open,setOpen] = useState(false);
+  if (!["/","/needs","/seller/dashboard"].includes(page)) return null;
+  return <aside className="quick-call">
+    {open && <div className="call-panel"><QuickCallForm onRequest={()=>console.info("call_request")}/></div>}
+    <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>☎ Quick call for onboarding</button>
+  </aside>;
 }

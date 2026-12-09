@@ -31,7 +31,7 @@ export async function reviewTicket(form:FormData) {
   else {
     const message=String(form.get("reply") || "").trim().slice(0,2000);
     if (!message) redirect("/support?error=details");
-    const result=await db.from("support_tickets").update({ops_reply:message,status:"resolved"}).eq("id",id).eq("status","open");
+    const result=await db.from("support_tickets").update({ops_reply:message,ops_replied_at:new Date().toISOString(),status:"resolved"}).eq("id",id).eq("status","open");
     if(result.error) throw result.error;
   }
   redirect("/support");
@@ -43,7 +43,7 @@ export async function addMessage(form:FormData) {
   const ticketId=String(form.get("ticket"));
   if(!db){
     const message=String(form.get("message")||"").trim().slice(0,2000);
-    if(message) await mutate(store=>{const ticket=store.support_tickets.find(t=>t.id===ticketId && (isSupportOps(profile)||t.profile_id===profile.id));if(ticket)ticket.body+="\n"+(isSupportOps(profile)?"Support":"Account holder")+": "+message;});
+    if(message) await mutate(store=>{const ticket=store.support_tickets.find(t=>t.id===ticketId && (isSupportOps(profile)||t.profile_id===profile.id));if(ticket)(ticket.widget_messages ??= []).push({id:crypto.randomUUID(),content:message,time:new Date().toISOString(),fromOps:Boolean(isSupportOps(profile))});});
     redirect("/support");
   }
   let lookup=db.from("support_tickets").select("id").eq("id",ticketId);

@@ -402,3 +402,10 @@ begin
 end $$;
 revoke all on function public.request_demo_call(text,text,text,text,text,text) from public;
 grant execute on function public.request_demo_call(text,text,text,text,text,text) to anon,authenticated;
+alter table public.support_tickets
+  alter column profile_id drop not null,
+  add column if not exists guest_key text,
+  add column if not exists widget_context jsonb,
+  add column if not exists ops_replied_at timestamptz;
+
+alter table public.support_messages alter column sender_id drop not null;

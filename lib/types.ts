@@ -77,7 +77,9 @@ export type CreditLot = {
 };
 export type Message = { quote?:import("./quote").Quote | null; id: string; unlock_id: string; sender_profile_id: string; body: string; created_at: string };
 export type SupportTicket = {
-  id: string; profile_id: string; tier: string; topic: string; body: string; lead_id?: string | null;
+  ops_replied_at?:string; guest_key?:string; widget_context?: import("./support-widget-types").WidgetTicketContext;
+  widget_messages?: {id:string;content:string;time:string;fromOps:boolean}[];
+  id: string; profile_id: string | null; tier: string; topic: string; body: string; lead_id?: string | null;
   unlock_id?: string | null; transaction_id?: string | null; ops_reply?: string;
   status: "Open" | "In review" | "Resolved"; created_at: string;
 };

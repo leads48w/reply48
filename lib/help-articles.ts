@@ -1,0 +1,38 @@
+export const articles = [
+  ["A1", "How credits work on Reply48", "Buyers post needs for free. Sellers buy credits and spend 1 credit to unlock one verified buyer lead. 1 credit costs Rs 149. A pack of 10 credits costs Rs 1,490, paid through Stripe Checkout. Stripe Billing holds your credits, so every grant, unlock, and refund shows on your billing record. New Tier 1 verified sellers receive 3 welcome credits, valid for 30 days."],
+  ["A2", "The 48-hour reply promise", "When you unlock a lead, a 48-hour clock starts. If the buyer replies in chat within 48 hours, the credit stays spent and the conversation is yours. If there is no reply in 48 hours, 1 credit returns to your wallet automatically through Stripe Billing. You pay for replies, never for silence."],
+  ["A3", "Invalid contact refunds", "A credit also returns if the contact is invalid: the email hard-bounces, the phone is disconnected or reaches the wrong person, the company is defunct or does not match its registry record, or the lead is a broker posing as a buyer. Report it from the chat with evidence inside the 48-hour window. We confirm within 24 hours. Confirmed invalid leads are removed and the buyer must re-verify."],
+  ["A4", "Seller verification (India)", "Tier 0 lets you browse masked leads. Tier 1 unlocks contacts and needs: PAN, GSTIN active with name match, IEC active, bank account name match, and business details (Udyam or CIN). Names must match across PAN, GSTIN, and IEC. Most checks finish in minutes; manual review takes 24 to 48 hours."],
+  ["A5", "Buyer verification", "Buyers post free, but a need goes live only after Tier 1: active company registry record, tax ID with name match, trade ID (EORI, customs code, or importer-of-record declaration), and a working business contact. Launch buyer countries: USA, UAE, Netherlands, UK, Singapore. Verification is a precondition, not a paid badge."],
+  ["A6", "Posting a need that gets replies", "Pick the exact category and HS code (crude coconut oil 151311 is not refined 151319), state quantity and unit, destination port, Incoterm (FOB or CIF), and payment terms (TT or LC). Specific needs match better and reply faster. At most 3 verified sellers can unlock your need, so you get quotes, not spam."],
+  ["A7", "Matching and match scores", "Hard filters first: HS code match, quantity in the seller's range, your country in the seller's ship list, payment terms the seller accepts. Then a score out of 100 from HS fit, quantity fit, country and port fit, payment fit, freshness, and reply history. 70 and above is a Strong Match."],
+  ["A8", "Beta access and the waitlist", "Reply48 is in beta. Verification starts manual, so access opens in batches. Join the waitlist with your role, country, and categories. Sellers need IEC and GST to onboard; buyers need an active registry record and tax ID. Beta sellers get 3 welcome credits and founder onboarding."],
+] as const;
+
+export const faqs = [
+  ["F1", "What does one lead cost?", "One unlock is 1 credit, Rs 149. If the buyer does not reply in 48 hours, the credit returns."],
+  ["F2", "How many sellers see my need?", "At most 3 verified sellers can unlock one need."],
+  ["F3", "Can I browse before verifying?", "Yes. Tier 0 browses masked leads. Unlocking and live posting need Tier 1."],
+  ["F4", "Which countries are live?", "Buyers: USA, UAE, Netherlands, UK, Singapore. Sellers: India. More countries open after beta."],
+  ["F5", "How do I get my credit back?", "No reply in 48 hours returns it automatically. Invalid contacts refund after confirmation."],
+  ["F6", "What payment methods work?", "Credit packs are paid by card through Stripe Checkout. Trade payments between buyer and seller stay outside Reply48."],
+  ["F7", "I am new to exporting. Where do I start?", 'Create an account, pick "New to exporting", and follow the checklist: PAN, Udyam, IEC, GST, bank account. You can browse leads while you prepare.'],
+  ["F8", "How fast will a person reply?", "Support replies within 24 hours on working days. Founder onboarding calls are confirmed within 24 hours."],
+] as const;
+
+export type HelpEntry = readonly [string, string, string];
+export const helpEntries: readonly HelpEntry[] = [...articles, ...faqs];
+
+export function matchesHelp(entry: HelpEntry, search: string) {
+  const text = (entry[1]+" "+entry[2]).toLowerCase();
+  return search.trim().toLowerCase().split(/\s+/).every(word => text.includes(word));
+}
+
+const related: Record<string, string[]> = {
+  A1:["A2","A3"], A2:["A1","A3"], A3:["A2","A5"], A4:["A1","A8"], A5:["A6","A8"], A6:["A5","A7"],
+  A7:["A4","A6"], A8:["A4","A5"], F1:["A1","A2"], F2:["A6","A7"], F3:["A4","A5"], F4:["A5","A8"],
+  F5:["A2","A3"], F6:["A1","A6"], F7:["A4","A8"], F8:["A8","A3"],
+};
+export function relatedHelp(id: string) {
+  return articles.filter(([article]) => related[id]?.includes(article));
+}

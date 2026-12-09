@@ -27,5 +27,5 @@ export async function reviewDemoTicket(id:string,confirm:boolean,message:string)
   const grant=await grantCredits(seller.stripe_customer_id,`refund-${unlock.id}`,CREDIT_PRICE);
   await mutate(s=>Object.assign(s.unlocks.find(u=>u.id===unlock.id)!,{state:"Refunded invalid",reply_status:"refunded",refund_grant_id:grant,refunded_at:new Date().toISOString()}));
  }
- await mutate(s=>{const t=s.support_tickets.find(t=>t.id===id) as SupportTicket;t.status="Resolved";t.ops_reply=confirm?"Invalid contact confirmed. One credit returned.":message;});
+ await mutate(s=>{const t=s.support_tickets.find(t=>t.id===id) as SupportTicket;t.status="Resolved";t.ops_replied_at=new Date().toISOString();t.ops_reply=confirm?"Invalid contact confirmed. One credit returned.":message;});
 }
