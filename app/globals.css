@@ -179,3 +179,16 @@ button,summary{cursor:pointer}input:not([type=hidden]):not([type=checkbox]),sele
   .support-chips button,.support-human { min-height:44px; }
 }
 body:has(.support-dialog[open]) { overflow:hidden; }
+
+.support-greeting { display:none; }
+@media(max-width:767px) {
+  .support-greeting {
+    position:fixed;right:.75rem;bottom:calc(118px + env(safe-area-inset-bottom));z-index:38;
+    display:flex;align-items:center;gap:.25rem;max-width:calc(100vw - 1.5rem);
+    color:var(--primary);background:white;border:1px solid var(--border);border-radius:10px;
+    padding-inline:.65rem;box-shadow:var(--raised);font-size:.85rem;
+  }
+  .support-greeting button { min-width:0;overflow-wrap:anywhere; }
+  .support-greeting button:last-child { display:grid;place-items:center;min-width:35px; }
+  body:has(.call-panel) .support-greeting { display:none; }
+}

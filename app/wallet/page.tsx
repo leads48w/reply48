@@ -1,5 +1,5 @@
-import {confirmedUnlock} from "@/lib/types";
-import { isApproved } from "@/lib/types";
+import { confirmedUnlock, isApproved } from "@/lib/types";
+import { sellerCreditActivity } from "@/lib/beta-metrics";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { buyCredits,claimWelcome } from "@/app/actions/billing";
@@ -32,8 +32,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   const profile = await requireProfile();
   if (profile.role !== 'seller') redirect('/seller/dashboard');
   const store = await getStore();
-  const unlocks = store.unlocks.filter((unlock) => unlock.seller_id === profile.id)
-    .sort((a, b) => b.unlocked_at.localeCompare(a.unlocked_at));
+  const { history, used, refunds } = sellerCreditActivity(profile.id, store.unlocks);
   const lots=store.credit_lots.filter(l=>l.profile_id===profile.id);
   const grants=lots.filter(lot=>!lot.demo_credit).reduce((sum,l)=>sum+l.credits_total,0);
   const balance=availableLots(lots,profile.id).reduce((sum,l)=>sum+l.credits_remaining,0);
@@ -56,7 +55,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         <section className="rounded-2xl border p-5">
           <h2 className="font-medium">Credits left</h2>
           <p className="my-2 text-3xl">{balance}</p>
-          <p className="mb-3 text-sm">Credits used · {unlocks.filter(row => confirmedUnlock(row) && row.reply_status!=="refunded").length}<br />Stripe Billing grants including returns · {grants ?? "Unavailable"}</p>
+          <p className="mb-3 text-sm">Credits used · {used.length}<br />Credits refunded · {refunds.length}<br />Stripe Billing grants including returns · {grants ?? "Unavailable"}</p>
           {isApproved(profile) ? (
             <form action={buyCredits}><button className="billing-action">Buy 10 credits · ₹1,490</button></form>
           ) : <Link className="underline" href="/verify">Verify to buy credits and unlock</Link>}
@@ -79,7 +78,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           <h2 className="font-medium">Transactions</h2>
           {lots.map(l=><p key={l.id}>{l.created_at.slice(0,10)} · {l.source}{l.demo_credit ? " (demo credit)" : ""} · +{l.credits_total} credits{!l.demo_credit && ` · Rs ${l.credits_total*149}`}</p>)}
           <h2 className="mt-3 font-medium">Unlock history</h2>
-          {unlocks.length ? <ul className="mt-3 space-y-2">{unlocks.map((unlock) => (
+          {history.length ? <ul className="mt-3 space-y-2">{history.map((unlock) => (
             <li key={unlock.id}><Link className="underline" href={`/leads/${unlock.lead_id}`}>{title(unlock.lead_id)}</Link>
               {unlock.unlocked_at.slice(0,10)} · 1 credit · Rs 149{" · "}{!confirmedUnlock(unlock) ? "Payment pending" : unlock.refund_pending ? "Credit return pending" : unlock.reply_status === "none" ? "Awaiting reply" : unlock.state}{unlock.demo_credit && " · Demo credit"}
             </li>
@@ -87,8 +86,8 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         </section>
         <section className="rounded-2xl border p-5">
           <h2 className="font-medium">Refunds</h2>
-          {unlocks.some((unlock) => unlock.refund_grant_id || (unlock.demo_credit && unlock.reply_status==="refunded"))
-            ? <ul className="mt-3 space-y-2">{unlocks.filter((unlock) => unlock.refund_grant_id || (unlock.demo_credit && unlock.reply_status==="refunded")).map((unlock) => <li key={unlock.id}>{title(unlock.lead_id)} · 1 credit returned</li>)}</ul>
+          {refunds.length > 0
+            ? <ul className="mt-3 space-y-2">{refunds.map((unlock) => <li key={unlock.id}>{title(unlock.lead_id)} · 1 credit returned</li>)}</ul>
             : <p className="mt-3 text-sm">No credits returned yet.</p>}
         </section>
       </div>

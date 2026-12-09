@@ -21,11 +21,23 @@ export function buyerHistory(buyer: string | undefined, leads: Lead[], unlocks: 
   return `Replies in 48h: ${percent}% (last ${completed.length} ${completed.length===1?"need":"needs"})`;
 }
 
+export function sellerCreditActivity(seller: string, unlocks: Unlock[]) {
+  const history = unlocks.filter(unlock => unlock.seller_id === seller)
+    .sort((first, second) => second.unlocked_at.localeCompare(first.unlocked_at));
+  const used = history.filter(confirmedUnlock);
+  const refunds = used.filter(unlock => Boolean(unlock.refund_grant_id) ||
+    (unlock.demo_credit && unlock.reply_status === "refunded"));
+  return { history, used, refunds };
+}
+
 export function monthlyStats(seller: string, unlocks: Unlock[], date: Date) {
   const month = date.toISOString().slice(0,7);
-  const own = unlocks.filter(u => u.seller_id === seller && confirmedUnlock(u));
-  const rows = own.filter(u => u.unlocked_at.startsWith(month));
-  const completed = rows.filter(u => u.reply_status !== "none" || Date.parse(u.reply_deadline!) <= date.getTime());
-  return { unlocks:rows.length, replies:completed.length ? Math.round(100*completed.filter(repliedOnTime).length/completed.length)+"%" : "No completed windows",
-    refunds:own.filter(u=>u.refund_grant_id && u.refunded_at?.startsWith(month)).length };
+  const activity = sellerCreditActivity(seller, unlocks);
+  const rows = activity.used.filter(unlock => unlock.unlocked_at.startsWith(month));
+  const completed = rows.filter(unlock => unlock.reply_status !== "none" || Date.parse(unlock.reply_deadline!) <= date.getTime());
+  return {
+    unlocks: rows.length,
+    replies: completed.length ? Math.round(100 * completed.filter(repliedOnTime).length / completed.length)+"%" : "No completed windows",
+    refunds: activity.refunds.filter(unlock => unlock.refunded_at?.startsWith(month)).length,
+  };
 }

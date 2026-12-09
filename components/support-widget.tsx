@@ -39,6 +39,31 @@ export function SupportWidget({account,role,tier,walletBand}: {account:string;ro
   const [busy,setBusy] = useState(false);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
+  const [showGreeting,setShowGreeting] = useState(false);
+
+  useEffect(()=>{
+    if (!restored || session.open || page !== "/" || !window.matchMedia("(max-width: 767px)").matches) return;
+    let displayed = false;
+    try { if (sessionStorage.getItem("reply48-support-greeted")) return; } catch {}
+    const reveal = ()=>{
+      if (displayed) return;
+      displayed = true;
+      try { sessionStorage.setItem("reply48-support-greeted","1"); } catch {}
+      setShowGreeting(true);
+    };
+    const timer = setTimeout(reveal,20000);
+    window.addEventListener("scroll",reveal,{once:true,passive:true});
+    return ()=>{
+      clearTimeout(timer);
+      window.removeEventListener("scroll",reveal);
+    };
+  },[page,restored,session.open]);
+
+  useEffect(()=>{
+    if (!showGreeting) return;
+    const dismissal = setTimeout(()=>setShowGreeting(false),8000);
+    return ()=>clearTimeout(dismissal);
+  },[showGreeting]);
 
   useEffect(()=>{
     const restore = window.requestAnimationFrame(()=>{
@@ -95,6 +120,7 @@ export function SupportWidget({account,role,tier,walletBand}: {account:string;ro
   }
 
   function open() {
+    setShowGreeting(false);
     console.info("widget_open");
     setSession(previous=>({...previous,open:true,threads:previous.threads.map(thread=>
       previous.tab==="conversation" && thread.id===previous.activeId
@@ -184,6 +210,10 @@ export function SupportWidget({account,role,tier,walletBand}: {account:string;ro
   const popular = [...articles].sort((a,b)=>(session.clicks[b[0]]??0)-(session.clicks[a[0]]??0)).slice(0,4);
 
   return <>
+    {showGreeting && page==="/" && !session.open && <aside className="support-greeting" aria-label="Reply48 help invitation">
+      <button type="button" onClick={open}>Questions about Reply48? Ask me</button>
+      <button type="button" aria-label="Dismiss help invitation" onClick={()=>setShowGreeting(false)}><SupportIcon name="close" size={17}/></button>
+    </aside>}
     <button ref={launcher} className="support-launcher" type="button" aria-label={hasUnread?"Open support, unread reply":"Open support"} aria-haspopup="dialog" onClick={open}>
       <SupportIcon name="chat" size={26}/>{hasUnread&&<span className="support-unread"/>}
     </button>
