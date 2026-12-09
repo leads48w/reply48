@@ -1,4 +1,5 @@
 "use server";
+import {confirmedUnlock} from "@/lib/types";
 import {readQuote} from "@/lib/quote";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
@@ -16,7 +17,7 @@ export async function sendMessage(form:FormData) {
 export async function advanceClock(form:FormData) {
   const p=await requireProfile(), id=String(form.get("thread"));
   const {unlocks}=await getStore();
-  const u=unlocks.find(x=>x.id===id && x.seller_id===p.id && x.stripe_meter_event_id);
+  const u=unlocks.find(x=>x.id===id && x.seller_id===p.id && confirmedUnlock(x));
   if(u) {
     try { await returnUnanswered(u,true); } catch { redirect(`/chat/${id}?error=billing`); }
   }

@@ -40,7 +40,7 @@ export default async function LandingPage() {
           </Link>
         </div>
         </div><div className="hero-photo"><ProductPhoto hs="0910"/></div>
-        <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Registry-checked buyers","HS and document checks","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul><div className="hero-stats"><small>Demo statistics</small><span><b>12</b> verified buyers</span><span><b>8</b> needs this week</span><span><b>18h</b> average reply time</span></div></div>
+        <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Registry-checked buyers","HS and document checks","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul><div className="hero-stats"><small>Demo statistics</small><span><b>12</b><span>verified buyers</span></span><span><b>8</b><span>needs this week</span></span><span><b>18h</b><span>average reply time</span></span></div></div>
         <OpeningMarket store={store} profile={profile}/>
         <section><h2>How it works</h2><ol className="grid gap-4 sm:grid-cols-4">{["Verify your business","Post a need for free","Unlock a match for one credit","Send a quote and get a reply"].map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>
         <section id="pricing" className="mt-8"><h2 className="font-serif text-3xl">Pricing</h2><p>Rs 149 per replied lead. A 10-credit pack costs Rs 1,490. Tier 1 sellers qualify for three welcome credits, valid for 30 days. A confirmed invalid contact or an unanswered unlock qualifies for a credit return.</p></section>

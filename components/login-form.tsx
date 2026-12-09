@@ -49,22 +49,17 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
         {desks && DEMO_LOGINS.map((login) => (
-          <button
-            key={login.email}
-            type="button"
-            onClick={() => {
-              setError(null);
-              setEmail(login.email);
-              setSent(false);
-            }}
-            className="rounded-full border border-[var(--line)] px-3 py-1 text-xs text-[var(--ink)]"
-          >
-            {login.label}
-          </button>
+          <form key={login.email} action={onVerify}>
+            <input type="hidden" name="email" value={login.email}/>
+            <input type="hidden" name="token" value={DEMO_OTP}/>
+            <button disabled={pending} className="rounded-full border border-[var(--line)] px-3 py-2 text-sm">
+              {login.label}
+            </button>
+          </form>
         ))}
       </div>
 
-      {!sent ? (
+      {!desks && (!sent ? (
         <form action={onSend} className="flex flex-col gap-3">
           <label className="text-sm">
             Email
@@ -104,7 +99,7 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
             {pending ? "Checking…" : "Verify"}
           </button>
         </form>
-      )}
+      ))}
       {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
     </div>
   );

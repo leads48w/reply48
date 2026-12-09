@@ -1,3 +1,4 @@
+import {SEED_PROFILE_IDS} from "@/lib/seed";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NeedForm } from "@/components/need-form";
@@ -19,7 +20,7 @@ export default async function PostNeedPage() {
       <p className="mb-6 text-[var(--muted)]">
         Simple check: HS format, quantity present, terms present. Then save as a lead.
       </p>
-      <NeedForm approved={profile.tier===1} country={profile.country}/>
+      <NeedForm approved={profile.tier===1} country={profile.country} demo={profile.id===SEED_PROFILE_IDS.buyer}/>
     </PageShell>
   );
 }

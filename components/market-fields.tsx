@@ -1,11 +1,12 @@
 "use client";
 import {useState} from "react";
 import {buyerCountries,launchCountries} from "@/lib/entry";
+import {countries} from "@/lib/catalog";
 import {TradePicker} from "./trade-picker";
-export function RoleCountry({role="buyer",country=""}:{role?:string;country?:string}){
+export function RoleCountry({role="buyer",country="",allMarkets=false}:{role?:string;country?:string;allMarkets?:boolean}){
  const [r,R]=useState(role);
  return <><label>Role<select name="role" value={r} onChange={e=>R(e.target.value)}><option value="buyer">Buyer</option><option value="seller">Seller</option></select></label>
- <label>Country<select key={r} name="country" defaultValue={country}>{launchCountries(r).map(c=><option key={c}>{c}</option>)}</select></label></>;
+ <label>Country<select key={r} name="country" defaultValue={allMarkets?(r==="seller"?"India":buyerCountries[0]):country}>{(allMarkets?countries:launchCountries(r)).map(c=><option key={c}>{c}</option>)}</select></label></>;
 }
 export function ShippingCountries({value=[]}:{value?:string[]}){
  const [v,V]=useState(value.filter(c=>buyerCountries.includes(c)));

@@ -10,6 +10,11 @@ export function HelpChat({role,tier,walletBand}:{role:string;tier:number;walletB
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[turns,setTurns]=useState<Turn[]>([]),[question,setQuestion]=useState("");
  const [greet,setGreet]=useState(false);
  useEffect(()=>{
+  if(!greet || !window.matchMedia("(max-width: 767px)").matches)return;
+  const timer=setTimeout(()=>setGreet(false),8000);
+  return ()=>clearTimeout(timer);
+ },[greet]);
+ useEffect(()=>{
   if(page!=="/" || sessionStorage.getItem("help-greeted"))return;
   const show=()=>{sessionStorage.setItem("help-greeted","1");setGreet(true);};
   const timer=setTimeout(show,20000);

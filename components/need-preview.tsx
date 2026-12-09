@@ -9,5 +9,5 @@ export function NeedPreview({lead:l,store,profile,now}:{lead:Lead;store:DemoStor
  return <article className="market-card"><ProductPhoto hs={l.hs_code}/><div><h3>{l.supplier_profile_id?l.buyer_company:l.product}</h3><p>{l.supplier_profile_id?"Supplier catalog":l.quantity+" "+l.unit} · {l.country} · {l.payment_terms}</p>
  <p>HS {l.hs_code} · Contact masked</p>{profile?.role==="seller" && <p>{matched?<span className="score-ring" aria-label="Match score">{scoreLead(l,profile,store.unlocks.filter(u=>u.seller_id===profile.id).length)}%</span>:"Outside your matching preferences"}</p>}
  <p className="response-badge">{buyerHistory(l.buyer_profile_id,store.leads,store.unlocks,now)}</p><details><summary>Verification details</summary>{checks.length?checks.map(c=><p key={c.id}>{c.check_name} · {c.created_at.slice(0,10)}</p>):<p>Demo need. No dated check results are available.</p>}</details>
- <p>{Math.max(0,3-(l.unlock_count??0))} of 3 unlock spots left</p><DetailDoor id={l.id} signed={!!profile?.role} supplier={!!l.supplier_profile_id}/></div></article>;
+ <p className="card-spots">{Math.max(0,3-(l.unlock_count??0))} of 3 unlock spots left</p><DetailDoor id={l.id} signed={!!profile?.role} supplier={!!l.supplier_profile_id}/></div></article>;
 }

@@ -1,3 +1,4 @@
+import {confirmedUnlock} from "./types";
 import type { Lead, Unlock } from "./types";
 
 function repliedOnTime(u: Unlock) {
@@ -9,7 +10,7 @@ export function buyerHistory(buyer: string | undefined, leads: Lead[], unlocks: 
   const completed = leads.filter(l => l.buyer_profile_id === buyer)
     .sort((a,b) => b.created_at.localeCompare(a.created_at))
     .flatMap(l => {
-      const metered = unlocks.filter(u => u.lead_id === l.id && u.stripe_meter_event_id);
+      const metered = unlocks.filter(u => u.lead_id === l.id && confirmedUnlock(u));
       if (!metered.length) return [];
       if (metered.some(repliedOnTime)) return [true];
       const finished = metered.every(u => u.reply_status !== "none" || Date.parse(u.reply_deadline!) <= now);
@@ -22,7 +23,7 @@ export function buyerHistory(buyer: string | undefined, leads: Lead[], unlocks: 
 
 export function monthlyStats(seller: string, unlocks: Unlock[], date: Date) {
   const month = date.toISOString().slice(0,7);
-  const own = unlocks.filter(u => u.seller_id === seller && u.stripe_meter_event_id);
+  const own = unlocks.filter(u => u.seller_id === seller && confirmedUnlock(u));
   const rows = own.filter(u => u.unlocked_at.startsWith(month));
   const completed = rows.filter(u => u.reply_status !== "none" || Date.parse(u.reply_deadline!) <= date.getTime());
   return { unlocks:rows.length, replies:completed.length ? Math.round(100*completed.filter(repliedOnTime).length/completed.length)+"%" : "No completed windows",

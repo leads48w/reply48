@@ -2,12 +2,25 @@ import { getProfileById, mutate } from "./store";
 import { database } from "./supabase/admin";
 import { updateUnlock } from "./ledger";
 import { grantCredits,CREDIT_PRICE } from "./stripe";
-import type { Unlock } from "./types";
+import { confirmedUnlock, type Unlock } from "./types";
 
 export function replyWindowExpired(u:Unlock) { return Date.parse(u.reply_deadline!)<=Date.now(); }
 
 export async function returnUnanswered(u:Unlock, advance=false) {
-  if (!u.stripe_meter_event_id || u.reply_status !== "none" || (!advance && Date.parse(u.reply_deadline!)>Date.now())) return;
+  if (!confirmedUnlock(u) || u.reply_status !== "none" || (!advance && Date.parse(u.reply_deadline!)>Date.now())) return;
+  if (u.demo_credit) {
+    await mutate(store=>{
+      const row=store.unlocks.find(item=>item.id===u.id && item.demo_credit && item.reply_status==="none");
+      if (!row || (!advance && !replyWindowExpired(row))) return;
+      const lot=store.credit_lots.find(item=>item.id===row.credit_lot_id && item.demo_credit);
+      if (!lot) throw new Error("Demo credit lot unavailable.");
+      const now=new Date().toISOString();
+      store.credit_lots.push({id:`demo-refund-${row.id}`,profile_id:row.seller_id,source:"refund",credits_total:1,credits_remaining:1,
+        stripe_grant_id:null,demo_credit:true,expires_at:lot.expires_at,created_at:now});
+      Object.assign(row,{reply_status:"refunded",refunded_at:now,state:"Refunded no-reply"});
+    });
+    return;
+  }
   const seller=await getProfileById(u.seller_id);
   if (!seller?.stripe_customer_id) throw new Error("Billing customer unavailable.");
   const db=database();
@@ -32,7 +45,7 @@ export async function postMessage(thread:string,actor:string,body:string,quote?:
     return;
   }
   await mutate(store=>{
-    const u=store.unlocks.find(u=>u.id===thread && u.stripe_meter_event_id);
+    const u=store.unlocks.find(u=>u.id===thread && confirmedUnlock(u));
     const buyer=store.leads.find(l=>l.id===u?.lead_id)?.buyer_profile_id;
     if(!u || (actor!==buyer && actor!==u.seller_id)) throw new Error("Thread unavailable.");
     if(quote && actor!==u.seller_id) throw new Error("Only the seller can quote.");

@@ -4,8 +4,12 @@ import type { CreditLot, Profile, Unlock } from "./types";
 import { isApproved } from "./types";
 import { passesHardFilters, scoreLead } from "./matching";
 
+export function stripeMeterConfigured() {
+  return Boolean(process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") && process.env.STRIPE_METERED_PRICE_ID?.startsWith("price_"));
+}
+
 export function availableLots(lots: CreditLot[], profileId: string) {
-  return lots.filter(lot => lot.profile_id === profileId && lot.credits_remaining > 0 &&
+  return lots.filter(lot => lot.profile_id === profileId && lot.credits_remaining > 0 && (!lot.demo_credit || !stripeMeterConfigured()) &&
     (!lot.expires_at || Date.parse(lot.expires_at) > Date.now()))
     .sort((a,b) => (a.expires_at ?? "9999").localeCompare(b.expires_at ?? "9999") || a.created_at.localeCompare(b.created_at));
 }
@@ -27,7 +31,7 @@ export async function recordGrant(customer:string, grantId:string, source:string
   });
 }
 
-export async function reserve(profile:Profile,leadId:string) {
+export async function reserve(profile:Profile,leadId:string,demo=false) {
   const db=database();
   if(db) {
     const r=await db.rpc("reserve_market_unlock",{seller:profile.id,lead:leadId});
@@ -41,10 +45,10 @@ export async function reserve(profile:Profile,leadId:string) {
     if(existing) return existing;
     const lead=store.leads.find(l=>l.id===leadId);
     if(!lead || !passesHardFilters(lead,current) || scoreLead(lead,current,0)<50) throw new Error("This lead is no longer available to unlock.");
-    const lot=availableLots(store.credit_lots,profile.id)[0];
+    const lot=availableLots(store.credit_lots,profile.id).find(lot=>Boolean(lot.demo_credit)===demo);
     if(!lot) throw new Error("No available credit. Open Wallet to buy credits.");
     lot.credits_remaining--;
-    const unlock:Unlock={id:crypto.randomUUID(),lead_id:leadId,seller_id:profile.id,credit_lot_id:lot.id,stripe_meter_event_id:null,reply_status:"none",unlocked_at:new Date().toISOString()};
+    const unlock:Unlock={id:crypto.randomUUID(),lead_id:leadId,seller_id:profile.id,credit_lot_id:lot.id,stripe_meter_event_id:null,demo_credit:demo,reply_status:"none",unlocked_at:new Date().toISOString()};
     store.unlocks.push(unlock);
     return unlock;
   });

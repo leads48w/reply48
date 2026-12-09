@@ -1,3 +1,4 @@
+import {confirmedUnlock} from "@/lib/types";
 import { isApproved } from "@/lib/types";
 import Link from "next/link";
 import { creditsLeft } from "@/lib/credits";
@@ -32,7 +33,7 @@ export default async function LeadDetailPage({
 
   const unlocksForLead = store.unlocks.filter((u) => u.lead_id === id);
   const myUnlock = unlocksForLead.find((u) => u.seller_id === profile.id);
-  const unlocked = Boolean(myUnlock?.stripe_meter_event_id);
+  const unlocked = confirmedUnlock(myUnlock);
   const contact = store.contacts.find((c) => c.lead_id === id);
 
   const sellerUnlocks = store.unlocks.filter((u) => u.seller_id === profile.id).length;

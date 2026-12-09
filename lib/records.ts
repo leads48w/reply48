@@ -1,3 +1,4 @@
+import {SEED_PROFILE_IDS} from "./seed";
 import type { DemoStore, Lead, Profile, Unlock } from "./types";
 
 export function profileRecord(p: Profile): Profile {
@@ -18,7 +19,15 @@ export function unlockRecord(u: Unlock): Unlock {
     replied_at:u.replied_at ?? null, refunded_at:u.refunded_at ?? null, reply_deadline:u.reply_deadline ?? new Date(Date.parse(u.unlocked_at)+48*3600000).toISOString()};
 }
 export function storeRecords(store: DemoStore): DemoStore {
+  const lots = store.credit_lots ?? [];
+  const seededSeller = store.profiles.find(profile=>profile.id===SEED_PROFILE_IDS.sellerTier1);
+  const offlineBilling = !process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") || !process.env.STRIPE_METERED_PRICE_ID;
+  if (seededSeller && offlineBilling && !lots.some(lot=>lot.profile_id===seededSeller.id && lot.source==="welcome")) {
+    const issuedAt = seededSeller.welcome_approved_at ?? "2026-12-09T00:00:00Z";
+    lots.push({id:"demo-welcome",profile_id:seededSeller.id,source:"welcome",credits_total:3,credits_remaining:3,
+      created_at:issuedAt,expires_at:new Date(Date.parse(issuedAt)+30*86400000).toISOString(),stripe_grant_id:null,demo_credit:true});
+  }
   return {...store, profiles:store.profiles.map(profileRecord), unlocks:store.unlocks.map(unlockRecord),
     leads:store.leads.map(l=>leadRecord(l,store.unlocks.filter(u=>u.lead_id===l.id).length)),
-    credit_lots:store.credit_lots ?? [], messages:store.messages ?? [], support_tickets:store.support_tickets ?? [], verification_checks:store.verification_checks ?? []};
+    credit_lots:lots, messages:store.messages ?? [], support_tickets:store.support_tickets ?? [], verification_checks:store.verification_checks ?? []};
 }

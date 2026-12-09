@@ -63,6 +63,7 @@ export type Unlock = {
   refunded_at?: string | null;
   lead_id: string;
   stripe_meter_event_id: string | null;
+  demo_credit?: boolean;
   reply_status: "none" | "replied" | "refunded";
   refund_grant_id?: string | null;
   refund_pending?: boolean;
@@ -72,7 +73,7 @@ export type Unlock = {
 export type UnlockState = "Awaiting reply" | "Replied" | "Refunded no-reply" | "Refunded invalid";
 export type CreditLot = {
   id: string; profile_id: string; source: "welcome" | "purchase" | "refund";
-  credits_total: number; credits_remaining: number; stripe_grant_id: string; expires_at: string | null; created_at: string;
+  credits_total: number; credits_remaining: number; stripe_grant_id: string | null; demo_credit?: boolean; expires_at: string | null; created_at: string;
 };
 export type Message = { quote?:import("./quote").Quote | null; id: string; unlock_id: string; sender_profile_id: string; body: string; created_at: string };
 export type SupportTicket = {
@@ -113,4 +114,8 @@ export type MatchedLead = Lead & {
 
 export function isApproved(profile: Profile) {
   return Boolean(profile.role && profile.verified_status === "Verified" && profile.tier === 1);
+}
+
+export function confirmedUnlock(unlock: Unlock | undefined) {
+  return Boolean(unlock?.stripe_meter_event_id || unlock?.demo_credit);
 }

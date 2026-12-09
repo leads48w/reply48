@@ -1,3 +1,4 @@
+import {confirmedUnlock} from "@/lib/types";
 import { ProductPhoto } from "@/components/product-photo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,7 +10,7 @@ export default async function MyLeadsPage() {
   const profile = await requireProfile();
   if (!profile.role) redirect("/role");
   const { leads, unlocks, contacts } = await getStore();
-  const saved = unlocks.filter(row => row.stripe_meter_event_id && (row.seller_id === profile.id || leads.some(lead=>lead.id===row.lead_id && lead.buyer_profile_id===profile.id)));
+  const saved = unlocks.filter(row => confirmedUnlock(row) && (row.seller_id === profile.id || leads.some(lead=>lead.id===row.lead_id && lead.buyer_profile_id===profile.id)));
   return <PageShell>
     <h1 className="font-serif text-3xl">My leads</h1>
     {saved.length === 0 && <p className="my-4">Your unlocked contacts will appear here. <Link className="underline" href="/seller/dashboard">Browse matches</Link></p>}

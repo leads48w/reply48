@@ -1,12 +1,14 @@
 "use server";
 
+import {SEED_PROFILE_IDS} from "@/lib/seed";
+import {database} from "@/lib/supabase/admin";
 import {validHs,ports} from "@/lib/entry";
 import {incoterms} from "@/lib/quote";
 import { isApproved } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getStore, insertLead } from "@/lib/store";
-import { reserve, updateUnlock } from "@/lib/ledger";
+import { reserve, stripeMeterConfigured, updateUnlock } from "@/lib/ledger";
 import { passesHardFilters } from "@/lib/matching";
 
 import { stripe } from "@/lib/stripe";
@@ -22,12 +24,15 @@ export async function postNeed(formData: FormData) {
 
   if (!isApproved(profile)) return { error: "Complete buyer verification before posting a need." };
 
+  const requestedCountry = String(formData.get("country") ?? "");
+  const country = profile.id===SEED_PROFILE_IDS.buyer && Object.hasOwn(ports,requestedCountry)
+    ? requestedCountry : profile.country;
   const input: NeedInput = {
     product: String(formData.get("product") ?? "").trim(),
     hs_code: String(formData.get("hs_code") ?? "").trim(),
     quantity: String(formData.get("quantity") ?? "").trim(),
     unit: String(formData.get("unit") ?? "").trim(),
-    country: profile.country,
+    country,
     port: String(formData.get("port") ?? "").trim(),
     payment_terms: String(formData.get("payment_terms") ?? "").trim(),
     supplier_country_allowed: String(
@@ -36,7 +41,7 @@ export async function postNeed(formData: FormData) {
   };
 
   const incoterm=String(formData.get("incoterm")??"");
-  if(!validHs(input.hs_code)||!ports[profile.country]?.includes(input.port)||input.supplier_country_allowed!=="India"||!incoterms.includes(incoterm))return {error:"Choose a launch port, supplier country, Incoterm and HS code."};
+  if(!validHs(input.hs_code)||!ports[country]?.includes(input.port)||input.supplier_country_allowed!=="India"||!incoterms.includes(incoterm))return {error:"Choose a launch port, supplier country, Incoterm and HS code."};
   const check = checkNeed(input);
   if (!check.verified || !input.product || !input.country || !input.port || !input.supplier_country_allowed) {
     return { error: "Fix the need details before publishing.", check };
@@ -80,7 +85,9 @@ export async function unlockLead(
     return { error: "Tier 1 seller verification is required to unlock." };
   }
   const customer = profile.stripe_customer_id;
-  if (!customer) return { error: "Buy credits in Wallet before unlocking." };
+  const billingReady = stripeMeterConfigured();
+  const demo = profile.id===SEED_PROFILE_IDS.sellerTier1 && !billingReady && !database();
+  if (!demo && (!billingReady || !customer)) return { error: "Buy credits in Wallet before unlocking." };
   const store = await getStore();
   const lead = store.leads.find((item) => item.id === leadId);
   const retry=store.unlocks.some(u=>u.seller_id===profile.id && u.lead_id===leadId);
@@ -89,10 +96,11 @@ export async function unlockLead(
   let threadId:string;
   try {
     let unlock: Unlock;
-    try { unlock = await reserve(profile,leadId); }
+    try { unlock = await reserve(profile,leadId,demo); }
     catch(error) { return {error:error instanceof Error ? error.message : "Could not reserve this lead."}; }
     threadId=unlock.id;
-    if (!unlock.stripe_meter_event_id) {
+    if (!unlock.stripe_meter_event_id && !unlock.demo_credit) {
+      if (!customer || !billingReady) return {error:"Billing is unavailable for this unlock."};
       if (Date.now() - Date.parse(unlock.unlocked_at) >= 23 * 3600_000) {
         return { error: "This unlock needs billing reconciliation before it can be retried." };
       }

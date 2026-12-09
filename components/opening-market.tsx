@@ -49,7 +49,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
       {catalog.map(cat=>{
         const group=suppliers.filter(l=>l.hs_code.split(",").some(code=>code.trim().startsWith(cat.hs)));
         if(!group.length)return null;
-        return <div key={cat.hs}><h3>{cat.name}</h3><div className="market-grid">{group.map(l=>{
+        return <div key={cat.hs}><h3>{cat.name}</h3><div className="market-grid supplier-grid">{group.map(l=>{
           const codes=l.hs_code.split(",").map(x=>x.trim());
           const checks=store.verification_checks.filter(c=>c.profile_id===l.supplier_profile_id && c.result==="Pass");
           const threads=store.unlocks.filter(u=>u.seller_id===l.supplier_profile_id && u.stripe_meter_event_id);
