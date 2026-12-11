@@ -17,7 +17,7 @@ export function QuickCallForm({onRequest}: {onRequest?: () => void}) {
     try {
       const result = await quickCall(data);
       setMessage(result);
-      if (result.startsWith("Request received")) onRequest?.();
+      if (result.startsWith("Request received")) { event.currentTarget.reset(); setCountry(countries[0]); onRequest?.(); }
     } catch {
       setMessage("Could not save the request. Please try again.");
     } finally {
