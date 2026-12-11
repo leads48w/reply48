@@ -5,9 +5,11 @@ import { database } from "@/lib/supabase/admin";
 import { fileDemoTicket,reviewDemoTicket } from "@/lib/demo-support";
 import { mutate } from "@/lib/store";
 import { confirmInvalid, isSupportOps, topics } from "@/lib/support";
+import { takeAction } from "@/lib/rate-limit";
 
 export async function fileTicket(form: FormData) {
   const profile = await requireProfile();
+  if (!await takeAction("support-ticket", 5, profile.id)) redirect("/support?error=rate");
   const db = database();
   const topic = topics.find(value => value === form.get("topic"));
   const evidence = String(form.get("evidence") ?? "").trim().slice(0,2000);
