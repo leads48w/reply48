@@ -3,7 +3,7 @@ export const catalog=[
  ["Rice and grains","1006","1586201375761-83865001e31c"],["Spices","0910","1596040033229-a9821ebd058d"],["Edible oils","1513","1474979266404-7eaacbcd87c5"],
  ["Tea","0902","1564890369478-c89ca6d9cde9"],["Coffee","0901","1447933601403-0c6688de566e"],["Pulses and lentils","0713","1515543904379-3d757afe72e4"],
  ["Flour and milled products","1101","1509440159596-0249088772ff"],["Sugar and sweeteners","1701","1685967836908-7d3b4921a670"],["Dry fruits and nuts","0802","1596591606975-97ee5cef3a1e"],
- ["Packaged foods","2106","1542838132-92c53300491e"],["Textiles","5208","1558769132-cb1aea458c5e"],["Ayurveda and wellness","3304","1512069772995-ec65ed45afd6"],["Handicrafts","4420","1452860606245-08befc0ff44b"]
+ ["Packaged foods","2106","1542838132-92c53300491e"],["Textiles","5208","1558769132-cb1aea458c5e"],["Ayurveda and wellness","3304","1512069772995-ec65ed45afd6"],["Handicrafts","4420","1565193566173-7a0ee3dbe261"]
 ].map(([name,hs,id])=>({name,hs,url:`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`}));
 export const category=(code:string)=>catalog.find(c=>code.startsWith(c.hs));
 export const countries=["USA","UAE","Netherlands","UK","Singapore","India"];
