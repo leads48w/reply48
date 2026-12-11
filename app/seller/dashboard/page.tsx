@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { monthlyStats,buyerHistory } from "@/lib/beta-metrics";
 import { MatchAlerts } from "@/components/match-alerts";
 import { LeadCard } from "@/components/lead-card";
+import { SwipeStack } from "@/components/swipe-stack";
 import { PageShell } from "@/components/page-shell";
 import { getSessionProfile } from "@/lib/auth";
 import { MAX_UNLOCKS_PER_LEAD } from "@/lib/config";
@@ -40,7 +41,12 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
   const now=new Date();
   const stats=monthlyStats(profile.id,store.unlocks,now);
   const explore=profile.role==="seller"&&!profile.seller_hs_codes.length;
-  const matches=filterListings(allMatches,filters);
+  const replyRateByBuyer: Record<string, number> = {};
+  for (const lead of store.leads) {
+    const us = store.unlocks.filter(u => u.lead_id === lead.id && u.stripe_meter_event_id);
+    if (us.length >= 3) replyRateByBuyer[lead.id] = us.filter(u => u.reply_status === "replied").length / us.length;
+  }
+  const matches=filterListings(allMatches,filters).map(m => ({ ...m, buyer_reply_rate: replyRateByBuyer[m.id] }));
   const credits = await creditsLeft(profile, store.unlocks).catch(() => null);
 
   return (
@@ -70,7 +76,8 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
         <p className="text-[var(--muted)]">No matched listings yet. <a href={profile.role==="buyer"?"/needs?view=suppliers":"/needs"}>Browse all listings</a></p>
       ) : (
         <div className="grid gap-4">
-          {matches.map((lead) => (
+          {matches.length > 0 && <SwipeStack leads={matches} />}
+        {matches.map((lead) => (
             <LeadCard key={lead.id} lead={lead} history={buyerHistory(lead.buyer_profile_id,store.leads,store.unlocks,now.getTime())} checks={store.verification_checks.filter(c=>c.profile_id===(lead.supplier_profile_id ?? lead.buyer_profile_id) && c.result==="Pass")}/>
           ))}
         </div>
