@@ -23,7 +23,7 @@ export default async function LandingPage() {
           Pay only for a verified importer who replies.
         </h1>
         <p className="mt-5 max-w-xl text-lg text-[var(--muted)]">
-          Beta sandbox. Fictional needs and test payments. No reply in 48 hours, your credit returns.
+          Beta is live. Verified importers, pay per reply. No reply in 48 hours, your credit returns.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
@@ -43,7 +43,7 @@ export default async function LandingPage() {
         <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["AI HS-code suggestions","AI need checks before publish","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul><div className="hero-stats"><small>Demo statistics</small><span><b>12</b><span>verified importers</span></span><span><b>8</b><span>needs this week</span></span><span><b>18h</b><span>average reply time</span></span></div></div>
         <OpeningMarket store={store} profile={profile}/>
         <section><h2>How it works</h2><ol className="grid gap-4 sm:grid-cols-4">{["Verify your business","Post a need for free","Unlock a match for one credit","Send a quote and get a reply"].map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>
-        <section id="pricing" className="mt-8"><h2 className="font-serif text-3xl">Pricing</h2><p>Importers post sourcing needs free. Lead purchasers (exporters outside India) pay per replied lead. Prototype test pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490 in Stripe test mode. Beta pricing is per market and value band in USD, GBP and EUR.</p><p>No reply in 48 hours, the credit returns. A confirmed invalid contact also returns the credit. Tier 1 lead purchasers get 3 welcome credits, valid 30 days. An optional USD 19 test sourcing brief gives importers a supplier shortlist and quote request.</p></section>
+        <section id="pricing" className="mt-8"><h2 className="font-serif text-3xl">Pricing</h2><p>Importers post sourcing needs free. Lead purchasers (exporters outside India) pay per replied lead. Beta pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490. Per-market pricing in USD, GBP and EUR by value band rolls out during beta.</p><p>No reply in 48 hours, the credit returns. A confirmed invalid contact also returns the credit. Tier 1 lead purchasers get 3 welcome credits, valid 30 days. An optional USD 19 test sourcing brief gives importers a supplier shortlist and quote request.</p></section>
         <section className="mt-8"><h2 className="font-serif text-3xl">Who the beta is for</h2><p>Exporters outside India who have tried paid leads and can ship to the USA, UAE, Netherlands, UK or Singapore. Importers are distributors in those markets with an active registry and tax ID.</p>
         <p className="mt-2">Participants get founder-led onboarding and direct support. Lead purchasers try three unlocks. Importers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
 </section>
