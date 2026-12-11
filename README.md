@@ -1,6 +1,10 @@
 # Reply48
 
-Pay only for a verified buyer who replies. This prototype uses fictional leads and contacts, format-only verification, and Stripe test mode.
+Pay only for a verified importer who replies. 48 is our promise: a verified importer replies within 48 hours, or the lead purchaser's credit comes back. The name is the deadline.
+
+Reply48 is a B2B trade platform where importers post sourcing needs free and lead purchasers (exporters outside India) pay per replied lead instead of yearly memberships. Importers are hard-gated by registry and tax checks before listing, unlock slots are capped at each importer's reply capacity, and the 48-hour refund is enforced by Stripe Billing, not by policy. Prototype test pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490 in Stripe test mode; beta pricing is per market and value band in USD, GBP and EUR.
+
+This prototype uses fictional leads and contacts, format-only verification, and Stripe test mode. Live demo: https://reply48.vercel.app
 
 ## Run locally
 
@@ -11,7 +15,7 @@ npm run dev
 
 Open http://localhost:3000. Run `npm run lint` and `npm run build` to check the project.
 
-Select **Buyer**, **Seller Tier 0 Explore**, or **Seller Tier 1 Verified** on the login page, or choose **Try instantly without email** for a separate temporary profile. The shared demo accounts are intentionally public and must contain fictional data only. Local mode persists demo data in `data/demo-store.json` and gives the Tier 1 demo seller three sandbox credits when Stripe is absent. A paid unlock requires Supabase and Stripe test mode.
+Select **Buyer** (importer), **Seller Tier 0 Explore**, or **Seller Tier 1 Verified** (lead purchaser) on the login page, or choose **Try instantly without email** for a separate temporary profile. The shared demo accounts are intentionally public and must contain fictional data only. Local mode persists demo data in `data/demo-store.json` and gives the Tier 1 demo seller three sandbox credits when Stripe is absent. A paid unlock requires Supabase and Stripe test mode.
 
 ## Connect the test services
 
@@ -24,10 +28,10 @@ Select **Buyer**, **Seller Tier 0 Explore**, or **Seller Tier 1 Verified** on th
 
 ## Billing flow
 
-1. A Tier 1 seller pays ₹1,490 in Stripe test Checkout for 10 credits.
+1. A Tier 1 lead purchaser pays ₹1,490 in Stripe test Checkout for 10 credits.
 2. A signed paid webhook creates the metered subscription and a Stripe Billing credit grant tied to the Checkout session.
 3. Supabase reserves one credit and one of three slots. A successful `lead_unlock` meter request reveals the fictional contact.
-4. **Buyer replies** keeps the credit spent. **Advance 48 hours** simulates the no-reply deadline and issues a one-credit Stripe Billing grant. It does not refund the card.
+4. **Importer replies** keeps the credit spent. **Advance 48 hours** simulates the no-reply deadline and issues a one-credit Stripe Billing grant. It does not refund the card.
 5. Wallet derives credits left from Stripe grants minus reserved or metered unlocks. Its invoice preview is fetched from Stripe and can lag behind a newly accepted meter event.
 
 ## Matching
