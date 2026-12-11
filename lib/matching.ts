@@ -109,8 +109,22 @@ export function matchLeadsForSeller(
       computed_score,
       match_label: label,
       unlock_count: unlockCountByLead[lead.id] ?? 0,
+      match_reasons: matchReasons(lead, seller, sellerUnlockCount),
     });
   }
 
   return matched.sort((a, b) => Number(Boolean(b.first_need)) - Number(Boolean(a.first_need)) || b.computed_score - a.computed_score);
+}
+
+export function matchReasons(lead: Lead, seller: Profile, sellerUnlockCount: number): string[] {
+  if (lead.supplier_profile_id) return ["Supplier ships to your country", "Listing is open"];
+  const reasons: string[] = [];
+  if (seller.seller_hs_codes.includes(lead.hs_code)) reasons.push(`Exact HS match (${lead.hs_code})`);
+  const q = scoreQuantityFit(lead.quantity, lead.unit);
+  if (q >= 20) reasons.push("Quantity fits your export range");
+  if (seller.ship_countries.includes(lead.country)) reasons.push(`You ship to ${lead.country}`);
+  if (seller.accepted_terms.includes(lead.payment_terms)) reasons.push(`Accepts your ${lead.payment_terms} terms`);
+  if (scoreFreshness(lead.created_at) >= 7) reasons.push("Posted recently");
+  if (scoreSellerSpeed(sellerUnlockCount) >= 5) reasons.push("Early unlock slot open");
+  return reasons;
 }
