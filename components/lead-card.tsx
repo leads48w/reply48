@@ -42,6 +42,7 @@ export function LeadCard({ lead, history, checks }: { lead: MatchedLead; history
 }
 
 function Item({ label, value }: { label: string; value: string }) {
+  if (!value?.trim()) return null;
   return (
     <div>
       <dt className="text-[11px] uppercase tracking-wide text-[var(--muted)]">{label}</dt>
