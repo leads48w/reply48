@@ -27,19 +27,20 @@ export default async function VerifyPage({searchParams}:{searchParams:Promise<{e
    ])
  ];
  return <PageShell><div className="wizard">
-   <small>{country} · {buyer?"Buyer":"Seller"} · Prototype verification</small>
+   <small>{country} · {buyer?"Importer":"Lead purchaser"} · Beta verification</small>
    <h1 className="text-2xl font-bold">Business checks</h1>
-   <p>These sample records simulate Tier 1. No registry is contacted. Never enter real identifiers.</p>
+   <p>Format checks run instantly. Our ops team then confirms your registry record, tax name match and trade ID with official validators within 24 to 48 hours. Tier 1 unlocks publishing and lead unlocks.</p>
    <p className="my-3 font-semibold" role="status">Tier {profile.tier} · {profile.verified_status}</p>
    {(await searchParams).error&&<p role="alert">Could not save these checks. Please retry.</p>}
    <ul>{checks.map(c=><li key={c.id} className={c.result==="Pass"?"text-green-800":"text-red-800"}>{c.check_name} · {c.result}{c.result!=="Pass" && " · "+c.detail}</li>)}</ul>
    {profile.id===SEED_PROFILE_IDS.sellerTier0?<p>This shared desk stays at Tier 0. Sign out and choose the Tier 1 seller desk to test unlocking, or try an instant account to run checks.</p>:profile.tier===1?<a className="primary my-3" href={buyer?"/buyer/post":"/seller/dashboard"}>{buyer?"Post a need":"See matched leads"}</a>:
    <form action={verifyBusiness}>
      <input type="hidden" name="country" value={country}/>
-     {fields.map(([name,label,value])=><label key={name}>{label}<input name={name} defaultValue={value} required autoComplete="off"/></label>)}
+     {fields.map(([name,label,value])=><label key={name}>{label}<input name={name} defaultValue={profile.email.endsWith("@demo.test")||profile.email.endsWith("@auth.invalid")?value:""} required autoComplete="off"/></label>)}
+     {buyer&&<><label><input type="checkbox" name="first_time" value="yes"/> First time importing (no trade history yet)</label><label>Reference (bank, supplier, or freight forwarder)<input name="reference" autoComplete="off"/></label><p>First-time importers are welcome. Add one reference, take a 15-minute ops call, and your first need runs at a trial quantity we agree together.</p></>}
      {!buyer&&<><HsField name="catalog" value={profile.seller_hs_codes.length?profile.seller_hs_codes:["0910","091030"]}/>
        <ShippingCountries value={profile.ship_countries}/><label>Accepted terms<input name="terms" defaultValue={profile.accepted_terms.join(", ")} required/></label></>}
-     <button className="primary w-full">Run prototype check</button>
+     <button className="primary w-full">Submit for verification</button>
    </form>}
    <a className="block mt-3 underline" href="/support">Different business documents? Ask for review</a>
  </div></PageShell>;
