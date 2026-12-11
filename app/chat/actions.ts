@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { postMessage,returnUnanswered } from "@/lib/thread";
+import { takeAction } from "@/lib/rate-limit";
 
 export async function sendMessage(form:FormData) {
   const p=await requireProfile(), id=String(form.get("thread")), body=String(form.get("body") ?? "").trim().slice(0,2000);
   if(body) {
+    if (!await takeAction("chat-send", 60, p.id)) redirect(`/chat/${encodeURIComponent(id)}?error=rate`);
     try { await postMessage(id,p.id,body); }
     catch { redirect(`/chat/${encodeURIComponent(id)}?error=message`); }
   }
