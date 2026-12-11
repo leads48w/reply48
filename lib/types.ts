@@ -110,6 +110,7 @@ export type DemoStore = {
 
 export type MatchedLead = Lead & {
   match_reasons?: string[];
+  buyer_reply_rate?: number;
   computed_score: number;
   match_label: "Strong Match" | "Possible";
   unlock_count: number;
