@@ -20,7 +20,7 @@ export default async function LandingPage() {
       <Header profile={profile} />
       <main className="opening mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-16">
         <div className="market-hero"><div><h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-6xl">
-          Pay only for a verified buyer who replies.
+          Pay only for a verified importer who replies.
         </h1>
         <p className="mt-5 max-w-xl text-lg text-[var(--muted)]">
           Beta sandbox. Fictional needs and test payments. No reply in 48 hours, your credit returns.
@@ -40,12 +40,12 @@ export default async function LandingPage() {
           </Link>
         </div>
         </div><div className="hero-photo"><ProductPhoto hs="0910"/></div>
-        <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Demo business checks","HS and document checks","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul><div className="hero-stats"><small>Demo statistics</small><span><b>12</b><span>verified buyers</span></span><span><b>8</b><span>needs this week</span></span><span><b>18h</b><span>average reply time</span></span></div></div>
+        <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Demo business checks","HS and document checks","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul><div className="hero-stats"><small>Demo statistics</small><span><b>12</b><span>verified importers</span></span><span><b>8</b><span>needs this week</span></span><span><b>18h</b><span>average reply time</span></span></div></div>
         <OpeningMarket store={store} profile={profile}/>
         <section><h2>How it works</h2><ol className="grid gap-4 sm:grid-cols-4">{["Verify your business","Post a need for free","Unlock a match for one credit","Send a quote and get a reply"].map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>
-        <section id="pricing" className="mt-8"><h2 className="font-serif text-3xl">Pricing</h2><p>Buyers post free. An optional supplier shortlist and quote request costs USD 19 in test mode.</p><p>Rs 149 per replied lead. A 10-credit pack costs Rs 1,490. Tier 1 sellers qualify for three welcome credits, valid for 30 days. A confirmed invalid contact or an unanswered unlock qualifies for a credit return.</p></section>
-        <section className="mt-8"><h2 className="font-serif text-3xl">Who the beta is for</h2><p>Indian agri-food exporters with IEC and GST who have tried paid leads and can ship to the USA, UAE, Netherlands, UK or Singapore. Buyers are importers or distributors in those markets with an active registry and tax ID.</p>
-        <p className="mt-2">Participants get founder-led onboarding and direct support. Sellers try three unlocks. Buyers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
+        <section id="pricing" className="mt-8"><h2 className="font-serif text-3xl">Pricing</h2><p>Importers post sourcing needs free. Lead purchasers (exporters outside India) pay per replied lead. Prototype test pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490 in Stripe test mode. Beta pricing is per market and value band in USD, GBP and EUR.</p><p>No reply in 48 hours, the credit returns. A confirmed invalid contact also returns the credit. Tier 1 lead purchasers get 3 welcome credits, valid 30 days. An optional USD 19 test sourcing brief gives importers a supplier shortlist and quote request.</p></section>
+        <section className="mt-8"><h2 className="font-serif text-3xl">Who the beta is for</h2><p>Exporters outside India who have tried paid leads and can ship to the USA, UAE, Netherlands, UK or Singapore. Importers are distributors in those markets with an active registry and tax ID.</p>
+        <p className="mt-2">Participants get founder-led onboarding and direct support. Lead purchasers try three unlocks. Importers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
 </section>
         <BetaWaitlist />
         <footer aria-label="Policies" className="mt-10 flex flex-wrap gap-4 border-t pt-5"><Brand/>{Object.entries(policies).map(([slug,[title]])=><Link key={slug} href={`/policy/${slug}`}>{title}</Link>)}</footer>
