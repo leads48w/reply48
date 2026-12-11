@@ -3,7 +3,9 @@ import { grantCredits, CREDIT_PRICE } from "./stripe";
 import type { Profile } from "./types";
 
 export function isSupportOps(profile: Profile) {
-  return profile.email.endsWith("@auth.invalid") && process.env.SUPPORT_OPS_IDS?.split(",").map(id => id.trim()).includes(profile.id);
+  const ids = process.env.SUPPORT_OPS_IDS?.split(",").map(id => id.trim()) ?? [];
+  const emails = process.env.OPS_EMAILS?.split(",").map(id => id.trim().toLowerCase()) ?? [];
+  return ids.includes(profile.id) || emails.includes(profile.email.toLowerCase());
 }
 export const topics = ["Invalid contact", "Verification help", "Payments", "Other"] as const;
 export const queues = {"Invalid contact":"Contact evidence review","Verification help":"Verification checklist","Payments":"Stripe record check","Other":"Human support"};
