@@ -32,7 +32,7 @@ export function SignupWizard({next,trial=false,buyer=false}:{next:string;trial?:
  </div>
  <label>Country<select key={role} name="country">{launchCountries(role).map(c=><option key={c}>{c}</option>)}</select></label>
  {role==="seller"&&<small>More seller countries soon</small>}
- <details className="my-4"><summary>Personalise my matches (optional)</summary>
+ <details className="my-4" open><summary>Personalise my matches (optional)</summary>
  <label>Fictional company<input name="company" maxLength={100}/></label>
  <label>Business type<select name="business" key={role}><option value="">Choose later</option>{businessTypes(role).map(t=><option key={t}>{t}</option>)}</select></label>
  {role==="seller"&&<label>Experience<select name="level"><option value="newbie">New to exporting</option><option value="trader">I already export</option></select></label>}
