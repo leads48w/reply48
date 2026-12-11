@@ -14,6 +14,7 @@ export default async function OpsPage() {
   return <PageShell>
     <h1 className="font-serif text-3xl">Ops verification queue</h1>
     <p>{queue.length} awaiting review · {verified.length} verified businesses. Confirm registry, tax name match and trade ID with official validators, then approve.</p>
+    <p>Signups: {store.profiles.length} · Live needs: {store.leads.filter(l => l.status === "Open" && l.buyer_profile_id).length} · Unlocks: {store.unlocks.filter(u => u.stripe_meter_event_id).length} · Replied: {store.unlocks.filter(u => u.reply_status === "replied").length} · Refunded: {store.unlocks.filter(u => u.reply_status === "refunded").length}</p>
     {queue.length === 0 && <p>No businesses waiting. New signups that pass format checks land here.</p>}
     {queue.map(p => {
       const checks = store.verification_checks.filter(c => c.profile_id === p.id);
