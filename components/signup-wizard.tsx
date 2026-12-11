@@ -22,9 +22,9 @@ export function SignupWizard({next,trial=false,buyer=false}:{next:string;trial?:
    }catch{setError("Could not finish signup. Please retry.")}
    finally{setBusy(false)}
  }}>
- <small>{trial?"Temporary demo · Sign out to end this session":"Email confirmed · Step 2 of 2"}</small>
+ <small>{trial?"Temporary demo · Sign out to end this session":"Step 2 of 2 · About 60 seconds · No documents needed now"}</small><div aria-hidden="true" className="my-2 h-2 rounded bg-[var(--wash)]"><div className="h-2 w-2/3 rounded bg-[var(--accent)]" /></div>
  <h1 className="text-2xl font-bold">What brings you here?</h1>
- <p>Start at Tier 0. Business checks come later.</p>
+ <p>Start at Tier 0 and browse matches now. Business checks come later, only when you publish or unlock.</p>
  {trial&&<input type="hidden" name="trial" value="yes"/>}
  <input type="hidden" name="role" value={role}/>
  <div className="trade-picker my-3 flex gap-2">
