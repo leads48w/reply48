@@ -3,6 +3,7 @@ import { confirmedUnlock, isApproved } from "@/lib/types";
 import { sellerCreditActivity } from "@/lib/beta-metrics";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { buyCredits,claimWelcome } from "@/app/actions/billing";
 import { PageShell } from "@/components/page-shell";
 import { requireProfile } from "@/lib/auth";
@@ -30,6 +31,7 @@ async function preview(customer: string): Promise<InvoicePreview | null> {
 }
 
 export default async function WalletPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+  await connection();
   const profile = await requireProfile();
   if (profile.role !== 'seller') redirect('/seller/dashboard');
   let store = await getStore();
