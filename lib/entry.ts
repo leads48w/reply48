@@ -10,4 +10,4 @@ const subs:Record<string,[string,string][]>={
 };
 export const options=catalog.flatMap(c=>(subs[c.hs]??[[c.name,c.hs]]).map(([name,hs])=>({name,hs,category:c.hs})));
 export const validHs=(code:string)=>options.some(o=>o.hs===code);
-export function destination(value:unknown){return typeof value==="string" && /^\/leads\/[a-z0-9-]{1,80}$/i.test(value)?value:"";}
+export function destination(value:unknown){return value==="/buyer/post"?value:typeof value==="string" && /^\/leads\/[a-z0-9-]{1,80}$/i.test(value)?value:"";}

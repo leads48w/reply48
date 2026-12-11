@@ -1,3 +1,4 @@
+import {deliverBrief} from "@/lib/brief";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getProfileById } from "@/lib/store";
 import { grantCredits, meterSubscription, PACK_PRICE, type CheckoutSession } from "@/lib/stripe";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
     const event = JSON.parse(body);
     if (!event.livemode && ["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
       const session = event.data.object as CheckoutSession;
+      if(session.metadata?.brief_lead && session.payment_status==="paid"){await deliverBrief(session);return Response.json({received:true});}
       if (!session.livemode && session.metadata?.reply48_pack === "10" && session.payment_status === "paid" &&
           session.currency === "inr" && session.amount_total === PACK_PRICE) {
         const profile = await getProfileById(session.client_reference_id);

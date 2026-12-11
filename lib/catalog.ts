@@ -8,7 +8,7 @@ export const catalog=[
 export const category=(code:string)=>catalog.find(c=>code.startsWith(c.hs));
 export const countries=["USA","UAE","Netherlands","UK","Singapore","India"];
 export function liveNeeds(leads:Lead[],now:number){
- return leads.filter(l=>!l.supplier_profile_id && l.status==="Open" && (!l.expires_at || Date.parse(l.expires_at)>now) && (l.unlock_count??0)<3).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+ return leads.filter(l=>!!l.buyer_profile_id && !l.supplier_profile_id && l.status==="Open" && (!l.expires_at || Date.parse(l.expires_at)>now) && (l.unlock_count??0)<3).sort((a,b)=>b.created_at.localeCompare(a.created_at));
 }
 export function marketName(input:string){
  const name=input.trim().toLowerCase();

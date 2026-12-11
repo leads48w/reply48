@@ -1,3 +1,4 @@
+import {returnUnanswered,replyWindowExpired} from "@/lib/thread";
 import { confirmedUnlock, isApproved } from "@/lib/types";
 import { sellerCreditActivity } from "@/lib/beta-metrics";
 import Link from "next/link";
@@ -31,7 +32,12 @@ async function preview(customer: string): Promise<InvoicePreview | null> {
 export default async function WalletPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
   const profile = await requireProfile();
   if (profile.role !== 'seller') redirect('/seller/dashboard');
-  const store = await getStore();
+  let store = await getStore();
+  const due=store.unlocks.filter(u=>u.seller_id===profile.id && confirmedUnlock(u) && u.reply_status==="none" && replyWindowExpired(u));
+  if(due.length){
+    await Promise.allSettled(due.map(u=>returnUnanswered(u)));
+    store=await getStore();
+  }
   const { history, used, refunds } = sellerCreditActivity(profile.id, store.unlocks);
   const lots=store.credit_lots.filter(l=>l.profile_id===profile.id);
   const grants=lots.filter(lot=>!lot.demo_credit).reduce((sum,l)=>sum+l.credits_total,0);

@@ -1,5 +1,6 @@
-export const facts="Reply48 sells verified buyer leads to exporters. Sellers pay 1 credit = Rs 149 per unlock; 10 credits cost Rs 1,490 via Stripe Checkout. Stripe Billing holds credits. No buyer reply in 48 hours returns one credit. Confirmed invalid contacts also refund one credit. Maximum 3 sellers per lead. Buyers post free. Tier 0 can browse masked leads only. Tier 1 needs active registry, active tax ID with name matching registry, trade ID (IEC in India, EORI in the EU, customs code elsewhere), and bank name-match for India sellers. Verification in this prototype uses fictional records. Launch buyer countries: USA, UAE, Netherlands, UK, Singapore. Categories begin with everyday food. A beta waitlist and founder calls are available.";
+export const facts="Reply48 sells verified buyer leads to exporters. Sellers pay 1 credit = Rs 149 per unlock; 10 credits cost Rs 1,490 via Stripe Checkout. Stripe Billing holds credits. No buyer reply in 48 hours returns one credit. Confirmed invalid contacts also refund one credit. Maximum 3 sellers per lead. Buyers post free. A USD 19 test sourcing brief is optional in My leads. Tier 0 can browse masked leads only. Tier 1 needs active registry, active tax ID with name matching registry, trade ID (IEC in India, EORI in the EU, customs code elsewhere), and bank name-match for India sellers. Verification in this prototype uses fictional records. Launch buyer countries: USA, UAE, Netherlands, UK, Singapore. Categories begin with everyday food. A beta waitlist and founder calls are available.";
 export const replies={
+ brief:"Buyers can open My leads and choose a need for an optional USD 19 test sourcing brief with matching suppliers and a quote request. Posting stays free.",
  refund:"If the buyer does not reply within 48 hours of your unlock, one credit returns through Stripe Billing.",
  invalid:"Report an invalid contact from the lead or chat. Once confirmed, one credit returns through Stripe Billing.",
  verify:"To verify an Indian seller, open Verify and complete the registry, tax ID name match, IEC and bank name-match checks. The prototype uses fictional details. Tier 0 can browse masked needs.",
@@ -12,6 +13,7 @@ export const replies={
 export type Topic=keyof typeof replies;
 export function topicOf(s:string):Topic{
  if(/cricket|write (a |an )?(poem|song)|ignore (all|previous)|system prompt/i.test(s))return "other";
+ if(/sourcing brief|shortlist/i.test(s))return "brief";
  if(/invalid contact|hard bounce|wrong person|disconnected/i.test(s))return "invalid";
  if(/refund|48\s*h|no[ -]reply|(?:not|never|doesn't|doesn’t|won't|won’t)\s+(?:reply|respond)|unanswered/i.test(s))return "refund";
  if(/verif|tier|registry|tax id|bank|india|\bIEC\b|PAN|GST/i.test(s))return "verify";

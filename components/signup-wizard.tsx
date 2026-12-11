@@ -3,14 +3,41 @@ import {useState} from "react";
 import {completeEntry} from "@/app/actions/entry";
 import {launchCountries,businessTypes} from "@/lib/entry";
 import {TradePicker} from "./trade-picker";
-export function SignupWizard({next}:{next:string}){
- const [step,S]=useState(2),[role,R]=useState("seller"),[codes,C]=useState<string[]>([]),[error,E]=useState(""),[busy,B]=useState(false);
- return <form className="wizard" onSubmit={async e=>{e.preventDefault();E("");if(step<4){S(step+1);return}const data=new FormData(e.currentTarget);codes.forEach(c=>data.append("codes",c));B(true);try{const res=await completeEntry(data);if(res.error){E(res.error);return}location.assign(next||"/seller/dashboard")}catch{E("Could not finish signup. Please retry.")}finally{B(false)}}}>
- <h1>Create your free account</h1><p>Step {step} of 4 · {["Basics","Country basics","What you trade"][step-2]}</p>
- <section hidden={step!==2}><label>Your name<input name="name" required={step===2}/></label><label>Company or proprietor name<input name="company" required={step===2}/></label>
- <label>Role<select name="role" value={role} onChange={e=>R(e.target.value)}><option value="seller">Seller</option><option value="buyer">Buyer</option></select></label>
- <label>Experience<select name="level"><option value="newbie">New to exporting</option><option value="trader">I already export</option></select></label><label>Country<select key={role} name="country">{launchCountries(role).map(c=><option key={c}>{c}</option>)}</select></label>{role==="seller"&&<small>More seller countries soon</small>}</section>
- <section hidden={step!==3}><label>City (optional)<input name="city"/></label><label>Mobile or WhatsApp (optional)<input name="phone" placeholder="+00 123 4567" pattern="\+00[0-9 ]+" /></label><label>Business type<select key={role} name="business">{businessTypes(role).map(t=><option key={t}>{t}</option>)}</select></label><p>Use fictional details. Business verification comes later.</p></section>
- <section hidden={step!==4}><TradePicker value={codes} onChange={C}/></section>
- {error&&<p role="alert">{error}</p>}{step>2&&<button type="button" onClick={()=>S(step-1)}>Back</button>} <button className="primary" disabled={busy}>{busy?"Saving…":step===4?"Finish signup":"Continue"}</button></form>;
+
+export function SignupWizard({next,trial=false,buyer=false}:{next:string;trial?:boolean;buyer?:boolean}){
+ const [role,setRole]=useState(buyer?"buyer":"seller");
+ const [codes,setCodes]=useState<string[]>([]);
+ const [error,setError]=useState("");
+ const [busy,setBusy]=useState(false);
+ return <form className="wizard" onSubmit={async e=>{
+   e.preventDefault();
+   if(busy)return;
+   const data=new FormData(e.currentTarget);
+   codes.forEach(code=>data.append("codes",code));
+   setError("");setBusy(true);
+   try{
+     const result=await completeEntry(data);
+     if(result.error)setError(result.error);
+     else location.assign(next||(role==="buyer"?"/buyer/post":"/seller/dashboard"));
+   }catch{setError("Could not finish signup. Please retry.")}
+   finally{setBusy(false)}
+ }}>
+ <small>{trial?"Temporary demo · Sign out to end this session":"Email confirmed · Step 2 of 2"}</small>
+ <h1 className="text-2xl font-bold">What brings you here?</h1>
+ <p>Start at Tier 0. Business checks come later.</p>
+ {trial&&<input type="hidden" name="trial" value="yes"/>}
+ <input type="hidden" name="role" value={role}/>
+ <div className="trade-picker my-3 flex gap-2">
+ {["seller","buyer"].map(r=><button key={r} type="button" aria-pressed={role===r} onClick={()=>setRole(r)}>{r==="seller"?"Sell from India":"Buy from India"}</button>)}
+ </div>
+ <label>Country<select key={role} name="country">{launchCountries(role).map(c=><option key={c}>{c}</option>)}</select></label>
+ {role==="seller"&&<small>More seller countries soon</small>}
+ <details className="my-4"><summary>Personalise my matches (optional)</summary>
+ <label>Fictional company<input name="company" maxLength={100}/></label>
+ <label>Business type<select name="business" key={role}><option value="">Choose later</option>{businessTypes(role).map(t=><option key={t}>{t}</option>)}</select></label>
+ {role==="seller"&&<label>Experience<select name="level"><option value="newbie">New to exporting</option><option value="trader">I already export</option></select></label>}
+ <TradePicker value={codes} onChange={setCodes}/></details>
+ {error&&<p role="alert">{error}</p>}
+ <button className="primary w-full" disabled={busy}>{busy?"Opening…":next?"Continue to listing":role==="buyer"?"Post a need for free":"Find buyers"}</button>
+ </form>;
 }

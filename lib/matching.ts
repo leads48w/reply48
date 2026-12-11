@@ -38,7 +38,7 @@ export function allowsIndia(supplierCountryAllowed: string): boolean {
 /** Hard filters first. Crude 151311 is not treated as exact for refined 151319. */
 export function passesHardFilters(lead: Lead, seller: Profile): boolean {
   if (seller.role === "buyer") return Boolean(lead.supplier_profile_id) && lead.status === "Open";
-  if (lead.supplier_profile_id) return false;
+  if (lead.supplier_profile_id || !lead.buyer_profile_id) return false;
   const hsExact = seller.seller_hs_codes.includes(lead.hs_code);
   const shipsThere = seller.ship_countries.includes(lead.country);
   const termsOk = seller.accepted_terms.includes(lead.payment_terms);

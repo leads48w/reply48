@@ -1,3 +1,5 @@
+import {NeedPreview} from "@/components/need-preview";
+import {liveNeeds} from "@/lib/catalog";
 import {DiscoveryFilters} from "@/components/discovery-filters";
 import {filterListings,type Filters} from "@/lib/discovery";
 import type { Metadata } from "next";
@@ -37,6 +39,7 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
   );
   const now=new Date();
   const stats=monthlyStats(profile.id,store.unlocks,now);
+  const explore=profile.role==="seller"&&!profile.seller_hs_codes.length;
   const matches=filterListings(allMatches,filters);
   const credits = await creditsLeft(profile, store.unlocks).catch(() => null);
 
@@ -55,14 +58,15 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
       </div>
       {profile.tier === 0 && (
         <p className="mb-6 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
-          Browse masked leads. Verify your business to unlock a lead. <a className="underline" href="/verify">Verify now</a>
+          {profile.role==="buyer"?"Verify to publish your first need.":"Browse masked leads. Verify your business to unlock a lead."} <a className="underline" href="/verify">Verify now</a>
         </p>
       )}
       {profile.role==="seller" && <><section aria-label="This month in UTC" className="my-5 grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-4">
         {[["Unlocks this month",stats.unlocks],["48-hour reply rate",stats.replies],["Credits refunded this month",stats.refunds],["Credits available",credits ?? "Unavailable"]].map(([label,value])=><div key={label}><p className="text-sm">{label}</p><strong>{value}</strong></div>)}</section>
         <MatchAlerts seller={profile.id} leads={allMatches.filter(l=>l.buyer_profile_id && l.computed_score>=70 && now.getTime()-Date.parse(l.created_at)<7*86400000 && !store.unlocks.some(u=>u.seller_id===profile.id && u.lead_id===l.id)).map(l=>({id:l.id,product:l.product}))}/></>}
+      {profile.role==="seller"&&!profile.seller_hs_codes.length&&<p className="mb-4"><a className="underline" href="/profile">Pick products for exact matches</a> or explore all open needs below.</p>}
       <DiscoveryFilters query={filters} suppliers={profile.role==="buyer"}/>
-      {matches.length === 0 ? (
+      {explore ? <div className="market-grid">{filterListings(liveNeeds(store.leads,now.getTime()),filters).map(l=><NeedPreview key={l.id} lead={l} store={store} profile={profile} now={now.getTime()}/>)}</div> : matches.length === 0 ? (
         <p className="text-[var(--muted)]">No matched listings yet. <a href={profile.role==="buyer"?"/needs?view=suppliers":"/needs"}>Browse all listings</a></p>
       ) : (
         <div className="grid gap-4">

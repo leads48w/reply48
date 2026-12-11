@@ -49,7 +49,7 @@ export type CheckoutSession = {
   currency: string;
   amount_total: number;
   livemode: boolean;
-  metadata: { reply48_pack?: string } | null;
+  metadata: { reply48_pack?: string; brief_lead?:string } | null;
 };
 
 async function* grants(customer: string) {

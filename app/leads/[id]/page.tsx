@@ -109,6 +109,7 @@ export default async function LeadDetailPage({
         <p className="mt-3 text-sm text-red-800">This lead has reached the unlock cap.</p>
       )}
 
+      {profile.role==="buyer"&&lead.buyer_profile_id===profile.id&&<Link className="primary my-4" href={"/buyer/brief/"+lead.id}>Optional sourcing brief · USD 19 test</Link>}
       {profile.role === "buyer" && <Link className="underline" href="/buyer/post">Post your need for free</Link>}
       {unlocked && myUnlock && (
         <div className="mt-8 space-y-4">

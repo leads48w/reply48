@@ -45,7 +45,7 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
   return (
     <div className="mx-auto w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6 shadow-sm">
       <p className="mb-4 text-sm text-[var(--muted)]">
-        {desks ? "Choose a fictional desk to try Reply48." : "Use the configured test inbox for an email code, or a fictional @demo.test address to try onboarding."}
+        {desks ? "Choose a fictional desk to try Reply48." : "Use email to return on another device. For a practice code, enter a fictional @demo.test address."}
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
         {desks && DEMO_LOGINS.map((login) => (
@@ -82,11 +82,11 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
       ) : (
         <form action={onVerify} className="flex flex-col gap-3">
           <input type="hidden" name="email" value={email} />
-          <p className="text-sm text-[var(--muted)]">{email.endsWith("@demo.test") ? "Use the demo code" : "Check your test inbox"}</p>
+          <p className="text-sm text-[var(--muted)]">{email.endsWith("@demo.test") ? "Use the demo code" : "Check your inbox and spam folder"}</p>
           <label className="text-sm">
             One-time code
             <input
-              name="token"
+              name="token" autoComplete="one-time-code" inputMode="numeric"
               required
               defaultValue={email.endsWith("@demo.test") ? DEMO_OTP : ""}
               className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 tracking-widest"
@@ -98,6 +98,7 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
           >
             {pending ? "Checking…" : "Verify"}
           </button>
+          <button type="button" disabled={pending} onClick={()=>{setSent(false);setError(null)}}>Change email or resend</button>
         </form>
       ))}
       {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}

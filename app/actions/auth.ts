@@ -15,7 +15,7 @@ function demoEmail(email: string) {
 }
 
 function allowedOtpEmail(email: string) {
-  return process.env.OTP_TEST_INBOX?.toLowerCase() === email && supabaseConfigured();
+  return email.length<=254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && !email.endsWith(".invalid") && supabaseConfigured();
 }
 
 function readEmail(formData: FormData) {
@@ -26,9 +26,9 @@ export async function sendOtp(formData: FormData): Promise<{ ok: true } | { erro
   try {
     const email = readEmail(formData);
     if (demoEmail(email)) return { ok: true };
-    if (!allowedOtpEmail(email)) return { error: "Use a synthetic demo email or the configured test inbox." };
+    if (!allowedOtpEmail(email)) return { error: "Email login is unavailable here. Try a demo desk." };
     const { error } = await createSupabaseServer()!.auth.signInWithOtp({ email });
-    return error ? { error: "Could not send the test email." } : { ok: true };
+    return error ? { error: "Email delivery failed. Wait a minute or try the instant demo." } : { ok: true };
   } catch (error) {
     unstable_rethrow(error);
     return { error: "The code could not be sent. Please retry." };
@@ -43,7 +43,7 @@ export async function verifyOtp(formData: FormData): Promise<{ error: string } |
     if (demoEmail(email)) {
       if (token !== DEMO_OTP) return { error: "That demo code is invalid." };
     } else {
-      if (!allowedOtpEmail(email)) return { error: "Use the configured test inbox." };
+      if (!allowedOtpEmail(email)) return { error: "Check your email address and try again." };
       const { data, error } = await createSupabaseServer()!.auth.verifyOtp({ email, token, type: "email" });
       if (error || !data.user) return { error: "That code is invalid or expired." };
       authId = data.user.id;

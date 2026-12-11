@@ -18,7 +18,7 @@ export default async function PostNeedPage() {
     <PageShell>
       <h1 className="mb-2 font-serif text-3xl">Post a Need</h1>
       <p className="mb-6 text-[var(--muted)]">
-        Simple check: HS format, quantity present, terms present. Then save as a lead.
+        {profile.tier===1?"Choose your product and terms. Posting is free.":<>Explore the form freely. <a className="underline" href="/verify">Verify before publishing</a> to avoid re-entering your details.</>}
       </p>
       <NeedForm approved={profile.tier===1} country={profile.country} demo={profile.id===SEED_PROFILE_IDS.buyer}/>
     </PageShell>

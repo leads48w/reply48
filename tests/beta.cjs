@@ -1,0 +1,48 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+// Run with node tests/beta.cjs after npm ci.
+const ts=require('typescript');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{
+ compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}
+}).outputText,file);
+const {checkBusiness}=require('../lib/verification.ts');
+const {sample}=require('../lib/markets.ts');
+const {buyerCountries,destination}=require('../lib/entry.ts');
+const {createSeedStore}=require('../lib/seed.ts');
+const {createReport,deliverBrief}=require('../lib/brief.ts');
+const {passesHardFilters}=require('../lib/matching.ts');
+const {profiles,leads}=createSeedStore();
+const [seller,tier0,buyer]=profiles;
+assert.equal(buyerCountries.length,5);
+for(const country of buyerCountries){
+ const data=new FormData();
+ const fields={...sample(country),country,business_email:'desk@demo.test',phone:'+00 12345678',website:'https://buyer.demo.test'};
+ for(const [k,v] of Object.entries(fields))data.set(k,v);
+ const p={...buyer,country,tier:0,verified_status:'Unverified'};
+ assert.equal(checkBusiness(p,data).passed,true,country);
+ data.set('country','India');
+ assert.equal(checkBusiness(p,data).passed,false);
+ data.set('country',country);
+ data.set('trade',sample(country==='USA'?'UK':'USA').trade);
+ assert.equal(checkBusiness(p,data).passed,false);
+}
+const form=new FormData();
+for(const [k,v] of Object.entries({...sample('India'),country:'India',pan:'ABCDE0000A',gstin:'00ABCDE0000A0Z0',iec:'ABCDE0000A',bank_account:'0000',ifsc:'DEMO0000000',catalog:'151311',terms:'TT',countries:'USA'}))form.set(k,v);
+assert.equal(checkBusiness(tier0,form).passed,true);
+form.set('ifsc','BAD');
+assert.equal(checkBusiness(tier0,form).passed,false);
+assert.equal(destination('//bad.example'),'');
+assert.equal(destination('/buyer/post'),'/buyer/post');
+assert.equal(destination('/leads/lead-01'),'/leads/lead-01');
+assert.equal(leads.filter(l=>passesHardFilters(l,seller)).length,2);
+assert.equal(passesHardFilters({...leads[0],buyer_profile_id:null},seller),false);
+const supplier={...leads[0],supplier_profile_id:seller.id,country:'India',port:'USA, UK'};
+assert.equal(createReport(leads[0],[supplier]).suppliers.length,1);
+assert.equal(createReport(leads[0],[{...supplier,hs_code:'151319'}]).suppliers.length,0);
+(async()=>{
+ const payment={metadata:{brief_lead:'lead-01'},client_reference_id:buyer.id,livemode:false,payment_status:'paid',currency:'usd',amount_total:1900,id:'cs_test_example'};
+ for(const change of [{livemode:true},{currency:'inr'},{amount_total:1490},{payment_status:'unpaid'},{id:'cs_live_invalid'}])
+   await assert.rejects(deliverBrief({...payment,...change}),/Invalid brief payment/);
+ console.log('PASS: five buyer markets, India seller, mismatched records, redirects, matching, sourcing, rejected payments');
+})();
