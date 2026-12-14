@@ -18,7 +18,7 @@ export default async function Brief({params,searchParams}:{params:Promise<{id:st
  <small>India to {lead.country} · Stripe test mode</small>
  <h1 className="text-2xl font-bold">Sourcing brief</h1>
  <p>{lead.product} · HS {lead.hs_code} · {lead.quantity} {lead.unit} · {lead.port}</p>
- {report?<><p role="status">Payment confirmed · USD 19</p>
+ {report?<><p role="status">Test payment confirmed</p>
  <h2>Supplier shortlist</h2>
  {report.suppliers.map((s,i)=><div key={i} className="border rounded-xl p-3"><strong>{s.company}</strong><p>HS {s.codes} · {s.terms} · Ships to {lead.country}</p></div>)}
  {!report.suppliers.length&&<p>Availability changed. Contact support for a manual shortlist.</p>}
@@ -29,6 +29,6 @@ export default async function Brief({params,searchParams}:{params:Promise<{id:st
  status==="waiting"?<p role="status">Waiting for Stripe confirmation. <a className="underline" href={"?status=waiting"}>Check again</a></p>:
  !count?<p>No matching suppliers yet. Check back later.</p>:
  p.tier!==1?<a href="/verify">Verify your business first</a>:
- <form action={buyBrief}><input type="hidden" name="lead" value={id}/><p>{count} matching supplier{count===1?"":"s"} · Fictional billing details only</p><button className="primary">Get brief for USD 19 · Test Checkout</button></form>}</>}
+ <form action={buyBrief}><input type="hidden" name="lead" value={id}/><p>{count} matching supplier{count===1?"":"s"} · Fictional billing details only</p><button className="primary">Review price in test Checkout</button></form>}</>}
  <a className="block underline" href="/my-leads">My needs and conversations</a></article></PageShell>;
 }

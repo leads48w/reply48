@@ -1,14 +1,35 @@
 "use client";
+import Link from "next/link";
 import {useState} from "react";
+import Form from "next/form";
+import {PendingButton} from "./pending-button";
 import {completeEntry} from "@/app/actions/entry";
 import {launchCountries,businessTypes} from "@/lib/entry";
 import {TradePicker} from "./trade-picker";
 
-export function SignupWizard({next,trial=false,buyer=false}:{next:string;trial?:boolean;buyer?:boolean}){
+export function SignupWizard({next,trial=false,buyer=false,initialCodes=[]}:{next:string;trial?:boolean;buyer?:boolean;initialCodes?:string[]}){
  const [role,setRole]=useState(buyer?"buyer":"seller");
- const [codes,setCodes]=useState<string[]>([]);
+ const [codes,setCodes]=useState<string[]>(initialCodes);
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
+ if(trial) return <Form className="wizard" action="/needs">
+   <Link className="mb-3 inline-block underline" href={next?"/login?next="+encodeURIComponent(next):"/login"}>Back</Link>
+   <p>Step 1 of 2</p>
+   <h1 className="text-2xl font-bold">Preview your matches</h1>
+   <p>Browse masked listings now. Sign in to view details.</p>
+   <input type="hidden" name="trial" value="1"/>
+   {next && <input type="hidden" name="next" value={next}/>}
+   <input type="hidden" name="hs" value={codes.join(",")}/>
+   <label>What brings you here?
+     <select name="view" defaultValue={buyer?"suppliers":"buyers"}>
+       <option value="buyers">Find buyers</option><option value="suppliers">Find suppliers</option>
+     </select>
+   </label>
+   <details open className="my-4"><summary>Personalise my matches (optional)</summary>
+     <TradePicker value={codes} onChange={setCodes}/>
+   </details>
+   <PendingButton className="primary w-full" label="Continue" busyLabel="Opening…"/>
+ </Form>;
  return <form className="wizard" onSubmit={async e=>{
    e.preventDefault();
    if(busy)return;
@@ -17,15 +38,14 @@ export function SignupWizard({next,trial=false,buyer=false}:{next:string;trial?:
    setError("");setBusy(true);
    try{
      const result=await completeEntry(data);
-     if(result.error)setError(result.error);
+     if(result.error){setError(result.error);setBusy(false);}
      else location.assign(next||(role==="buyer"?"/buyer/post":"/seller/dashboard"));
-   }catch{setError("Could not finish signup. Please retry.")}
-   finally{setBusy(false)}
+   }catch{setError("Could not finish signup. Please retry.");setBusy(false);}
+
  }}>
- <small>{trial?"Temporary demo · Sign out to end this session":"Step 2 of 2 · About 60 seconds · No documents needed now"}</small><div aria-hidden="true" className="my-2 h-2 rounded bg-[var(--wash)]"><div className="h-2 w-2/3 rounded bg-[var(--accent)]" /></div>
+ <small>Step 2 of 2 · About 60 seconds · No documents needed now</small><div aria-hidden="true" className="my-2 h-2 rounded bg-[var(--wash)]"><div className="h-2 w-2/3 rounded bg-[var(--accent)]" /></div>
  <h1 className="text-2xl font-bold">What brings you here?</h1>
  <p>Start at Tier 0 and browse matches now. Business checks come later, only when you publish or unlock.</p>
- {trial&&<input type="hidden" name="trial" value="yes"/>}
  <input type="hidden" name="role" value={role}/>
  <div className="trade-picker my-3 flex gap-2">
  {["seller","buyer"].map(r=><button key={r} type="button" aria-pressed={role===r} onClick={()=>setRole(r)}>{r==="seller"?"Sell from India":"Buy from India"}</button>)}
@@ -38,6 +58,6 @@ export function SignupWizard({next,trial=false,buyer=false}:{next:string;trial?:
  {role==="seller"&&<label>Experience<select name="level"><option value="newbie">New to exporting</option><option value="trader">I already export</option></select></label>}
  <TradePicker value={codes} onChange={setCodes}/></details>
  {error&&<p role="alert">{error}</p>}
- <button className="primary w-full" disabled={busy}>{busy?"Opening…":next?"Continue to listing":role==="buyer"?"Post a need for free":"Find buyers"}</button>
+ <button className="primary w-full" disabled={busy} aria-busy={busy}>{busy?"Opening…":next?"Continue to listing":role==="buyer"?"Post a need for free":"Find buyers"}</button>
  </form>;
 }

@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -29,6 +30,8 @@ export async function getSessionProfile() {
   if (process.env.VERCEL && (process.env.SESSION_SECRET?.length ?? 0) < 32) return null;
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
+  // Check the expiry against the request time, including during route prefetch.
+  await connection();
   const [id, expiry, signature, extra] = token.split(".");
   if (extra || !id || !expiry || !signature || !/^\d+$/.test(expiry) ||
       Number(expiry) <= Date.now() / 1000 || !/^[a-f0-9]{64}$/.test(signature)) return null;

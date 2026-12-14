@@ -42,9 +42,9 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
         <p>{rows.length} live {rows.length===1?"need":"needs"} · HS {codes.length?codes.join(", "):cat.hs}</p>
         <Link aria-label={`View needs for ${cat.name}`} href={`/needs?hs=${cat.hs}`}>View needs</Link></div></article>;
     })}</div></section>
-    <section><h2>Trusted buyers</h2><div className="market-grid">{buyers.map(lead=>
+    <section><h2>Trusted importers</h2><div className="market-grid">{buyers.map(lead=>
       <NeedPreview key={lead.id} lead={lead} store={store} profile={profile} now={now}/>)}</div>
-      {!buyers.length&&<p>No verified buyer needs are open yet.</p>}</section>
+      {!buyers.length&&<p>No verified importer needs are open yet.</p>}</section>
     <section><h2>Trusted supplier sourcing</h2>
       {catalog.map(cat=>{
         const group=suppliers.filter(l=>l.hs_code.split(",").some(code=>code.trim().startsWith(cat.hs)));

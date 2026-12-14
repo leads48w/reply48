@@ -12,12 +12,17 @@ export function QuickCallForm({onRequest}: {onRequest?: () => void}) {
 
   return <form className="quick-call-form" onSubmit={async event=>{
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     setBusy(true);
     try {
       const result = await quickCall(data);
       setMessage(result);
-      if (result.startsWith("Request received")) { event.currentTarget.reset(); setCountry(countries[0]); onRequest?.(); }
+      if (result.startsWith("Request received")) {
+        form.reset();
+        setCountry(countries[0]);
+        onRequest?.();
+      }
     } catch {
       setMessage("Could not save the request. Please try again.");
     } finally {

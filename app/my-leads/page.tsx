@@ -16,7 +16,7 @@ export default async function MyLeadsPage() {
     {profile.role==="buyer"&&<section className="my-4 space-y-3"><h2>My posted needs</h2>
       {leads.filter(l=>l.buyer_profile_id===profile.id).map(l=><article className="rounded-xl border p-4" key={l.id}>
         <Link href={"/leads/"+l.id}>{l.product} · {l.country} · {l.status}</Link>
-        <Link className="block underline" href={"/buyer/brief/"+l.id}>Optional sourcing brief · USD 19 test</Link>
+        <Link className="block underline" href={"/buyer/brief/"+l.id}>Optional sourcing brief</Link>
       </article>)}<Link className="primary" href="/buyer/post">Post a need free</Link><h2>Conversations</h2>
       {!saved.length&&<p>Your conversations will appear when a seller unlocks a need.</p>}</section>}
     {profile.role==="seller"&&saved.length === 0 && <p className="my-4">Your unlocked contacts will appear here. <Link className="underline" href="/seller/dashboard">Browse matches</Link></p>}

@@ -1,4 +1,5 @@
 "use server";
+import {revalidatePath} from "next/cache";
 import {confirmedUnlock} from "@/lib/types";
 import {readQuote} from "@/lib/quote";
 import { redirect } from "next/navigation";
@@ -23,7 +24,9 @@ export async function advanceClock(form:FormData) {
   if(u) {
     try { await returnUnanswered(u,true); } catch { redirect(`/chat/${id}?error=billing`); }
   }
-  redirect(`/chat/${encodeURIComponent(id)}`);
+  const path = "/chat/" + encodeURIComponent(id);
+  revalidatePath(path);
+  redirect(path + "?updated=1");
 }
 
 export async function sendQuote(form:FormData) {

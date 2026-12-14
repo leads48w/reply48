@@ -18,9 +18,9 @@ export default async function PostNeedPage() {
     <PageShell>
       <h1 className="mb-2 font-serif text-3xl">Post a Need</h1>
       <p className="mb-6 text-[var(--muted)]">
-        {profile.tier===1?"Choose your product and terms. Posting is free.":<>Explore the form freely. <a className="underline" href="/verify">Verify before publishing</a> to avoid re-entering your details.</>}
+        {profile.tier===1?"Choose your product and terms. Posting is free.":<>Explore the form freely. <a className="underline" href="/verify">Verify before publishing</a>. This browser saves your draft as you type.</>}
       </p>
-      <NeedForm approved={profile.tier===1} country={profile.country} demo={profile.id===SEED_PROFILE_IDS.buyer}/>
+      <NeedForm key={profile.id} profileId={profile.id} approved={profile.tier===1} country={profile.country} demo={profile.id===SEED_PROFILE_IDS.buyer}/>
     </PageShell>
   );
 }

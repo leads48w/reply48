@@ -26,7 +26,7 @@ export function LeadCard({ lead, history, checks }: { lead: MatchedLead; history
       <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         <Item label="HS" value={lead.hs_code} />
         {!lead.supplier_profile_id && <Item label="Qty" value={`${lead.quantity} ${lead.unit}`} />}
-        <Item label="Country" value={lead.country} />
+        <Item label="Country" value={lead.country?.trim() || lead.buyer_country || ""} />
         <Item label={lead.supplier_profile_id ? "Ships to" : "Port"} value={lead.port} />
         <Item label="Terms" value={lead.payment_terms} />
         <Item label="Unlock spots left" value={`${Math.max(0, 3 - lead.unlock_count)} of 3 unlock spots left`} />

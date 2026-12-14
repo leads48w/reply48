@@ -15,7 +15,7 @@ export function SwipeStack({ leads }: { leads: MatchedLead[] }) {
     <p>{Math.min(index + 1, visible.length)} of {visible.length} matches</p>
     <ProductPhoto hs={lead.hs_code} />
     <h2 className="font-serif text-2xl">{lead.product}</h2>
-    <p>{lead.buyer_company} · {lead.country} · {lead.quantity} {lead.unit} · {lead.payment_terms}</p>
+    <p>{[lead.buyer_company, lead.country?.trim() || lead.buyer_country, `${lead.quantity} ${lead.unit}`, lead.payment_terms].filter(value => value?.trim()).join(" · ")}</p>
     <p>Match {lead.computed_score}% · {lead.match_label}{typeof rate === "number" ? ` · Importer replies ${Math.round(rate * 100)}% of unlocks` : " · New importer, ops-verified"}</p>
     {lead.match_reasons && <p>Why this match: {lead.match_reasons.join(" · ")}</p>}
     <div className="mt-4 flex gap-3">

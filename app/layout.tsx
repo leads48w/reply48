@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: `%s · ${APP_NAME}`,
   },
   description:
-    "Sellers pay per verified lead that replies, not for a directory listing.",
+    "Importers post sourcing needs free. Lead purchasers pay only when a verified importer replies.",
 };
 
 async function ContextualHelp(){

@@ -75,4 +75,4 @@ Run `node tests/beta.cjs` for market, identity, matching and payment rejection c
 
 The daily Vercel backup job at /api/cron/refunds requires a random server-side CRON_SECRET. Wallet and chat also check overdue unlocks on access. The deadline stays at 48 hours. Background posting can lag until the daily sweep.
 
-For the overseas flow, open My leads as Buyer, choose the USA crude coconut oil need and request the optional USD 19 sourcing brief. Test Checkout collects a fictional billing address. The signed webhook saves the supplier snapshot and quote request once per need. Return to My leads to reopen it. No trade funds move between users.
+For the overseas flow, open My leads as Buyer, choose the USA crude coconut oil need and request the optional test sourcing brief. Test Checkout collects a fictional billing address. The signed webhook saves the supplier snapshot and quote request once per need. Return to My leads to reopen it. No trade funds move between users.

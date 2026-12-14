@@ -26,7 +26,7 @@ export function normalizeHs(hs: string): string {
 export function checkNeed(input: NeedInput): NeedCheck {
   const hsValid = HS_FORMAT.test(normalizeHs(input.hs_code));
   const quantityPresent = Number.isFinite(Number(input.quantity)) && Number(input.quantity) > 0 && ["kg","ton","tons","tonne","tonnes"].includes(input.unit.trim().toLowerCase());
-  const termsPresent = ["TT", "LC"].includes(input.payment_terms.trim());
+  const termsPresent = ["TT", "LC", "DP", "DA"].includes(input.payment_terms.trim());
   return {
     hsValid,
     quantityPresent,
