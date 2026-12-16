@@ -57,6 +57,7 @@ export default async function LeadDetailPage({
         </p>
       )}
 
+      {profile.role==="seller" && !lead.supplier_profile_id && !myUnlock && !visible && !capped && <p role="status">{lead.country===profile.country?"Only cross-border leads can be unlocked.":"This need is outside your shipping, product, quantity or payment preferences, or the importer does not accept your country."} <Link className="underline" href="/seller/dashboard">Find another lead</Link></p>}
       {profile.role === "seller" && visible && <section className="mt-4"><h2>Why this need matches</h2><ul><li>Exact catalog HS code {lead.hs_code}</li><li>{lead.country} is a shipping destination you serve.</li><li>{lead.payment_terms} is one of your accepted terms.</li></ul></section>}
       <dl className="mt-6 grid gap-3 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 sm:grid-cols-2">
         <Row label="HS code" value={lead.hs_code} />

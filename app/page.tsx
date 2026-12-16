@@ -46,11 +46,11 @@ export default async function LandingPage() {
         <section id="pricing" className="mt-8 space-y-2">
           <h2 className="font-serif text-3xl">Pricing</h2>
           <p>Importers post sourcing needs free.</p>
-          <p>Lead purchasers (exporters outside India) pay per replied lead. Prototype test pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490 in Stripe test mode. Beta pricing is per market and value band in USD, GBP and EUR.</p>
+          <p>Lead purchasers (exporters) pay per replied lead. India prototype test pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490 in Stripe test mode. Market and value-band prices in INR, USD, GBP, EUR, AED and SGD are under review.</p>
           <p>No reply in 48 hours, the credit returns. A confirmed invalid contact also returns the credit.</p>
           <p>Tier 1 lead purchasers get 3 welcome credits, valid 30 days.</p>
         </section>
-        <section className="mt-8"><h2 className="font-serif text-3xl">Who the beta is for</h2><p>Exporters outside India who have tried paid leads and can ship to the USA, UAE, Netherlands, UK or Singapore. Importers are distributors in those markets with an active registry and tax ID.</p>
+        <section className="mt-8"><h2 className="font-serif text-3xl">Who the beta is for</h2><p>Importers and exporters in the USA, UAE, UK, Netherlands, Singapore and India. Matches are cross-border only. Both businesses must accept the trade route.</p>
         <p className="mt-2">Participants get founder-led onboarding and direct support. Lead purchasers try three unlocks. Importers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
 </section>
         <BetaWaitlist />

@@ -15,7 +15,7 @@ export default async function Brief({params,searchParams}:{params:Promise<{id:st
  const report=await paidBrief(id,p.id).catch(()=>false as const);
  const count=createReport(lead,leads).suppliers.length;
  return <PageShell><article className="wizard space-y-4">
- <small>India to {lead.country} · Stripe test mode</small>
+ <small>Sourcing for {lead.country} · Stripe test mode</small>
  <h1 className="text-2xl font-bold">Sourcing brief</h1>
  <p>{lead.product} · HS {lead.hs_code} · {lead.quantity} {lead.unit} · {lead.port}</p>
  {report?<><p role="status">Test payment confirmed</p>
@@ -24,7 +24,7 @@ export default async function Brief({params,searchParams}:{params:Promise<{id:st
  {!report.suppliers.length&&<p>Availability changed. Contact support for a manual shortlist.</p>}
  <h2>Request for quotation</h2><p>{report.rfq}</p>
  <p>Confirm current documents, minimum order and delivery dates directly with suppliers.</p></>:
- <><p>Posting stays free. This optional digital report includes up to three matching Indian suppliers and a ready-to-send quote request. All listings are fictional. No payment for goods.</p>
+ <><p>Posting stays free. This optional digital report includes up to three matching overseas suppliers and a ready-to-send quote request. All listings are fictional. No payment for goods.</p>
  {report===false||status==="offline"?<p role="alert">Test billing is unavailable. Please try again later.</p>:
  status==="waiting"?<p role="status">Waiting for Stripe confirmation. <a className="underline" href={"?status=waiting"}>Check again</a></p>:
  !count?<p>No matching suppliers yet. Check back later.</p>:

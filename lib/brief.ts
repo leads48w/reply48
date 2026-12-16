@@ -7,7 +7,7 @@ import {buyerCountries} from "./entry";
 export const BRIEF_CENTS=1900;
 export function createReport(need:Lead, listings:Lead[]){
  const requested=need.quantity+" "+need.unit+" of "+need.product+" (HS "+need.hs_code+")";
- const suppliers=listings.filter(s=>s.supplier_profile_id && s.status==="Open" && s.country==="India" &&
+ const suppliers=listings.filter(s=>s.supplier_profile_id && s.status==="Open" && s.country!==need.country && need.supplier_country_allowed.split(",").some(c=>c.trim()===s.country) &&
    s.hs_code.split(/,\s*/).includes(need.hs_code) && s.port.split(/,\s*/).includes(need.country) &&
    s.payment_terms.split(/,\s*/).includes(need.payment_terms))
    .sort((a,b)=>a.id.localeCompare(b.id)).slice(0,3)

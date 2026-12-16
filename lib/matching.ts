@@ -1,3 +1,4 @@
+import {countries} from "./catalog";
 import type { Lead, MatchedLead, Profile } from "./types";
 
 function quantityInKg(quantity: number, unit: string): number {
@@ -37,7 +38,11 @@ export function allowsIndia(supplierCountryAllowed: string): boolean {
 
 /** Hard filters first. Crude 151311 is not treated as exact for refined 151319. */
 export function passesHardFilters(lead: Lead, seller: Profile): boolean {
-  if (seller.role === "buyer") return Boolean(lead.supplier_profile_id) && lead.status === "Open";
+  if(!countries.includes(lead.country)||!countries.includes(seller.country)||lead.country===seller.country) return false;
+  if (seller.role === "buyer") return Boolean(lead.supplier_profile_id) && lead.status === "Open"
+    && (seller.entry_details?.suppliers ?? countries).includes(lead.country)
+    && lead.port.split(",").some(c=>c.trim()===seller.country);
+  if(seller.role!=="seller") return false;
   if (lead.supplier_profile_id || !lead.buyer_profile_id) return false;
   const hsExact = seller.seller_hs_codes.includes(lead.hs_code);
   const shipsThere = seller.ship_countries.includes(lead.country);
@@ -99,7 +104,7 @@ export function matchLeadsForSeller(
   const matched: MatchedLead[] = [];
 
   for (const lead of leads) {
-    if (!passesHardFilters(lead, seller)) continue;
+    if ((unlockCountByLead[lead.id]??0)>=3 || !passesHardFilters(lead, seller)) continue;
     const computed_score = scoreLead(lead, seller, sellerUnlockCount);
     const label = matchLabel(computed_score);
     if (!label) continue;

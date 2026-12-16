@@ -14,21 +14,25 @@ const {createReport,deliverBrief}=require('../lib/brief.ts');
 const {passesHardFilters}=require('../lib/matching.ts');
 const {profiles,leads}=createSeedStore();
 const [seller,tier0,buyer]=profiles;
-assert.equal(buyerCountries.length,5);
+assert.equal(buyerCountries.length,6);
 for(const country of buyerCountries){
  const data=new FormData();
- const fields={...sample(country),country,business_email:'desk@demo.test',phone:'+00 12345678',website:'https://buyer.demo.test'};
+ const fields={...sample(country),country,authority:"on",consent:"on",bank_name:sample(country).company,pan:"ABCDE0000A",gstin:"00ABCDE0000A0Z0",iec:"ABCDE0000A",bank_account:"0000",ifsc:"DEMO0000000",business_email:'desk@demo.test',phone:'+00 12345678',website:'https://buyer.demo.test'};
  for(const [k,v] of Object.entries(fields))data.set(k,v);
  const p={...buyer,country,tier:0,verified_status:'Unverified'};
  assert.equal(checkBusiness(p,data).passed,true,country);
- data.set('country','India');
+ data.set("catalog","151311"); data.set("terms","DP"); data.set("countries","UK,India");
+ assert.equal(checkBusiness({...p,role:"seller"},data).passed,true,country);
+ assert.equal(checkBusiness({...p,email:"test@auth.invalid"},data).passed,false);
+ data.set("authority",""); assert.equal(checkBusiness(p,data).passed,false);data.set("authority","on");
+ data.set('country',country==="India"?"USA":"India");
  assert.equal(checkBusiness(p,data).passed,false);
  data.set('country',country);
- data.set('trade',sample(country==='USA'?'UK':'USA').trade);
+ data.set(country==='India'?'iec':'trade',sample(country==='USA'?'UK':'USA').trade);
  assert.equal(checkBusiness(p,data).passed,false);
 }
 const form=new FormData();
-for(const [k,v] of Object.entries({...sample('India'),country:'India',pan:'ABCDE0000A',gstin:'00ABCDE0000A0Z0',iec:'ABCDE0000A',bank_account:'0000',ifsc:'DEMO0000000',catalog:'151311',terms:'TT',countries:'USA'}))form.set(k,v);
+for(const [k,v] of Object.entries({...sample('India'),country:'India',authority:'on',consent:'on',bank_name:sample('India').company,pan:'ABCDE0000A',gstin:'00ABCDE0000A0Z0',iec:'ABCDE0000A',bank_account:'0000',ifsc:'DEMO0000000',catalog:'151311',terms:'TT',countries:'USA'}))form.set(k,v);
 assert.equal(checkBusiness(tier0,form).passed,true);
 form.set('ifsc','BAD');
 assert.equal(checkBusiness(tier0,form).passed,false);
@@ -37,6 +41,13 @@ assert.equal(destination('/buyer/post'),'/buyer/post');
 assert.equal(destination('/leads/lead-01'),'/leads/lead-01');
 assert.equal(leads.filter(l=>passesHardFilters(l,seller)).length,2);
 assert.equal(passesHardFilters({...leads[0],buyer_profile_id:null},seller),false);
+for(const from of buyerCountries)for(const to of buyerCountries){
+ const need={...leads[0],country:to,supplier_country_allowed:from};
+ const exporter={...seller,country:from,ship_countries:[to]};
+ assert.equal(passesHardFilters(need,exporter),from!==to);
+ assert.equal(passesHardFilters(need,{...exporter,ship_countries:[]}),false);
+ assert.equal(passesHardFilters({...need,supplier_country_allowed:""},exporter),false);
+}
 const supplier={...leads[0],supplier_profile_id:seller.id,country:'India',port:'USA, UK'};
 assert.equal(createReport(leads[0],[supplier]).suppliers.length,1);
 assert.equal(createReport(leads[0],[{...supplier,hs_code:'151319'}]).suppliers.length,0);
@@ -44,5 +55,5 @@ assert.equal(createReport(leads[0],[{...supplier,hs_code:'151319'}]).suppliers.l
  const payment={metadata:{brief_lead:'lead-01'},client_reference_id:buyer.id,livemode:false,payment_status:'paid',currency:'usd',amount_total:1900,id:'cs_test_example'};
  for(const change of [{livemode:true},{currency:'inr'},{amount_total:1490},{payment_status:'unpaid'},{id:'cs_live_invalid'}])
    await assert.rejects(deliverBrief({...payment,...change}),/Invalid brief payment/);
- console.log('PASS: five buyer markets, India seller, mismatched records, redirects, matching, sourcing, rejected payments');
+ console.log('PASS: six markets, both roles, 36 country pairs, mismatched records, redirects, matching, sourcing, rejected payments');
 })();

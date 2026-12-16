@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import {usePathname} from "next/navigation";
+
 import {quickCall} from "@/app/actions/founder";
 import {countries} from "@/lib/catalog";
 
@@ -33,6 +33,7 @@ export function QuickCallForm({onRequest}: {onRequest?: () => void}) {
     <p>Use fictional details for this demo.</p>
     {([["name","Name"],["company","Company"],["mobile","Mobile or WhatsApp (+00)"],["trade","What you trade"],["time","Preferred time"]] as const).map(([field,label])=>
       <label key={field}>{label}<input required name={field} maxLength={120}/></label>)}
+    <label>Role<select name="role"><option value="buyer">Importer</option><option value="seller">Exporter</option></select></label>
     <label>Country<select name="country" value={country} onChange={event=>setCountry(event.target.value)}>
       {countries.map(item=><option key={item}>{item}</option>)}
     </select></label>
@@ -42,9 +43,9 @@ export function QuickCallForm({onRequest}: {onRequest?: () => void}) {
 }
 
 export function QuickCall() {
-  const page = usePathname();
+
   const [open,setOpen] = useState(false);
-  if (!["/","/needs","/seller/dashboard"].includes(page)) return null;
+
   return <aside className="quick-call">
     {open && <div className="call-panel"><QuickCallForm onRequest={()=>console.info("call_request")}/></div>}
     <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>☎ Quick call for onboarding</button>

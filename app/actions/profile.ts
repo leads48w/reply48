@@ -5,9 +5,10 @@ import {SEED_PROFILE_IDS} from "@/lib/seed";
 import { requireProfile } from "@/lib/auth";
 import { issueWelcome } from "@/lib/welcome";
 import { database } from "@/lib/supabase/admin";
+import {buyerCountries} from "@/lib/entry";
 import { checkBusiness } from "@/lib/verification";
 import { isSupportOps } from "@/lib/support";
-import { getStore } from "@/lib/store";
+import { getProfileById, getStore } from "@/lib/store";
 import { mutate,upsertProfile } from "@/lib/store";
 
 function field(form: FormData, name: string) {
@@ -39,13 +40,19 @@ export async function verifyBusiness(form: FormData) {
 
 export async function savePreferences(form: FormData) {
   const profile = await requireProfile();
+  const selected=buyerCountries.filter(c=>field(form,"countries").split(",").includes(c));
+  if(!selected.length) redirect("/profile");
+  if(profile.role==="buyer"){
+    await upsertProfile({...profile,entry_details:{name:"",city:"",phone:"",business:"",...profile.entry_details,suppliers:selected}});
+    redirect("/profile");
+  }
   if (profile.role !== "seller") redirect("/profile");
   const list = (name: string) => [...new Set(field(form, name).split(",").map((value) => value.trim()).filter(Boolean))];
   await upsertProfile({
     ...profile,
     seller_hs_codes: list("hs_codes").filter((code) => /^\d{4,6}$/.test(code)),
-    ship_countries: list("countries"),
-    accepted_terms: list("terms").map((term) => term.toUpperCase()).filter((term) => ["TT", "LC"].includes(term)),
+    ship_countries: selected,
+    accepted_terms: list("terms").map((term) => term.toUpperCase()).filter((term) => ["TT", "LC","DP","DA"].includes(term)),
   });
   redirect("/profile");
 }
@@ -56,7 +63,10 @@ export async function reviewVerification(form: FormData) {
   const id = String(form.get("profile") ?? "");
   const approve = form.get("decision") === "approve";
   const store = await getStore();
-  const target = store.profiles.find(x => x.id === id);
+  const target = await getProfileById(id);
+  const evidence=store.verification_checks.filter(c=>c.profile_id===id);
+  if(target?.verified_status!=="Manual Review" || (approve && (form.get("confirmed")!=="on" || evidence.some(c=>c.result==="Fail") ||
+    !["Active registry","Tax ID and registered name","Trade ID","Bank name match","Operator authority","Country",...(target.country==="India"?["Data consent","GSTIN","IEC"]:[])].every(k=>evidence.some(c=>c.check_name===k)))))redirect("/ops");
   if (!target) redirect("/ops");
   const updated: typeof target = approve
     ? { ...target, verified_status: "Verified", tier: 1, welcome_approved_at: target.welcome_approved_at ?? (target.role === "seller" ? new Date().toISOString() : null) }

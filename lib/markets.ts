@@ -4,7 +4,7 @@ export const markets:Record<string,{prefix:string;registry:string;tax:string;tra
  UAE:{prefix:"AE",registry:"Trade licence",tax:"Tax registration (TRN) or review",trade:"Emirate customs code"},
  UK:{prefix:"GB",registry:"Companies House number",tax:"VAT registration or review",trade:"EORI number"},
  Netherlands:{prefix:"NL",registry:"KVK registration",tax:"VAT identification or review",trade:"EORI number"},
- Singapore:{prefix:"SG",registry:"ACRA registration (UEN)",tax:"GST registration or review",trade:"Activated Customs Account (UEN)"},
+ Singapore:{prefix:"SG",registry:"ACRA registration (UEN)",tax:"GST registration (if applicable)",trade:"Activated Customs Account (UEN)"},
  India:{prefix:"IN",registry:"Udyam, CIN or LLPIN",tax:"PAN and GSTIN",trade:"IEC"},
 };
 export function sample(country:string) {

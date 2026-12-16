@@ -1,3 +1,4 @@
+import {buyerCountries} from "@/lib/entry";
 import {HsField,ShippingCountries} from "@/components/market-fields";
 import { savePreferences } from "@/app/actions/profile";
 import { PageShell } from "@/components/page-shell";
@@ -24,6 +25,9 @@ export default async function ProfilePage() {
       <dl className="my-5 grid gap-3 sm:grid-cols-2">
         {details.map(([label, value]) => <div key={label}><dt className="text-sm text-[var(--muted)]">{label}</dt><dd>{value}</dd></div>)}
       </dl>
+      {profile.role==="buyer" && <form action={savePreferences} className="wizard">
+        <ShippingCountries label="Allowed supplier countries" value={profile.entry_details?.suppliers ?? buyerCountries}/>
+        <button className="primary">Save preferences</button></form>}
       {profile.role === "seller" && (
         <form action={savePreferences} className="grid max-w-lg gap-3 rounded-2xl border p-5">
           <h2 className="font-medium">Matching preferences</h2>

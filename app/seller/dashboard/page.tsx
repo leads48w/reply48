@@ -62,6 +62,7 @@ export default async function SellerDashboardPage({ searchParams }: { searchPara
           {profile.role === "seller" ? `Credits left: ${credits ?? "Unavailable"}` : "Buyer account · Free"}
         </p>
       </div>
+      {profile.role==="seller" && <p className="my-4">{profile.country} · Cross-border matches only · <a className="underline" href="/onboarding">{profile.experience_level==="newbie"?"Export checklist":"Trading preferences"}</a></p>}
       {profile.tier === 0 && (
         <p className="mb-6 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3 text-sm">
           {profile.role==="buyer"?"Verify to publish your first need.":"Browse masked leads. Verify your business to unlock a lead."} <a className="underline" href="/verify">Verify now</a>

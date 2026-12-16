@@ -20,7 +20,7 @@ export default async function PostNeedPage() {
       <p className="mb-6 text-[var(--muted)]">
         {profile.tier===1?"Choose your product and terms. Posting is free.":<>Explore the form freely. <a className="underline" href="/verify">Verify before publishing</a>. This browser saves your draft as you type.</>}
       </p>
-      <NeedForm key={profile.id} profileId={profile.id} approved={profile.tier===1} country={profile.country} demo={profile.id===SEED_PROFILE_IDS.buyer}/>
+      <NeedForm suppliers={profile.entry_details?.suppliers} key={profile.id} profileId={profile.id} approved={profile.tier===1} country={profile.country} demo={profile.id===SEED_PROFILE_IDS.buyer}/>
     </PageShell>
   );
 }

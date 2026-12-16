@@ -48,10 +48,13 @@ export function SignupWizard({next,trial=false,buyer=false,initialCodes=[]}:{nex
  <p>Start at Tier 0 and browse matches now. Business checks come later, only when you publish or unlock.</p>
  <input type="hidden" name="role" value={role}/>
  <div className="trade-picker my-3 flex gap-2">
- {["seller","buyer"].map(r=><button key={r} type="button" aria-pressed={role===r} onClick={()=>setRole(r)}>{r==="seller"?"Sell from India":"Buy from India"}</button>)}
+ {["seller","buyer"].map(r=><button key={r} type="button" aria-pressed={role===r} onClick={()=>setRole(r)}>{r==="seller"?"Sell to the world":"Buy from the world"}</button>)}
  </div>
  <label>Country<select key={role} name="country">{launchCountries(role).map(c=><option key={c}>{c}</option>)}</select></label>
- {role==="seller"&&<small>More seller countries soon</small>}
+ <p className="text-sm">Only cross-border matches are shown. You can update these choices in Profile.</p>
+ <fieldset key={role+"markets"} className="my-4"><legend>{role==="seller"?"Shipping countries":"Allowed supplier countries"}</legend>
+ <div className="grid grid-cols-2 gap-2">{launchCountries(role).map(c=><label key={c} style={{display:"flex",alignItems:"center"}}><input style={{width:"auto"}} type="checkbox" name="markets" value={c} defaultChecked/>{c}</label>)}</div></fieldset>
+ {role==="seller"&&<><label>Accepted payment terms<input name="terms" defaultValue="TT, LC"/></label><label>Monthly volume (optional)<input name="volume" maxLength={100} placeholder="e.g. 20 tons"/></label></>}
  <details className="my-4" open><summary>Personalise my matches (optional)</summary>
  <label>Fictional company<input name="company" maxLength={100}/></label>
  <label>Business type<select name="business" key={role}><option value="">Choose later</option>{businessTypes(role).map(t=><option key={t}>{t}</option>)}</select></label>

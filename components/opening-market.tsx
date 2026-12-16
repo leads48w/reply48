@@ -13,7 +13,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
   const preferredCountry = (name:string) => Number(profile?.role === "buyer" && name === marketName(profile.country));
   const marketOrder = [...countries].sort((a,b)=>preferredCountry(b)-preferredCountry(a));
   const categoryOrder = [...catalog].sort((a,b)=>preferred(b.hs)-preferred(a.hs));
-  const listings = store.leads.filter(l=>l.supplier_profile_id && l.status==="Open" && marketName(l.country)==="India");
+  const listings = store.leads.filter(l=>l.supplier_profile_id && l.status==="Open");
   const ids = [...new Set([...needs.map(l=>l.buyer_profile_id), ...listings.map(l=>l.supplier_profile_id)].filter((id):id is string=>Boolean(id)))];
   const db = database();
   const profiles = db && ids.length ? (await db.from("profiles").select("id,role,verified_status,tier").in("id",ids)).data ?? [] : store.profiles;
@@ -29,7 +29,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
       const top=catalog.map(cat=>({name:cat.name,count:matches.filter(l=>l.hs_code.startsWith(cat.hs)).length}))
         .filter(c=>c.count).sort((a,b)=>b.count-a.count).slice(0,3);
       return <Link className="country-tile" key={country} href={`/needs?country=${country}`}>
-        <small>{country==="India"?"Seller market":"Buyer market"}</small><strong>{country}</strong>
+        <small>Import and export</small><strong>{country}</strong>
         <p>{matches.length} live {matches.length===1?"need":"needs"}</p>
         <small>{top.map(c=>c.name).join(", ")||"No active categories"}</small></Link>;
     })}</div></section>
@@ -54,13 +54,13 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
           const checks=store.verification_checks.filter(c=>c.profile_id===l.supplier_profile_id && c.result==="Pass");
           const threads=store.unlocks.filter(u=>u.seller_id===l.supplier_profile_id && u.stripe_meter_event_id);
           const responses=threads.filter(u=>store.messages.some(m=>m.unlock_id===u.id && m.sender_profile_id===u.seller_id));
-          return <article className="market-card" key={l.id}><ProductPhoto hs={cat.hs}/><div><h4>{l.buyer_company}</h4>
+          return <article className="market-card" key={l.id}><ProductPhoto hs={cat.hs}/><div><h4>{l.buyer_company}</h4><p>{l.country} · Ships to {l.port}</p>
             <p>{[...new Set(codes.map(c=>category(c)?.name??c))].join(", ")} · HS {codes.join(", ")}</p>
             <p>{checks.length?`Passed: ${checks.map(c=>c.check_name).join(", ")}`:"Verified demo listing. Check history unavailable."}</p>
             <span className="response-badge">{threads.length?`Responded in ${responses.length} of ${threads.length} threads`:"No response history yet"}</span><DetailDoor id={l.id} signed={!!profile?.role} supplier/></div></article>;
         })}</div></div>;
       })}
-      {!suppliers.length && <p>No verified Indian suppliers are listed yet.</p>}
+      {!suppliers.length && <p>No verified suppliers are listed yet.</p>}
       <Link className="market-action" href="/talk-to-founder">Request sourcing help</Link>
     </section>
   </>;

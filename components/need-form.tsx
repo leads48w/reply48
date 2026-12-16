@@ -10,16 +10,16 @@ import {incoterms} from "@/lib/quote";
 type Draft = {
   step: number; description: string; country: string; category: string; subcategory: string;
   hs: string; unsure: boolean; quantity: string; unit: string; port: string;
-  incoterm: string; terms: string; indiaAllowed: boolean;
+  incoterm: string; terms: string; suppliers: string[];
 };
 
-function emptyDraft(country: string): Draft {
+function emptyDraft(country: string, suppliers: string[]): Draft {
   return {step: 1, description: "", country, category: "", subcategory: "", hs: "", unsure: false,
-    quantity: "", unit: "kg", port: ports[country]?.[0] ?? "", incoterm: "FOB", terms: "TT", indiaAllowed: true};
+    quantity: "", unit: "kg", port: ports[country]?.[0] ?? "", incoterm: "FOB", terms: "TT", suppliers};
 }
 
-function restore(key: string, country: string, demo: boolean): Draft {
-  const initial = emptyDraft(demo && !buyerCountries.includes(country) ? buyerCountries[0] : country);
+function restore(key: string, country: string, demo: boolean, suppliers: string[]): Draft {
+  const initial = emptyDraft(demo && !buyerCountries.includes(country) ? buyerCountries[0] : country, suppliers);
   const raw: unknown = JSON.parse(localStorage.getItem(key) || "null");
   if (!raw || typeof raw !== "object") return initial;
   const saved = raw as Record<string,unknown>;
@@ -27,13 +27,14 @@ function restore(key: string, country: string, demo: boolean): Draft {
   for (const name of Object.keys(initial) as (keyof Draft)[]) {
     if (typeof saved[name] === typeof initial[name]) Object.assign(draft,{[name]: saved[name]});
   }
+  draft.suppliers = Array.isArray(saved.suppliers) ? buyerCountries.filter(c => (saved.suppliers as unknown[]).includes(c)) : saved.indiaAllowed===true ? ["India"] : suppliers;
   if (!demo || !buyerCountries.includes(draft.country)) draft.country = country;
   if (!ports[draft.country]?.includes(draft.port)) draft.port = ports[draft.country]?.[0] ?? "";
   if (![1,2,3].includes(draft.step)) draft.step = 1;
   return draft;
 }
 
-type NeedFormProps = {country: string; profileId: string; approved: boolean; demo?: boolean};
+type NeedFormProps = {country: string; profileId: string; approved: boolean; suppliers?: string[]; demo?: boolean};
 
 const subscribe = () => () => {};
 const inBrowser = () => true;
@@ -44,11 +45,11 @@ export function NeedForm(props: NeedFormProps) {
   return mounted ? <DraftForm key={props.profileId} {...props}/> : <p role="status">Opening your draft…</p>;
 }
 
-function DraftForm({country, profileId, approved, demo = false}: NeedFormProps) {
+function DraftForm({country, profileId, approved, suppliers = buyerCountries, demo = false}: NeedFormProps) {
   const key = "reply48:need-draft:v1:" + profileId;
   const [initial] = useState(() => {
-    try { return {draft: restore(key, country, demo), storageIssue: false}; }
-    catch { return {draft: emptyDraft(country), storageIssue: true}; }
+    try { return {draft: restore(key, country, demo, suppliers), storageIssue: false}; }
+    catch { return {draft: emptyDraft(country, suppliers), storageIssue: true}; }
   });
   const [current, setDraft] = useState(initial.draft);
   const [storageIssue, setStorageIssue] = useState(initial.storageIssue);
@@ -113,7 +114,7 @@ function DraftForm({country, profileId, approved, demo = false}: NeedFormProps) 
       setError("Pick an HS code or choose Not sure to continue.");
       return;
     }
-    if (current.step === 2 && (!current.indiaAllowed || !ports[current.country]?.includes(current.port))) {
+    if (current.step === 2 && (!current.suppliers.length || !ports[current.country]?.includes(current.port))) {
       setError("Select a destination port and an allowed supplier country.");
       return;
     }
@@ -122,7 +123,7 @@ function DraftForm({country, profileId, approved, demo = false}: NeedFormProps) 
     const form = new FormData();
     const fields = {product: product.name, hs_code: current.hs, quantity: current.quantity, unit: current.unit,
       country: current.country, port: current.port, incoterm: current.incoterm,
-      payment_terms: current.terms, supplier_country_allowed: "India"};
+      payment_terms: current.terms, supplier_country_allowed: current.suppliers.join(",")};
     for (const [name,value] of Object.entries(fields)) form.set(name,value);
     setPublishing(true);
     setError("");
@@ -178,12 +179,12 @@ function DraftForm({country, profileId, approved, demo = false}: NeedFormProps) 
       <label>Payment terms<select value={current.terms} aria-describedby="payment-terms-help" onChange={e => update({terms: e.target.value})}>
         {["TT","LC","DP","DA"].map(term => <option key={term}>{term}</option>)}</select></label>
       <p id="payment-terms-help">TT = bank transfer, LC = letter of credit, DP = documents against payment, DA = documents against acceptance.</p>
-      <label>Allowed suppliers<select multiple value={current.indiaAllowed ? ["India"] : []}
-        onChange={e => update({indiaAllowed: e.target.selectedOptions.length > 0})}><option>India</option></select></label>
+      <label>Allowed supplier countries<select multiple required size={6} value={current.suppliers}
+        onChange={e => update({suppliers: Array.from(e.target.selectedOptions, o=>o.value)})}>{buyerCountries.map(c=><option key={c}>{c}</option>)}</select></label>
     </>}
     {current.step === 3 && <>
       <p>{product?.name || catalog.find(item => item.hs === current.category)?.name || "Product pending"} · HS {confirmed ? current.hs : "to confirm"} · {current.quantity} {current.unit}</p>
-      <p>{current.country} · {current.port} · {current.incoterm} · {current.terms} · Suppliers from India</p>
+      <p>{current.country} · {current.port} · {current.incoterm} · {current.terms} · Suppliers from {current.suppliers.join(", ")}</p>
       <p>Check the quantity, destination and payment terms so suppliers can quote accurately.</p>
       <button type="button" onClick={() => runCheck("need-check")}>{checking ? "Checking…" : "AI check this need"}</button>
       {check && <div role="status"><p>{check.verdict}</p>

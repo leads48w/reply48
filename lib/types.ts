@@ -6,7 +6,7 @@ export type Profile = {
   id: string;
   email: string;
   role: Role | null;
-  entry_details?: {name:string;city:string;phone:string;business:string};
+  entry_details?: {name:string;city:string;phone:string;business:string; suppliers?:string[]; bankName?:string; reference?:string};
   experience_level?:"newbie"|"trader"; checklist?:string[]; monthly_volume?:string; onboarding_pending?:boolean;
   tier?: 0 | 1;
   registry_id?: string | null;
