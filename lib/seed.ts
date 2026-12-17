@@ -1,4 +1,4 @@
-import type { DemoStore } from "./types";
+import type { DemoStore, Profile } from "./types";
 
 const hoursAgo = (hours: number) =>
   new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
@@ -23,6 +23,17 @@ export const DEMO_LOGINS = [
     label: "Buyer",
   },
 ] as const;
+
+const exporters: Profile[] = [
+  ["India", "Demo Grain Mill", "1006", "UK,USA,UAE"],
+  ["UK", "Demo Fen Oils", "151319", "India,USA,Netherlands"],
+  ["USA", "Demo Ridge Pulses", "0713", "India,UK,Singapore"],
+  ["UAE", "Demo Dune Foods", "0910", "India,USA,UK"],
+].map(([country,company_name,code,markets],i)=>({
+  id:"demo-supplier-"+i, email:"supplier-"+i+"@demo.test", country,company_name,
+  role:"seller",tier:1,verified_status:"Verified",seller_hs_codes:[code],
+  ship_countries:markets.split(","),accepted_terms:["TT","LC"]
+}));
 
 export function createSeedStore(): DemoStore {
   return {
@@ -61,6 +72,9 @@ export function createSeedStore(): DemoStore {
         ship_countries: [],
         accepted_terms: [],
       },
+      ...exporters,
+      {id:"demo-import-india",email:"imports-in@demo.test",role:"buyer",company_name:"Demo Coast Imports",country:"India",
+       tier:1,verified_status:"Verified",seller_hs_codes:[],ship_countries:[],accepted_terms:[]},
     ],
     leads: [
       {
@@ -73,7 +87,7 @@ export function createSeedStore(): DemoStore {
         country: "USA",
         port: "Houston",
         payment_terms: "TT",
-        supplier_country_allowed: "India",
+        supplier_country_allowed: "India,UK,UAE,Singapore,Netherlands",
         match_score: 0,
         status: "Open",
         created_at: hoursAgo(6),
@@ -88,7 +102,7 @@ export function createSeedStore(): DemoStore {
         country: "Netherlands",
         port: "Rotterdam",
         payment_terms: "LC",
-        supplier_country_allowed: "India",
+        supplier_country_allowed: "India,UK,USA,UAE,Singapore",
         match_score: 0,
         status: "Open",
         created_at: hoursAgo(18),
@@ -103,7 +117,7 @@ export function createSeedStore(): DemoStore {
         country: "UAE",
         port: "Jebel Ali",
         payment_terms: "TT",
-        supplier_country_allowed: "India",
+        supplier_country_allowed: "India,UK,USA,Singapore,Netherlands",
         match_score: 0,
         status: "Open",
         created_at: hoursAgo(30),
@@ -118,7 +132,7 @@ export function createSeedStore(): DemoStore {
         country: "Singapore",
         port: "Singapore",
         payment_terms: "LC",
-        supplier_country_allowed: "India",
+        supplier_country_allowed: "India,UK,USA,UAE,Netherlands",
         match_score: 0,
         status: "Open",
         created_at: hoursAgo(40),
@@ -133,7 +147,7 @@ export function createSeedStore(): DemoStore {
         country: "USA",
         port: "New York",
         payment_terms: "TT",
-        supplier_country_allowed: "India",
+        supplier_country_allowed: "India,UK,UAE,Singapore,Netherlands",
         match_score: 0,
         status: "Open",
         created_at: hoursAgo(55),
@@ -148,11 +162,17 @@ export function createSeedStore(): DemoStore {
         country: "UK",
         port: "Felixstowe",
         payment_terms: "TT",
-        supplier_country_allowed: "India",
+        supplier_country_allowed: "India,USA,UAE,Singapore,Netherlands",
         match_score: 0,
         status: "Open",
         created_at: hoursAgo(70),
       },
+      {id:"lead-07",buyer_profile_id:"demo-import-india",buyer_company:"Demo Coast Imports",product:"Refined coconut oil (demo)",
+       hs_code:"151319",quantity:1800,unit:"kg",country:"India",port:"Mundra",payment_terms:"TT",
+       supplier_country_allowed:"UK,USA,UAE",match_score:0,status:"Open",created_at:hoursAgo(2)},
+      {id:"lead-08",buyer_profile_id:"demo-import-india",buyer_company:"Demo Coast Imports",product:"Pulses and lentils (demo)",
+       hs_code:"0713",quantity:5000,unit:"kg",country:"India",port:"Chennai",payment_terms:"LC",
+       supplier_country_allowed:"UK,USA,UAE",match_score:0,status:"Open",created_at:hoursAgo(4)},
     ],
     unlocks: [], messages: [], credit_lots: [], verification_checks: [], support_tickets: [],
     contacts: [
@@ -192,6 +212,9 @@ export function createSeedStore(): DemoStore {
         email: "buyer-f@demo.test",
         phone: "+00 111 000 0006",
       },
+      {lead_id:"lead-07",desk_label:"Demo Coast Imports",email:"oils-in@demo.test",phone:"+00 111 000 0007"},
+      {lead_id:"lead-08",desk_label:"Demo Coast Imports",email:"pulses-in@demo.test",phone:"+00 111 000 0008"},
+      ...exporters.map(e=>({lead_id:e.id,desk_label:e.company_name,email:e.email,phone:"+00 111 000 0000"})),
     ],
   };
 }

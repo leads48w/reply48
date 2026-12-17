@@ -2,7 +2,7 @@ import {Brand} from "@/components/brand";
 import {ProductPhoto} from "@/components/product-photo";
 import {OpeningMarket} from "@/components/opening-market";
 import {getStore} from "@/lib/store";
-import {policies} from "@/lib/catalog";
+import {liveNeeds,policies} from "@/lib/catalog";
 import { BetaWaitlist } from "@/components/beta-waitlist";
 import Link from "next/link";
 import { getSessionProfile } from "@/lib/auth";
@@ -40,13 +40,13 @@ export default async function LandingPage() {
           </Link>
         </div>
         </div><div className="hero-photo"><ProductPhoto hs="0910"/></div>
-        <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["AI HS-code suggestions","AI need checks before publish","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul><div className="hero-stats"><small>Demo statistics</small><span><b>12</b><span>verified importers</span></span><span><b>8</b><span>needs this week</span></span><span><b>18h</b><span>average reply time</span></span></div></div>
+        <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["AI HS-code suggestions","AI need checks before publish","48-hour reply window","Credit returns if no reply"].map(item => <li key={item}>{item}</li>)}</ul><div className="hero-stats"><small>Demo marketplace</small><span><b>{liveNeeds(store.leads, new Date().getTime()).length}</b><span>live needs</span></span></div></div>
         <OpeningMarket store={store} profile={profile}/>
         <section><h2>How it works</h2><ol className="grid gap-4 sm:grid-cols-4">{["Verify your business","Post a need for free","Unlock a match for one credit","Send a quote and get a reply"].map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>
         <section id="pricing" className="mt-8 space-y-2">
           <h2 className="font-serif text-3xl">Pricing</h2>
-          <p>Importers post sourcing needs free.</p>
-          <p>Lead purchasers (exporters) pay per replied lead. India prototype test pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490 in Stripe test mode. Market and value-band prices in INR, USD, GBP, EUR, AED and SGD are under review.</p>
+          <p>Importers post sourcing needs free. Maximum 3 verified exporters per need, no spam, no membership.</p>
+          <p>Lead purchasers pay per replied lead only, with no membership. India prototype pricing: Rs 149 per replied lead, 10-credit pack Rs 1,490 in Stripe test mode. Prices in USD, GBP, EUR, AED and SGD are confirmed at onboarding.</p>
           <p>No reply in 48 hours, the credit returns. A confirmed invalid contact also returns the credit.</p>
           <p>Tier 1 lead purchasers get 3 welcome credits, valid 30 days.</p>
         </section>

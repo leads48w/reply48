@@ -20,10 +20,18 @@ export async function verifyBusiness(form: FormData) {
   if (!profile.role) redirect("/role");
 
   if(profile.id===SEED_PROFILE_IDS.sellerTier0 || profile.tier===1)redirect("/verify");
+  if(!buyerCountries.includes(field(form,"country"))) redirect("/verify?error=country");
   const evaluated=checkBusiness(profile,form);
   try {
   const db=database();
   if(db){
+    const previous=await db.from("verification_checks").select("check_name").eq("profile_id",profile.id);
+    if(previous.error) redirect("/verify?error=save");
+    const obsolete=previous.data.filter(row=>!evaluated.checks.some(c=>c.check_name===row.check_name)).map(row=>row.check_name);
+    if(obsolete.length){
+      const removed=await db.from("verification_checks").delete().eq("profile_id",profile.id).in("check_name",obsolete);
+      if(removed.error) redirect("/verify?error=save");
+    }
     const result=await db.from("verification_checks").upsert(evaluated.checks,{onConflict:"profile_id,check_name"});
     if(result.error) redirect("/verify?error=save");
     await upsertProfile(evaluated.profile);

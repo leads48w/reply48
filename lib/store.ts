@@ -16,7 +16,16 @@ let writeQueue: Promise<void> = Promise.resolve();
 async function readStore(): Promise<DemoStore> {
   try {
     const raw = await readFile(STORE_PATH, "utf8");
-    return storeRecords(JSON.parse(raw));
+    const stored:DemoStore=JSON.parse(raw);
+    const demo=createSeedStore();
+    for(const p of demo.profiles) if(p.id.startsWith("demo-")&&!stored.profiles.some(x=>x.id===p.id)) stored.profiles.push(p);
+    for(const need of demo.leads){
+      const existing=stored.leads.find(l=>l.id===need.id);
+      if(existing && existing.supplier_country_allowed==="India")existing.supplier_country_allowed=need.supplier_country_allowed;
+      if(!existing && need.buyer_profile_id==="demo-import-india")stored.leads.push(need);
+    }
+    for(const c of demo.contacts) if(!stored.contacts.some(x=>x.lead_id===c.lead_id))stored.contacts.push(c);
+    return storeRecords(stored);
   } catch {
     return storeRecords(createSeedStore());
   }

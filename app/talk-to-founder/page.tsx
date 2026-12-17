@@ -16,7 +16,7 @@ async function requestCall(f:FormData){
 }
 export default async function Founder({searchParams}:{searchParams:Promise<{saved?:string;error?:string}>}){
  const p=await requireProfile(),q=await searchParams;
- return <PageShell><h1>Talk to the founder</h1>{q.saved?<p>Request received. Expect a response within 24 hours.</p>:<form action={requestCall}><p>Use fictional details for this prototype.</p>{q.error&&<p role="alert">Check the details and try again.</p>}
+ return <PageShell><section className="founder-panel"><small>Reply48 · Onboarding</small><h1>Talk to the founder</h1>{q.saved?<p>Request received. Expect a response within 24 hours.</p>:<form action={requestCall}><p>Use fictional details for this prototype.</p>{q.error&&<p role="alert">Check the details and try again.</p>}
  {([["name","Name",""],["company","Company",p.company_name],["trade","What you trade",""],["time","Preferred time and time zone",""]] as const).map(([k,label,v])=><label key={k} className="block my-2">{label}<input className="block border p-2" required maxLength={160} name={k} defaultValue={v}/></label>)}
- <RoleCountry role={p.role??"buyer"} country={p.country}/><button>Request a call</button></form>}</PageShell>;
+ <RoleCountry role={p.role??"buyer"} country={p.country}/><button className="primary w-full">Request a call</button></form>}</section></PageShell>;
 }

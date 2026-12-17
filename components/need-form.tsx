@@ -51,7 +51,8 @@ function DraftForm({country, profileId, approved, suppliers = buyerCountries, de
     try { return {draft: restore(key, country, demo, suppliers), storageIssue: false}; }
     catch { return {draft: emptyDraft(country, suppliers), storageIssue: true}; }
   });
-  const [current, setDraft] = useState(initial.draft);
+  const [draft, setDraft] = useState(initial.draft);
+  const current = {...draft, suppliers: draft.suppliers.filter(c=>c!==draft.country)};
   const [storageIssue, setStorageIssue] = useState(initial.storageIssue);
   const [error, setError] = useState("");
   const [savedId, setSavedId] = useState("");
@@ -114,8 +115,8 @@ function DraftForm({country, profileId, approved, suppliers = buyerCountries, de
       setError("Pick an HS code or choose Not sure to continue.");
       return;
     }
-    if (current.step === 2 && (!current.suppliers.length || !ports[current.country]?.includes(current.port))) {
-      setError("Select a destination port and an allowed supplier country.");
+    if (current.step >= 2 && (current.suppliers.length < 2 || !ports[current.country]?.includes(current.port))) {
+      setError("Select a destination port and at least two foreign supplier countries.");
       return;
     }
     if (current.step < 3) { update({step: current.step + 1}); return; }
@@ -179,8 +180,8 @@ function DraftForm({country, profileId, approved, suppliers = buyerCountries, de
       <label>Payment terms<select value={current.terms} aria-describedby="payment-terms-help" onChange={e => update({terms: e.target.value})}>
         {["TT","LC","DP","DA"].map(term => <option key={term}>{term}</option>)}</select></label>
       <p id="payment-terms-help">TT = bank transfer, LC = letter of credit, DP = documents against payment, DA = documents against acceptance.</p>
-      <label>Allowed supplier countries<select multiple required size={6} value={current.suppliers}
-        onChange={e => update({suppliers: Array.from(e.target.selectedOptions, o=>o.value)})}>{buyerCountries.map(c=><option key={c}>{c}</option>)}</select></label>
+      <label>Allowed supplier countries (choose at least two)<select multiple required size={5} value={current.suppliers}
+        onChange={e => update({suppliers: Array.from(e.target.selectedOptions, o=>o.value)})}>{buyerCountries.filter(c=>c!==current.country).map(c=><option key={c}>{c}</option>)}</select></label>
     </>}
     {current.step === 3 && <>
       <p>{product?.name || catalog.find(item => item.hs === current.category)?.name || "Product pending"} · HS {confirmed ? current.hs : "to confirm"} · {current.quantity} {current.unit}</p>

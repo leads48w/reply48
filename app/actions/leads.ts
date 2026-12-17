@@ -41,6 +41,8 @@ export async function postNeed(formData: FormData) {
   };
 
   const incoterm=String(formData.get("incoterm")??"");
+  const origins = new Set(input.supplier_country_allowed.split(","));
+  if(origins.size < 2 || origins.has(country))return {error:"Choose at least two supplier countries outside your own country."};
   if(!validHs(input.hs_code)||!ports[country]?.includes(input.port)||!input.supplier_country_allowed.split(",").every(c=>buyerCountries.includes(c))||!incoterms.includes(incoterm))return {error:"Choose a launch port, supplier country, Incoterm and HS code."};
   const check = checkNeed(input);
   if (!check.verified || !input.product || !input.country || !input.port || !input.supplier_country_allowed) {

@@ -192,3 +192,22 @@ body:has(.support-dialog[open]) { overflow:hidden; }
   .support-greeting button:last-child { display:grid;place-items:center;min-width:35px; }
   body:has(.call-panel) .support-greeting { display:none; }
 }
+
+#categories, #pricing { scroll-margin-top: 6rem; }
+.founder-panel, dialog.entry-dialog {
+  margin: auto; width: min(100%, 32rem); padding: clamp(1.2rem,4vw,2rem);
+  background: white; color: #0f1b2d; border: 1px solid #e3e8f2;
+  border-top: 5px solid #f28c28; border-radius: 14px; box-shadow: 0 12px 36px #1b2a6b18;
+}
+.founder-panel small, .entry-dialog small { color: #1b2a6b; font-weight: 700; line-height: 44px; }
+.founder-panel h1, dialog.entry-dialog h2 { clear: both; font-size: 1.55rem; line-height: 1.25; font-weight: 750; margin: .5rem 0 1rem; }
+.founder-panel label { display: block; font-weight: 600; margin: 1rem 0; }
+.founder-panel :is(input, select) { width: 100%; background: #f4f6fb; border: 1px solid #bcc8dd; border-radius: 10px; padding: .75rem; margin-top: .3rem; font-weight: 400; }
+dialog.entry-dialog { width: min(92vw,26rem); max-height: 92dvh; overflow: auto; }
+dialog.entry-dialog::backdrop { background: #0f1b2d99; }
+.entry-close { float:right; min-height:44px; padding:0 .75rem; background:#f4f6fb; color:#1b2a6b; border-radius:10px; }
+dialog.entry-dialog a { display:flex; justify-content:center; align-items:center; min-height:48px; margin-top:.75rem; border:1px solid #1b2a6b; border-radius:10px; font-weight:650; background:white; color:#1b2a6b; text-decoration:none; }
+dialog.entry-dialog a:first-of-type { background:#1b2a6b; color:white; }
+@media (max-width: 767px) {
+  dialog.entry-dialog[open] { width: 100%; max-width: 100%; }
+}
