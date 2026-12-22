@@ -51,7 +51,7 @@ export default async function LandingPage() {
           <p>Tier 1 lead purchasers get 3 welcome credits, valid 30 days.</p>
         </section>
         <section className="mt-8"><h2 className="font-serif text-3xl">Who the beta is for</h2><p>Importers and exporters in the USA, UAE, UK, Netherlands, Singapore and India. Matches are cross-border only. Both businesses must accept the trade route.</p>
-        <p className="mt-2">Importer supply opens first, then paying unlocks at scale. Importer supply opens first, then paying unlocks at scale. Importer supply opens first, then paying unlocks at scale. Participants get founder-led onboarding and direct support. Lead purchasers try three unlocks. Importers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
+        <p className="mt-2">Importer supply opens first, then paying unlocks at scale. Participants get founder-led onboarding and direct support. Lead purchasers try three unlocks. Importers post one need with priority matching and aim to reply within 48 hours. Both join a 15-minute feedback call.</p>
 </section>
         <BetaWaitlist />
         <footer aria-label="Policies" className="mt-10 flex flex-wrap gap-4 border-t pt-5"><Brand/>{Object.entries(policies).map(([slug,[title]])=><Link key={slug} href={`/policy/${slug}`}>{title}</Link>)}</footer>
