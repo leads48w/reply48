@@ -30,7 +30,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
         .filter(c=>c.count).sort((a,b)=>b.count-a.count).slice(0,3);
       return <Link className="country-tile" key={country} href={`/needs?country=${country}`}>
         <small>Import and export</small><strong>{country}</strong>
-        <p>{matches.length} live {matches.length===1?"need":"needs"}</p>
+        <p>{matches.length} demo {matches.length===1?"need":"needs"} open</p>
         <small>{top.map(c=>c.name).join(", ")||"No active categories"}</small></Link>;
     })}</div></section>
     <section id="categories"><h2>Category catalog</h2><div className="market-grid">{categoryOrder.map(cat=>{
@@ -39,13 +39,13 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
       for(const row of rows) counts.set(row.hs_code,(counts.get(row.hs_code)??0)+1);
       const codes=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([code])=>code);
       return <article key={cat.hs} className="market-card"><ProductPhoto hs={cat.hs}/><div><h3>{cat.name}</h3>
-        <p>{rows.length} live {rows.length===1?"need":"needs"} · HS {codes.length?codes.join(", "):cat.hs}</p>
+        <p>{rows.length} demo {rows.length===1?"need":"needs"} open · HS {codes.length?codes.join(", "):cat.hs}</p>
         <Link aria-label={`View needs for ${cat.name}`} href={`/needs?hs=${cat.hs}`}>View needs</Link></div></article>;
     })}</div></section>
-    <section><h2>Trusted importers</h2><div className="market-grid">{buyers.map(lead=>
+    <section><h2>Demo importer needs</h2><p className="section-note">Demo listings for the beta sandbox. Real needs replace these as importers onboard.</p><div className="market-grid">{buyers.map(lead=>
       <NeedPreview key={lead.id} lead={lead} store={store} profile={profile} now={now}/>)}</div>
-      {!buyers.length&&<p>No verified importer needs are open yet.</p>}</section>
-    <section><h2>Trusted supplier sourcing</h2>
+      {!buyers.length&&<p>No demo importer needs are open yet.</p>}</section>
+    <section><h2>Demo supplier listings</h2><p className="section-note">Demo listings. Verification in beta is format checks plus operations manual review, not a full registry check.</p>
       {catalog.map(cat=>{
         const group=suppliers.filter(l=>l.hs_code.split(",").some(code=>code.trim().startsWith(cat.hs)));
         if(!group.length)return null;
@@ -56,11 +56,11 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
           const responses=threads.filter(u=>store.messages.some(m=>m.unlock_id===u.id && m.sender_profile_id===u.seller_id));
           return <article className="market-card" key={l.id}><ProductPhoto hs={cat.hs}/><div><h4>{l.buyer_company}</h4><p>{l.country} · Ships to {l.port}</p>
             <p>{[...new Set(codes.map(c=>category(c)?.name??c))].join(", ")} · HS {codes.join(", ")}</p>
-            <p>{checks.length?`Passed: ${checks.map(c=>c.check_name).join(", ")}`:"Verified demo listing. Check history unavailable."}</p>
+            <p>{checks.length?`Passed: ${checks.map(c=>c.check_name).join(", ")}`:"Demo listing. Check history unavailable."}</p>
             <span className="response-badge">{threads.length?`Responded in ${responses.length} of ${threads.length} threads`:"No response history yet"}</span><DetailDoor id={l.id} signed={!!profile?.role} supplier/></div></article>;
         })}</div></div>;
       })}
-      {!suppliers.length && <p>No verified suppliers are listed yet.</p>}
+      {!suppliers.length && <p>No demo suppliers are listed yet.</p>}
       <Link className="market-action" href="/talk-to-founder">Request sourcing help</Link>
     </section>
   </>;

@@ -20,9 +20,9 @@ export async function completeEntry(form:FormData){
  try{
    const id=profile?.id??crypto.randomUUID();
    await upsertProfile({...profile,id,email:profile.email,
-    verified_status:"Unverified",tier:0,role,country,company_name:field("company")||(role==="buyer"?"Buyer Desk":"Demo Export Desk"),
+    verified_status:"Unverified",tier:0,role,country,company_name:field("company")||(role==="buyer"?"Importer desk":"Exporter desk"),
     experience_level:role==="seller"?(field("level")==="trader"?"trader":"newbie"):undefined,onboarding_pending:false,
-    entry_details:{name:"",city:"",phone:"",business,suppliers:role==="buyer"?markets:undefined},seller_hs_codes:codes,
+    entry_details:{name:field("name"),city:"",phone:"",business,suppliers:role==="buyer"?markets:undefined},seller_hs_codes:codes,
     ship_countries:role==="seller"?markets:[],accepted_terms:role==="seller"?terms:[],monthly_volume:field("volume")});
 
    return {ok:true};

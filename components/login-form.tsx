@@ -45,7 +45,7 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
   return (
     <div className="mx-auto w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6 shadow-sm">
       <p className="mb-4 text-sm text-[var(--muted)]">
-        {desks ? "Choose a fictional desk to try Reply48." : "Use email to return on another device. For a practice code, enter a fictional @demo.test address."}
+        {desks ? "Choose a fictional desk to try Reply48." : "We email you a one-time code. No password to remember."}
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
         {desks && DEMO_LOGINS.map((login) => (
@@ -62,13 +62,14 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
       {!desks && (!sent ? (
         <form action={onSend} className="flex flex-col gap-3">
           <label className="text-sm">
-            Email
+            Work email
             <input
               name="email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email" inputMode="email" placeholder="you@company.com"
               className="mt-1 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2"
             />
           </label>
@@ -76,15 +77,15 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
             disabled={pending}
             className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)] disabled:opacity-60"
           >
-            {pending ? "Sending…" : "Send code"}
+            {pending ? "Sending code..." : "Email me a code"}
           </button>
         </form>
       ) : (
         <form action={onVerify} className="flex flex-col gap-3">
           <input type="hidden" name="email" value={email} />
-          <p className="text-sm text-[var(--muted)]">{email.endsWith("@demo.test") ? "Use the demo code" : "Check your inbox and spam folder"}</p>
+          <p className="text-sm text-[var(--muted)]">{email.endsWith("@demo.test") ? "Demo address. Use the demo code shown." : `Code sent to ${email}. Check inbox and spam.`}</p>
           <label className="text-sm">
-            One-time code
+            6 digit code
             <input
               name="token" autoComplete="one-time-code" inputMode="numeric"
               required
@@ -96,7 +97,7 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
             disabled={pending}
             className="rounded-full bg-[var(--ink)] px-4 py-2 text-[var(--paper)] disabled:opacity-60"
           >
-            {pending ? "Checking…" : "Verify"}
+            {pending ? "Checking..." : "Verify and continue"}
           </button>
           <button type="button" disabled={pending} onClick={()=>{setSent(false);setError(null)}}>Change email or resend</button>
         </form>

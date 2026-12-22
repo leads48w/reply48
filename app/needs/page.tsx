@@ -23,5 +23,5 @@ export default async function Needs({searchParams}:{searchParams:Promise<Filters
    <Link className="primary ml-4" href={signIn}>Sign in or join free</Link>
  </div>}
  <h1>{suppliers?"Find Sellers":"Find Buyers"}</h1><DiscoveryFilters query={q} suppliers={suppliers}/>
- <p>{needs.length} {suppliers?"suppliers":"buyer needs"}</p><div className="market-grid">{needs.map(l=><NeedPreview key={l.id} lead={l} store={store} profile={profile} now={now}/>)}</div>{!needs.length&&<p>No listings match. <Link href={suppliers?"/needs?view=suppliers":"/needs"}>Clear filters</Link></p>}</PageShell>;
+ <p>{needs.length} demo {suppliers?"supplier listings":"buyer needs"} open. Demo data for the beta sandbox.</p><div className="market-grid">{needs.map(l=><NeedPreview key={l.id} lead={l} store={store} profile={profile} now={now}/>)}</div>{!needs.length&&<p>No listings match. <Link href={suppliers?"/needs?view=suppliers":"/needs"}>Clear filters</Link></p>}</PageShell>;
 }

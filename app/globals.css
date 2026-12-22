@@ -211,3 +211,28 @@ dialog.entry-dialog a:first-of-type { background:#1b2a6b; color:white; }
 @media (max-width: 767px) {
   dialog.entry-dialog[open] { width: 100%; max-width: 100%; }
 }
+
+/* Login funnel and alignment pass, 22 Dec 2026 */
+.funnel-card{background:white;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:1.5rem;margin:1rem auto}
+.funnel-steps{display:flex;gap:.5rem;list-style:none;padding:0;margin:0 0 1rem;flex-wrap:wrap}
+.funnel-steps li{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:600;color:var(--muted)}
+.funnel-steps li span{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;border:1px solid var(--border);background:var(--surface-muted)}
+.funnel-steps li[aria-current="step"]{color:var(--primary)}
+.funnel-steps li[aria-current="step"] span{background:var(--primary);color:white;border-color:var(--primary)}
+.funnel-note{font-size:.9rem;color:var(--muted);margin:.5rem 0}
+.funnel-divider{display:flex;align-items:center;gap:.75rem;margin:1rem 0;color:var(--muted);font-size:.85rem}
+.funnel-divider::before,.funnel-divider::after{content:"";flex:1;border-top:1px solid var(--border)}
+.section-note{color:var(--muted);margin:-.5rem 0 1rem}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.role-cards button{text-align:left;padding:1rem;border:1px solid var(--border);border-radius:12px;background:white;display:grid;gap:.35rem;min-height:44px}
+.role-cards button span{color:var(--muted);font-size:.9rem}
+.role-cards button[aria-pressed="true"]{border-color:var(--primary);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.check-chip{display:flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:10px;padding:.6rem .75rem;font-weight:600;min-height:44px}
+.check-chip input{width:auto}
+.wizard input,.wizard select,.funnel-card input{min-height:44px}
+@media(max-width:767px){
+  .role-cards{grid-template-columns:1fr}
+  .wizard,.funnel-card{padding:1rem;margin:.5rem auto}
+  .funnel-steps li{font-size:.78rem}
+}

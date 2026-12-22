@@ -11,7 +11,7 @@ import { getSessionProfile } from "@/lib/auth";
 export const instant = false;
 export const metadata: Metadata = { title: "Login" };
 
-export default async function LoginPage({searchParams}:{searchParams:Promise<{required?:string;next?:string;error?:string;method?:string;trial?:string;hs?:string;view?:string}>}) {
+export default async function LoginPage({searchParams}:{searchParams:Promise<{required?:string;next?:string;error?:string;reason?:string;method?:string;trial?:string;hs?:string;view?:string}>}) {
   const profile = await getSessionProfile();
   const q=await searchParams,next=destination(q.next);
   if(!profile && q.method==="google" && process.env.GOOGLE_AUTH_ENABLED==="true")redirect("/api/auth/google?next="+encodeURIComponent(next));
@@ -24,7 +24,7 @@ export default async function LoginPage({searchParams}:{searchParams:Promise<{re
   if(profile)return <PageShell><Brand/><SignupWizard trial={false} buyer={next==="/buyer/post"} next={next}/></PageShell>;
   return (
     <PageShell><Brand/>
-      {(await searchParams).required && <p>Please sign in to continue</p>}{q.method==="google" && <p role="status">Google sign-in opens with beta invites, use email code</p>}{q.error&&<p role="alert">Google sign-in could not finish. Use email code.</p>}<AccountEntry next={next} google={process.env.GOOGLE_AUTH_ENABLED==="true"}/>
+      {q.required && <p role="status">Please sign in to continue. You will land back where you were.</p>}{q.method==="google" && process.env.GOOGLE_AUTH_ENABLED!=="true" && <p role="status">Google sign-in is not open here yet. Use the email code below.</p>}{q.error&&<p role="alert">Google sign-in could not finish. Use the email code below.{q.reason?` Reference: ${q.reason}`:""}</p>}<AccountEntry next={next} google={process.env.GOOGLE_AUTH_ENABLED==="true"}/>
     </PageShell>
   );
 }

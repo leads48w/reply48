@@ -13,5 +13,5 @@ export function TradePicker({value,onChange,single=false}:{value:string[];onChan
  }}>{c.name}</button>)}</fieldset>
  {categories.length>0&&<fieldset><legend>Subcategories</legend>{options.filter(o=>categories.includes(o.category)).map(o=><button type="button" key={o.hs} aria-pressed={subs.includes(o.hs)} onClick={()=>{const next=toggle(subs,o.hs);setSubs(next);onChange(value.filter(h=>next.includes(h)))}}>{o.name}</button>)}</fieldset>}
  {subs.length>0&&<fieldset><legend>HS codes</legend>{options.filter(o=>subs.includes(o.hs)).map(o=><button type="button" key={o.hs} aria-pressed={value.includes(o.hs)} onClick={()=>onChange(toggle(value,o.hs))}>{o.hs} · {o.name}</button>)}</fieldset>}
- <button type="button" onClick={()=>{setSubs([]);setCategories([]);onChange([])}}>Not sure</button></div>;
+ <button type="button" onClick={()=>{setSubs([]);setCategories([]);onChange([])}}>Not sure yet, skip for now</button>{value.length>0&&<p className="funnel-note">{value.length} selected. You can change this in Profile.</p>}</div>;
 }
