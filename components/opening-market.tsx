@@ -9,7 +9,7 @@ import type { DemoStore, Profile } from "@/lib/types";
 export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Profile|null}) {
   const now = new Date().getTime();
   const seedIds=new Set(store.profiles.filter(p=>p.email.endsWith("@demo.test")).map(p=>p.id));
-  const realLeads=store.leads.filter(l=>!seedIds.has(l.buyer_profile_id)&&!(l.supplier_profile_id&&seedIds.has(l.supplier_profile_id))&&!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product));
+  const realLeads=store.leads.filter(l=>!seedIds.has(l.buyer_profile_id??"")&&!(l.supplier_profile_id&&seedIds.has(l.supplier_profile_id))&&!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product));
   const needs = liveNeeds(realLeads, now);
   const preferred = (hs:string) => Number(profile?.role === "seller" && profile.seller_hs_codes.some(code=>code.startsWith(hs)));
   const preferredCountry = (name:string) => Number(profile?.role === "buyer" && name === marketName(profile.country));

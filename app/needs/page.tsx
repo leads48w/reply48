@@ -10,7 +10,7 @@ import {filterListings,type Filters} from "@/lib/discovery";
 import {scoreLead,passesHardFilters} from "@/lib/matching";
 export default async function Needs({searchParams}:{searchParams:Promise<Filters & {trial?:string; next?:string}>}){
  const [store,profile,q]=await Promise.all([getStore(),getSessionProfile(),searchParams]),now=new Date().getTime(),suppliers=q.view==="suppliers";
- const seedIds=new Set(store.profiles.filter(p=>p.email.endsWith("@demo.test")).map(p=>p.id)); const realLeads=store.leads.filter(l=>!seedIds.has(l.buyer_profile_id)&&!(l.supplier_profile_id&&seedIds.has(l.supplier_profile_id))&&!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product));
+ const seedIds=new Set(store.profiles.filter(p=>p.email.endsWith("@demo.test")).map(p=>p.id)); const realLeads=store.leads.filter(l=>!seedIds.has(l.buyer_profile_id??"")&&!(l.supplier_profile_id&&seedIds.has(l.supplier_profile_id))&&!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product));
  const rows=suppliers?realLeads.filter(l=>l.supplier_profile_id&&l.status==="Open"):liveNeeds(realLeads,now);
  const needs=filterListings(rows,q);
  if(profile&&q.sort!=="newest"){const rank=(l:typeof needs[number])=>passesHardFilters(l,profile)?scoreLead(l,profile,store.unlocks.filter(u=>u.seller_id===profile.id).length):0;needs.sort((a,b)=>rank(b)-rank(a))}
