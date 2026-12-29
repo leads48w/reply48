@@ -1,4 +1,5 @@
-import type {Lead} from "./types";
+import type {Lead,Profile} from "./types";
+import {SEED_PROFILE_IDS} from "./seed";
 export const catalog=[
  ["Rice and grains","1006","1586201375761-83865001e31c"],["Spices","0910","1596040033229-a9821ebd058d"],["Edible oils","1513","1474979266404-7eaacbcd87c5"],
  ["Tea","0902","1564890369478-c89ca6d9cde9"],["Coffee","0901","1447933601403-0c6688de566e"],["Pulses and lentils","0713","1515543904379-3d757afe72e4"],
@@ -9,6 +10,12 @@ export const category=(code:string)=>catalog.find(c=>code.startsWith(c.hs));
 export const countries=["India","USA","UAE","Netherlands","UK","Singapore","Bangladesh","Sri Lanka","Nepal","Saudi Arabia","Malaysia","Indonesia","Vietnam"];
 export const waitlistCountries=["China"];
 export const countryListText="India, USA, UAE, Netherlands, UK, Singapore, Bangladesh, Sri Lanka, Nepal, Saudi Arabia, Malaysia, Indonesia and Vietnam";
+const seedProfileIds=new Set<string>([...Object.values(SEED_PROFILE_IDS),"demo-import-india"]);
+export function publicLeads(leads:Lead[],profiles:Profile[]=[]){
+ const seedIds=new Set([...seedProfileIds,...profiles.filter(x=>x.email.endsWith("@demo.test")).map(x=>x.id)]);
+ return leads.filter(l=>!seedIds.has(l.buyer_profile_id??"")&&!(l.supplier_profile_id&&seedIds.has(l.supplier_profile_id))
+  &&!/^(demo-|lead-0[1-8]$)/.test(l.id)&&!/^(demo\b|seller tier|buyer desk$|buyer [a-f]$)/i.test(l.buyer_company.trim())&&!/\(demo\)/i.test(l.product));
+}
 export function liveNeeds(leads:Lead[],now:number){
  return leads.filter(l=>!!l.buyer_profile_id && !l.supplier_profile_id && l.status==="Open" && (!l.expires_at || Date.parse(l.expires_at)>now) && (l.unlock_count??0)<3).sort((a,b)=>b.created_at.localeCompare(a.created_at));
 }
