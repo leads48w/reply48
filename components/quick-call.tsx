@@ -30,7 +30,7 @@ export function QuickCallForm({onRequest}: {onRequest?: () => void}) {
     }
   }}>
     <h2>Talk to the founder</h2>
-    <p>Use fictional details for this demo.</p>
+    <p>Beta onboarding call. We reply within 24 hours.</p>
     {([["name","Name"],["company","Company"],["mobile","Mobile or WhatsApp (+00)"],["trade","What you trade"],["time","Preferred time"]] as const).map(([field,label])=>
       <label key={field}>{label}<input required name={field} maxLength={120}/></label>)}
     <label>Role<select name="role"><option value="buyer">Importer</option><option value="seller">Exporter</option></select></label>
