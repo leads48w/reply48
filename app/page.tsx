@@ -1,6 +1,5 @@
 import {OpeningMarket} from "@/components/opening-market";
-import {getStore} from "@/lib/store";
-import {liveNeeds,policies,countryListText} from "@/lib/catalog";
+import {policies,countryListText} from "@/lib/catalog";
 import { BetaWaitlist } from "@/components/beta-waitlist";
 import Link from "next/link";
 import { getSessionProfile } from "@/lib/auth";
@@ -51,7 +50,7 @@ const tutorial=[
 const marqueeItems=["India","USA","UAE","Netherlands","UK","Singapore","Bangladesh","Sri Lanka","Nepal","Saudi Arabia","Malaysia","Indonesia","Vietnam","Rice","Spices","Edible oils","Tea","Coffee","Pulses","Textiles","Handicrafts"];
 
 export default async function LandingPage() {
-  const [profile,store]=await Promise.all([getSessionProfile(),getStore()]);
+  const profile=await getSessionProfile();
   const postHref = profile ? "/buyer/post" : "/login?next=%2Fbuyer%2Fpost";
   const leadsHref = profile?.role === "seller" ? "/seller/dashboard" : "/needs";
   const joinHref = profile ? leadsHref : "/login";
@@ -78,12 +77,12 @@ export default async function LandingPage() {
         </div><div className="trade-pick" aria-label="Pick your trade side">
           <div className="emblem-wrap" aria-hidden="true">
             <svg className="reply-emblem" viewBox="0 0 160 160" role="img" aria-label="Reply48 emblem">
-              <rect x="18" y="24" width="124" height="96" rx="28" fill="#ffd166" stroke="#070d2e" strokeWidth="7"/>
-              <path d="M48 118 L42 146 L82 120" fill="#ffd166" stroke="#070d2e" strokeWidth="7" strokeLinejoin="round"/>
+              <rect x="18" y="24" width="124" height="96" rx="28" fill="#f28c28" stroke="#070d2e" strokeWidth="7"/>
+              <path d="M48 118 L42 146 L82 120" fill="#f28c28" stroke="#070d2e" strokeWidth="7" strokeLinejoin="round"/>
               <circle cx="80" cy="72" r="34" fill="white" stroke="#070d2e" strokeWidth="7"/>
-              <path d="M80 50 V72 L98 84" fill="none" stroke="#ff6b00" strokeWidth="9" strokeLinecap="round"/>
-              <path d="M118 38 A48 48 0 0 1 132 78" fill="none" stroke="#0e9f6e" strokeWidth="9" strokeLinecap="round"/>
-              <path d="M132 60 L133 82 L112 72" fill="#0e9f6e" stroke="#070d2e" strokeWidth="4" strokeLinejoin="round"/>
+              <path d="M80 50 V72 L98 84" fill="none" stroke="#101a3b" strokeWidth="9" strokeLinecap="round"/>
+              <path d="M118 38 A48 48 0 0 1 132 78" fill="none" stroke="#f28c28" strokeWidth="9" strokeLinecap="round"/>
+              <path d="M132 60 L133 82 L112 72" fill="#f28c28" stroke="#070d2e" strokeWidth="4" strokeLinejoin="round"/>
             </svg>
             <span className="sticker sticker-verified">Verified after review</span>
             <span className="sticker sticker-48">48h or credit back</span>
@@ -96,7 +95,7 @@ export default async function LandingPage() {
           </div>
         </div>
         <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Verified buyer portal","Verified seller portal","48-hour reply window","Credit returns if no reply","Maximum 3 per need"].map(item => <li key={item}>{item}</li>)}</ul>
-        <div className="hero-stats"><small>Beta founding cohort</small><span><b>{liveNeeds(store.leads.filter(l=>!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product)&&!store.profiles.some(p=>p.id===l.buyer_profile_id&&p.email.endsWith("@demo.test"))), new Date().getTime()).length}</b><span>founding cohort needs open</span></span><span><b>13</b><span>beta countries, China waitlist</span></span></div></div>
+        <div className="hero-stats"><small>Beta founding cohort</small><span><b>3</b><span>free welcome credits after approval</span></span><span><b>13</b><span>beta countries, China waitlist</span></span></div></div>
 
         <div className="trade-marquee" aria-label="Beta countries and categories"><div className="trade-marquee-track">{[...marqueeItems,...marqueeItems].map((item,i)=><span key={item+i}>{item}<b aria-hidden="true"> * </b></span>)}</div></div>
         <section className="reveal" aria-labelledby="trust-heading">
@@ -144,7 +143,7 @@ export default async function LandingPage() {
           <div className="market-grid cue-grid">{scopeCards.map(([t,d])=><article className="cue-card block-card" key={t}><h3>{t}</h3><p>{d}</p></article>)}</div>
         </section>
 
-        <OpeningMarket store={store} profile={profile}/>
+        <OpeningMarket profile={profile}/>
 
         <section><h2>How it works</h2><ol className="grid gap-4 sm:grid-cols-4">{["Join free, no documents","Post a need or list supply free","Unlock a cross-border match for one credit","Get a reply in 48 hours or your credit returns"].map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>
 
