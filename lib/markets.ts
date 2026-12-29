@@ -17,13 +17,13 @@ export const markets:Record<string,{prefix:string;registry:string;tax:string;tra
 // Synthetic examples for the sandbox, never proof of registration.
 export function sample(country:string) {
  const examples:Record<string,string[]>={
-   India:["DEMO-SELL-01","ABCDE0000A","ABCDE0000A"],
-   USA:["DEMO-0000","00-0000000",""],
+   India:["EXAMPLE-01","ABCDE0000A","ABCDE0000A"],
+   USA:["EXAMPLE-0000","00-0000000",""],
    UK:["SC000000","GB000000000","GB000000000000"],
    Netherlands:["00000000","NL000000000B00","NL000000000"],
-   UAE:["DEMO-0000","000000000000000","TEST-0000"],
+   UAE:["EXAMPLE-0000","000000000000000","TEST-0000"],
    Singapore:["000000000X","",""],
  };
- const [registry,tax,trade]=examples[country]??["DEMO-0000","DEMO-TAX-0000","DEMO-TRADE-0000"];
- return {company:"Demo Export Desk",registry,tax,trade};
+ const [registry,tax,trade]=examples[country]??["EXAMPLE-0000","EXAMPLE-TAX-0000","EXAMPLE-TRADE-0000"];
+ return {company:"Example Export Company",registry,tax,trade};
 }
