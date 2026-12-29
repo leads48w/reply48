@@ -26,9 +26,9 @@ export async function sendOtp(formData: FormData): Promise<{ ok: true } | { erro
   try {
     const email = readEmail(formData);
     if (demoEmail(email)) return { ok: true };
-    if (!allowedOtpEmail(email)) return { error: "Email login is unavailable here. Try a demo desk." };
+    if (!allowedOtpEmail(email)) return { error: "Email login is unavailable here. Try Google sign in." };
     const { error } = await createSupabaseServer()!.auth.signInWithOtp({ email });
-    return error ? { error: "Email delivery failed. Wait a minute or try the instant demo." } : { ok: true };
+    return error ? { error: "Email delivery failed. Wait a minute or try again." } : { ok: true };
   } catch (error) {
     unstable_rethrow(error);
     return { error: "The code could not be sent. Please retry." };
@@ -41,7 +41,7 @@ export async function verifyOtp(formData: FormData): Promise<{ error: string } |
     const token = String(formData.get("token") ?? "").trim();
     let authId: string | undefined;
     if (demoEmail(email)) {
-      if (token !== DEMO_OTP) return { error: "That demo code is invalid." };
+      if (token !== DEMO_OTP) return { error: "That code is invalid." };
     } else {
       if (!allowedOtpEmail(email)) return { error: "Check your email address and try again." };
       const { data, error } = await createSupabaseServer()!.auth.verifyOtp({ email, token, type: "email" });
