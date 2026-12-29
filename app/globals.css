@@ -374,3 +374,30 @@ a.primary,.primary,.beta-big-button,.pick-card b,.market-action{transition:trans
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.market-hero::before{animation:none}html{scroll-behavior:auto}}
 @media(max-width:767px){.market-hero::before{animation-duration:28s;opacity:.35}}
+
+/* Scroll fix + one palette: navy primary, orange accent, light tints only */
+html{scroll-behavior:auto;overflow-x:clip}
+html,body{max-width:100%;overflow-x:clip;overscroll-behavior-y:auto}
+body{background:#f4f6fb}
+main,.opening{min-width:0;max-width:100%;overflow-x:clip}
+img,svg,video{max-width:100%}
+.reveal{animation:none!important;opacity:1!important;transform:none!important}
+.trade-marquee{transform:none;max-width:100%;contain:paint;background:#f28c28;color:#101a3b}
+.block-card{background:#e8edff!important;color:#101a3b;border-color:#101a3b;box-shadow:6px 6px 0 #101a3b}
+.block-card:nth-child(even){background:#fff1e2!important}
+.block-card h3{color:#101a3b}.block-card p{color:#26315e}
+.country-tile{background:#e8edff!important}.country-tile:nth-child(even){background:#fff1e2!important}
+.country-tile strong,.country-tile p,.country-tile small{color:#101a3b}
+.market-card{background:#fff!important}
+.chat-old{background:#e8edff}.chat-reply48{background:linear-gradient(160deg,#101a3b,#1b2a6b);color:#fff}
+.chat-reply48 header span,.chat-reply48 .chat-meta,.chat-reply48 .chat-buyer{color:#dbe4ff}
+.bubble-me{background:#f28c28;color:#101a3b;border-color:#101a3b}
+.bubble-them{background:#fff;color:#101a3b;border-color:#101a3b}
+.verified-badge{background:#f28c28;color:#101a3b}
+.pick-buyer{background:#e8edff}.pick-seller{background:#fff1e2}
+.sticker-verified{background:#f28c28;color:#101a3b}.sticker-48{background:#e8edff;color:#101a3b}
+.word-swap{color:#f28c28}.word-swap>span:nth-child(2),.word-swap>span:nth-child(3){color:#f28c28}
+.tutorial-list li,.faq-list details{background:#fff}
+.market-hero{background:linear-gradient(125deg,#070d2e,#172a7a 62%,#1b2a6b);box-shadow:10px 10px 0 #f28c28}
+.trade-pick{background:#fff}
+@media(max-width:767px){body{padding-bottom:7rem}.block-card{box-shadow:4px 4px 0 #101a3b}}
