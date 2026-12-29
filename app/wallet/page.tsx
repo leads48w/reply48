@@ -57,7 +57,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   return (
     <PageShell>
       <h1 className="font-serif text-3xl">Wallet</h1>
-      {!process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") && <p role="status" className="mt-3">Stripe test payments need setup. The Tier 1 demo desk can unlock and get a credit back with demo credits. Purchases require Stripe test billing.</p>}
+      {!process.env.STRIPE_SECRET_KEY?.startsWith("sk_test_") && <p role="status" className="mt-3">Stripe test payments need setup. Beta credits can unlock and return on no reply. Purchases require Stripe test billing.</p>}
       {balance <= 2 && <p className="mt-3">Low credit balance. Top up before your next unlock.</p>}
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <section className="rounded-2xl border p-5">
@@ -84,7 +84,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
         </section>
         <section className="rounded-2xl border p-5">
           <h2 className="font-medium">Transactions</h2>
-          {lots.map(l=><p key={l.id}>{l.created_at.slice(0,10)} · {l.source}{l.demo_credit ? " (demo credit)" : ""} · +{l.credits_total} credits{!l.demo_credit && ` · Rs ${l.credits_total*149}`}</p>)}
+          {lots.map(l=><p key={l.id}>{l.created_at.slice(0,10)} · {l.source}{l.demo_credit ? " (beta credit)" : ""} · +{l.credits_total} credits{!l.demo_credit && ` · Rs ${l.credits_total*149}`}</p>)}
           <h2 className="mt-3 font-medium">Unlock history</h2>
           {history.length ? <ul className="mt-3 space-y-2">{history.map((unlock) => (
             <li key={unlock.id}><Link className="underline" href={`/leads/${unlock.lead_id}`}>{title(unlock.lead_id)}</Link>
