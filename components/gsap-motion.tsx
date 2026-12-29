@@ -13,6 +13,8 @@ export function GsapMotion(){
         if(cancelled||!window.gsap) return;
         const gsap=window.gsap; gsap.registerPlugin(window.ScrollTrigger);
         gsap.fromTo(".kinetic-headline",{y:34,opacity:0},{y:0,opacity:1,duration:.9,ease:"power3.out"});
+        gsap.to(".reply-emblem",{y:-12,rotate:4,scale:1.04,duration:1.8,yoyo:true,repeat:-1,ease:"sine.inOut"});
+        gsap.fromTo(".pick-card",{y:26,opacity:0},{y:0,opacity:1,duration:.65,stagger:.14,ease:"back.out(1.6)",delay:.35});
         gsap.fromTo(".sticker",{scale:.7,opacity:0},{scale:1,opacity:1,duration:.6,stagger:.12,ease:"back.out(1.8)",delay:.25});
         gsap.utils.toArray(".block-card").forEach((el:any,i:number)=>{
           gsap.fromTo(el,{y:36,opacity:0,rotate:i%2?1:-1},{y:0,opacity:1,rotate:0,duration:.65,ease:"power3.out",
