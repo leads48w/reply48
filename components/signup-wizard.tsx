@@ -40,7 +40,7 @@ export function SignupWizard({next,trial=false,buyer=false,initialCodes=[]}:{nex
      <li><span>3</span> Basic details</li>
    </ol>
    <h1 className="text-2xl font-bold">Preview your matches</h1>
-   <p>Browse masked demo listings now. Sign in only when you open a listing.</p>
+   <p>Browse masked founding cohort listings now. Sign in only when you open a listing.</p>
    <input type="hidden" name="trial" value="1"/>
    {next && <input type="hidden" name="next" value={next}/>}
    <input type="hidden" name="hs" value={codes.join(",")}/>
