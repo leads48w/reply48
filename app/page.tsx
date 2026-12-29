@@ -48,6 +48,8 @@ const tutorial=[
  ["6. Wallet and help","Wallet shows credits and refunds. Help button and Trade Buddy answer questions any time."],
 ];
 
+const marqueeItems=["India","USA","UAE","Netherlands","UK","Singapore","Bangladesh","Sri Lanka","Nepal","Saudi Arabia","Malaysia","Indonesia","Vietnam","Rice","Spices","Edible oils","Tea","Coffee","Pulses","Textiles","Handicrafts"];
+
 export default async function LandingPage() {
   const [profile,store]=await Promise.all([getSessionProfile(),getStore()]);
   const postHref = profile ? "/buyer/post" : "/login?next=%2Fbuyer%2Fpost";
@@ -60,8 +62,9 @@ export default async function LandingPage() {
       <main className="opening mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-16">
         <div className="market-hero hero-animated"><div>
         <p className="hero-kicker">Reply48 Beta Version</p>
-        <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-6xl">
-          Trust is the most expensive thing in trade.
+        <h1 className="kinetic-headline mt-4 max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-6xl" aria-label="Trust is the most expensive thing in trade.">
+          <span className="word-swap" aria-hidden="true"><span>Trust</span><span>Reply</span><span>Verified</span></span>
+          <span aria-hidden="true"> is the most expensive thing in trade.</span>
         </h1>
         <p className="mt-5 max-w-xl text-lg">
           The master portal for buyer and seller. Pay only for a verified counterparty who replies. Importers post sourcing needs free. Exporters list supply free. Whoever unlocks a match pays per replied lead, in either direction. No reply in 48 hours, your credit returns.
@@ -72,11 +75,12 @@ export default async function LandingPage() {
           <Link href={postHref} className="rounded-full border border-[var(--line)] px-5 py-2.5">Post a Need</Link>
           <Link href={leadsHref} className="rounded-full border border-[var(--line)] px-5 py-2.5">Find Buyers</Link>
         </div>
-        </div><div className="hero-photo"><ProductPhoto hs="0910"/></div>
+        </div><div className="hero-photo"><ProductPhoto hs="0910"/><span className="sticker sticker-verified">Verified badge after review</span><span className="sticker sticker-chat">Trade Buddy chat</span><span className="sticker sticker-48">48h reply or credit back</span></div>
         <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Verified buyer portal","Verified seller portal","48-hour reply window","Credit returns if no reply","Maximum 3 per need"].map(item => <li key={item}>{item}</li>)}</ul>
         <div className="hero-stats"><small>Demo marketplace</small><span><b>{liveNeeds(store.leads, new Date().getTime()).length}</b><span>demo needs open</span></span><span><b>13</b><span>beta countries, China waitlist</span></span></div></div>
 
-        <section aria-labelledby="trust-heading">
+        <div className="trade-marquee" aria-label="Beta countries and categories"><div className="trade-marquee-track">{[...marqueeItems,...marqueeItems].map((item,i)=><span key={item+i}>{item}<b aria-hidden="true"> * </b></span>)}</div></div>
+        <section className="reveal" aria-labelledby="trust-heading">
           <h2 id="trust-heading">Why should traders trust Reply48?</h2>
           <p className="section-note">Same question, two very different answers. Example chat, demo data.</p>
           <div className="chat-compare">
@@ -101,38 +105,38 @@ export default async function LandingPage() {
           <div className="mt-4 flex flex-wrap gap-3"><Link className="primary" href={joinHref}>Register free</Link><a className="market-action" href="#waitlist">Join waitlist</a></div>
         </section>
 
-        <section aria-labelledby="portal-heading">
+        <section className="reveal" aria-labelledby="portal-heading">
           <h2 id="portal-heading">Verified seller portal and verified buyer portal</h2>
           <div className="market-grid portal-grid">
-            <article className="cue-card"><h3>Verified Buyer Portal</h3><p>Importers post sourcing needs free. Need goes live only after Tier 1 beta verification. Maximum 3 unlocks, no spam, reply commitment in 48 hours.</p><Link href={postHref}>Post a need</Link></article>
-            <article className="cue-card"><h3>Verified Seller Portal</h3><p>Exporters list supply free with HS codes, ship countries and payment terms. Unlock verified buyer needs, pay only when the buyer replies.</p><Link href="/needs?view=suppliers">See suppliers</Link></article>
-            <article className="cue-card"><h3>Trust verification workflow</h3><p>Tier 0 browse masked listings. Tier 1 publish or unlock: format checks on country documents, then operations manual review in 24 to 48 hours. Trusted badge only after review. Beta truth: not yet a full live registry check in every country.</p><Link href="/policy/verification">Verification policy</Link></article>
+            <article className="cue-card block-card"><h3>Verified Buyer Portal</h3><p>Importers post sourcing needs free. Need goes live only after Tier 1 beta verification. Maximum 3 unlocks, no spam, reply commitment in 48 hours.</p><Link href={postHref}>Post a need</Link></article>
+            <article className="cue-card block-card"><h3>Verified Seller Portal</h3><p>Exporters list supply free with HS codes, ship countries and payment terms. Unlock verified buyer needs, pay only when the buyer replies.</p><Link href="/needs?view=suppliers">See suppliers</Link></article>
+            <article className="cue-card block-card"><h3>Trust verification workflow</h3><p>Tier 0 browse masked listings. Tier 1 publish or unlock: format checks on country documents, then operations manual review in 24 to 48 hours. Trusted badge only after review. Beta truth: not yet a full live registry check in every country.</p><Link href="/policy/verification">Verification policy</Link></article>
           </div>
         </section>
 
-        <section aria-labelledby="cue-heading">
+        <section className="reveal" aria-labelledby="cue-heading">
           <h2 id="cue-heading">Built for traders who need the reply</h2>
-          <div className="market-grid cue-grid">{cueCards.map(([t,d])=><article className="cue-card" key={t}><h3>{t}</h3><p>{d}</p></article>)}</div>
+          <div className="market-grid cue-grid">{cueCards.map(([t,d])=><article className="cue-card block-card" key={t}><h3>{t}</h3><p>{d}</p></article>)}</div>
         </section>
 
-        <section aria-labelledby="scope-heading">
+        <section className="reveal" aria-labelledby="scope-heading">
           <h2 id="scope-heading">Total addressable scope</h2>
           <p className="section-note">Scope we serve in beta. No invented market size numbers.</p>
-          <div className="market-grid cue-grid">{scopeCards.map(([t,d])=><article className="cue-card" key={t}><h3>{t}</h3><p>{d}</p></article>)}</div>
+          <div className="market-grid cue-grid">{scopeCards.map(([t,d])=><article className="cue-card block-card" key={t}><h3>{t}</h3><p>{d}</p></article>)}</div>
         </section>
 
         <OpeningMarket store={store} profile={profile}/>
 
         <section><h2>How it works</h2><ol className="grid gap-4 sm:grid-cols-4">{["Join free, no documents","Post a need or list supply free","Unlock a cross-border match for one credit","Get a reply in 48 hours or your credit returns"].map((step,i)=><li key={step}>{i+1}. {step}</li>)}</ol></section>
 
-        <section aria-labelledby="try-heading">
+        <section className="reveal" aria-labelledby="try-heading">
           <h2 id="try-heading">Try it with signup</h2>
           <p>Basic details first: name, company, role, country, markets, category. Documents later, only at publish or unlock.</p>
           <ol className="tutorial-list">{tutorial.map(([t,d])=><li key={t}><strong>{t}</strong><span>{d}</span></li>)}</ol>
           <Link className="primary" href={joinHref}>Sign Up free</Link>
         </section>
 
-        <section aria-labelledby="traders-heading">
+        <section className="reveal" aria-labelledby="traders-heading">
           <h2 id="traders-heading">Real traders, beta first</h2>
           <p>Reply48 is in beta with founder led onboarding. Demo listings are labelled demo until real importer needs replace them. Pilot traders test 3 free unlocks and give feedback on a quick call. No fake testimonials, no invented customer numbers.</p>
           <p className="mt-2">Importer supply opens first, then paying unlocks at scale. Participants get direct support and priority matching on the first live need.</p>
