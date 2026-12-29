@@ -36,7 +36,7 @@ export function LeadCard({ lead, history, checks }: { lead: MatchedLead; history
       {lead.match_reasons && lead.match_reasons.length > 0 && <p className="mt-3 text-sm">Why this match: {lead.match_reasons.join(" · ")}</p>}
       {!lead.supplier_profile_id && <p className="mt-3 text-sm">{history}</p>}
       <details className="mt-2 text-sm"><summary>{checks.length ? "Verification details" : "Prototype verification details"}</summary>
-        {checks.length ? <ul>{checks.map(c=><li key={c.id}>{c.check_name} · {c.result} · {c.created_at.slice(0,10)}</li>)}</ul> : <p>No dated checks are recorded for this demo listing.</p>}
+        {checks.length ? <ul>{checks.map(c=><li key={c.id}>{c.check_name} · {c.result} · {c.created_at.slice(0,10)}</li>)}</ul> : <p>No dated checks are recorded for this listing yet.</p>}
       </details>
       <Link className="card-door primary" href={`/leads/${lead.id}`}>View details</Link>
     </article>
