@@ -70,13 +70,32 @@ export default async function LandingPage() {
         <p className="mt-5 max-w-xl text-lg">
           The master portal for buyer and seller. Pay only for a verified counterparty who replies. Importers post sourcing needs free. Exporters list supply free. Whoever unlocks a match pays per replied lead, in either direction. No reply in 48 hours, your credit returns.
         </p>
-        <p className="hero-buddy">Trade Buddy is your trader pickup help inside Reply48. Ask, match, unlock, get the reply.</p>
+        <p className="hero-buddy">Pick your trade side. Trade Buddy picks your verified match. Buyer need or seller supply, one pick, one reply clock.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href={joinHref} className="beta-big-button">Beta Version. Join free</Link>
           <Link href={postHref} className="rounded-full border border-[var(--line)] px-5 py-2.5">Post a Need</Link>
           <Link href={leadsHref} className="rounded-full border border-[var(--line)] px-5 py-2.5">Find Buyers</Link>
         </div>
-        </div><div className="hero-photo"><ProductPhoto hs="0910"/><span className="sticker sticker-verified">Verified badge after review</span><span className="sticker sticker-chat">Trade Buddy chat</span><span className="sticker sticker-48">48h reply or credit back</span></div>
+        </div><div className="trade-pick" aria-label="Pick your trade side">
+          <div className="emblem-wrap" aria-hidden="true">
+            <svg className="reply-emblem" viewBox="0 0 160 160" role="img" aria-label="Reply48 emblem">
+              <rect x="18" y="24" width="124" height="96" rx="28" fill="#ffd166" stroke="#070d2e" strokeWidth="7"/>
+              <path d="M48 118 L42 146 L82 120" fill="#ffd166" stroke="#070d2e" strokeWidth="7" strokeLinejoin="round"/>
+              <circle cx="80" cy="72" r="34" fill="white" stroke="#070d2e" strokeWidth="7"/>
+              <path d="M80 50 V72 L98 84" fill="none" stroke="#ff6b00" strokeWidth="9" strokeLinecap="round"/>
+              <path d="M118 38 A48 48 0 0 1 132 78" fill="none" stroke="#0e9f6e" strokeWidth="9" strokeLinecap="round"/>
+              <path d="M132 60 L133 82 L112 72" fill="#0e9f6e" stroke="#070d2e" strokeWidth="4" strokeLinejoin="round"/>
+            </svg>
+            <span className="sticker sticker-verified">Verified after review</span>
+            <span className="sticker sticker-48">48h or credit back</span>
+          </div>
+          <p className="pick-title">Trade Buddy pick</p>
+          <p className="pick-niche">Spices, oils, rice and agri trade. Cross-border only. Maximum 3 picks per need.</p>
+          <div className="pick-cards">
+            <Link href={postHref} className="pick-card pick-buyer"><strong>I am a Buyer</strong><span>Post a need free. Get verified seller picks.</span><b>Pick Buyer</b></Link>
+            <Link href="/needs?view=suppliers" className="pick-card pick-seller"><strong>I am a Seller</strong><span>List supply free. Get verified buyer picks.</span><b>Pick Seller</b></Link>
+          </div>
+        </div>
         <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Verified buyer portal","Verified seller portal","48-hour reply window","Credit returns if no reply","Maximum 3 per need"].map(item => <li key={item}>{item}</li>)}</ul>
         <div className="hero-stats"><small>Beta founding cohort</small><span><b>{liveNeeds(store.leads.filter(l=>!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product)&&!store.profiles.some(p=>p.id===l.buyer_profile_id&&p.email.endsWith("@demo.test"))), new Date().getTime()).length}</b><span>founding cohort needs open</span></span><span><b>13</b><span>beta countries, China waitlist</span></span></div></div>
 
