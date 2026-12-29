@@ -15,10 +15,10 @@ export function DocumentFields({initial,buyer,sandbox}:{initial:string;buyer:boo
    ["bank_name","Business bank account name",demo.company],
    ...(india?[
      ["pan","PAN",demo.tax],["gstin","GSTIN","00ABCDE0000A0Z0"],["iec","IEC",demo.trade],
-     ["bank_account","Bank last four","0000"],["ifsc","IFSC","DEMO0000000"]
+     ["bank_account","Bank last four","0000"],["ifsc","IFSC","EXAM0000000"]
    ]:[["tax",m.tax,demo.tax],...(["USA","Singapore"].includes(country)?[]:[["trade",m.trade,demo.trade]])]),
    ...(buyer?[
-     ["business_email","Business email","company@demo.test"],["website","Company website","https://buyer.demo.test"],["phone","Phone","+00 111 000 0000"]
+     ["business_email","Business email","you@company.com"],["website","Company website","https://yourcompany.com"],["phone","Phone","+00 111 000 0000"]
    ]:[])
  ];
  return <>
