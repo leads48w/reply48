@@ -236,3 +236,53 @@ dialog.entry-dialog a:first-of-type { background:#1b2a6b; color:white; }
   .wizard,.funnel-card{padding:1rem;margin:.5rem auto}
   .funnel-steps li{font-size:.78rem}
 }
+
+/* Reply48 beta landing redesign 2026-12-30 */
+.hero-kicker{letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:#ffd9ad}
+.hero-buddy{margin-top:1rem;color:#e9efff;font-weight:600}
+.beta-big-button{display:inline-flex;align-items:center;background:var(--orange);color:var(--ink);font-weight:800;font-size:1.05rem;padding:.9rem 1.4rem;border-radius:999px;box-shadow:0 10px 30px #00000033}
+@keyframes heroGlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-animated{background-size:180% 180%;animation:heroGlow 14s ease infinite}
+.hero-animated h1,.hero-animated .hero-kicker,.hero-animated .beta-big-button{animation:riseIn .8s ease both}
+@media(prefers-reduced-motion:reduce){.hero-animated,.hero-animated h1,.hero-animated .hero-kicker,.hero-animated .beta-big-button{animation:none}}
+.section-note{color:var(--muted);margin-bottom:1rem}
+.chat-compare{display:grid;gap:1rem}
+@media(min-width:760px){.chat-compare{grid-template-columns:1fr 1fr}}
+.chat-box{background:white;border:1px solid var(--border);border-radius:16px;padding:1.1rem;box-shadow:var(--shadow);display:grid;gap:.65rem;align-content:start}
+.chat-box header{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:.6rem}
+.chat-box header span{color:var(--muted);font-size:.85rem}
+.chat-old{opacity:.92;background:#f7f8fa}
+.chat-reply48{border-color:#9fd8bf}
+.chat-meta{color:var(--muted);font-size:.8rem;text-align:center}
+.bubble{border-radius:14px;padding:.7rem .9rem;max-width:92%}
+.bubble-me{background:#e8edff;justify-self:end}
+.bubble-them{background:#e7f6ef;justify-self:start}
+.chat-silence{color:#a01e28;font-weight:650;text-align:center;padding:1rem;border:1px dashed #d8a7ad;border-radius:12px}
+.verified-badge{display:inline-block;background:#0e9f6e;color:white;font-weight:750;border-radius:999px;padding:.25rem .7rem;font-size:.82rem}
+.badge-soft{background:#e8edff;color:var(--primary)}
+.chat-buyer{color:var(--muted)}
+.waitlist-line{margin-top:1rem;font-weight:700}
+.cue-card{background:white;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:1.1rem}
+.cue-card h3{margin-bottom:.5rem}
+.cue-card p{color:var(--muted)}
+.cue-card a{display:inline-block;margin-top:.7rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tutorial-list{display:grid;gap:.7rem;margin:1rem 0}
+.tutorial-list li{background:white;border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;display:grid;gap:.25rem}
+.tutorial-list span{color:var(--muted)}
+.faq-list{display:grid;gap:.6rem}
+.faq-list details{background:white;border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem}
+.faq-list summary{font-weight:700;min-height:44px;display:flex;align-items:center}
+.faq-list p{color:var(--muted);margin-top:.5rem}
+.site-footer{margin-top:3rem;border-top:1px solid var(--line);padding:2rem 0 1rem}
+.footer-grid{display:grid;gap:1.5rem}
+@media(min-width:760px){.footer-grid{grid-template-columns:1.4fr repeat(4,1fr)}}
+.footer-grid nav{display:grid;gap:.5rem;align-content:start}
+.footer-grid nav a{text-decoration:underline;text-underline-offset:3px}
+.footer-grid p,.footer-grid span{color:var(--muted)}
+.social-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
+.social-row a{border:1px solid var(--line);border-radius:999px;padding:.4rem .7rem;background:white;font-weight:650;font-size:.85rem}
+.social-row small{color:var(--muted)}
+.footer-copy{margin-top:1.5rem;color:var(--muted);font-size:.9rem}
+.whatsapp-float{position:fixed;right:1rem;bottom:5.4rem;z-index:49;width:54px;height:54px;border-radius:50%;background:#25d366;color:#07351a;display:grid;place-items:center;font-weight:900;box-shadow:var(--raised);font-size:.85rem}
+@media(max-width:767px){.whatsapp-float{bottom:calc(56px + env(safe-area-inset-bottom) + 4.6rem);right:.75rem}.beta-big-button{width:100%;justify-content:center}}
