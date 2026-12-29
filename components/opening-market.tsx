@@ -8,12 +8,14 @@ import type { DemoStore, Profile } from "@/lib/types";
 
 export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Profile|null}) {
   const now = new Date().getTime();
-  const needs = liveNeeds(store.leads, now);
+  const seedIds=new Set(store.profiles.filter(p=>p.email.endsWith("@demo.test")).map(p=>p.id));
+  const realLeads=store.leads.filter(l=>!seedIds.has(l.buyer_profile_id)&&!(l.supplier_profile_id&&seedIds.has(l.supplier_profile_id))&&!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product));
+  const needs = liveNeeds(realLeads, now);
   const preferred = (hs:string) => Number(profile?.role === "seller" && profile.seller_hs_codes.some(code=>code.startsWith(hs)));
   const preferredCountry = (name:string) => Number(profile?.role === "buyer" && name === marketName(profile.country));
   const marketOrder = [...countries].sort((a,b)=>preferredCountry(b)-preferredCountry(a));
   const categoryOrder = [...catalog].sort((a,b)=>preferred(b.hs)-preferred(a.hs));
-  const listings = store.leads.filter(l=>l.supplier_profile_id && l.status==="Open");
+  const listings = realLeads.filter(l=>l.supplier_profile_id && l.status==="Open");
   const ids = [...new Set([...needs.map(l=>l.buyer_profile_id), ...listings.map(l=>l.supplier_profile_id)].filter((id):id is string=>Boolean(id)))];
   const db = database();
   const profiles = db && ids.length ? (await db.from("profiles").select("id,role,verified_status,tier").in("id",ids)).data ?? [] : store.profiles;
@@ -30,7 +32,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
         .filter(c=>c.count).sort((a,b)=>b.count-a.count).slice(0,3);
       return <Link className="country-tile" key={country} href={`/needs?country=${country}`}>
         <small>Import and export</small><strong>{country}</strong>
-        <p>{matches.length} demo {matches.length===1?"need":"needs"} open</p>
+        <p>{matches.length?`${matches.length} founding cohort ${matches.length===1?"need":"needs"} open`:"Founding cohort opening"}</p>
         <small>{top.map(c=>c.name).join(", ")||"No active categories"}</small></Link>;
     })}{waitlistCountries.map(country=><div className="country-tile" key={country}><small>Waitlist only</small><strong>{country}</strong><p>Join the waitlist. Matching is not open yet.</p><small>Manual review when opened</small></div>)}</div></section>
     <section id="categories"><h2>Category catalog</h2><div className="market-grid">{categoryOrder.map(cat=>{
@@ -39,13 +41,13 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
       for(const row of rows) counts.set(row.hs_code,(counts.get(row.hs_code)??0)+1);
       const codes=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([code])=>code);
       return <article key={cat.hs} className="market-card"><ProductPhoto hs={cat.hs}/><div><h3>{cat.name}</h3>
-        <p>{rows.length} demo {rows.length===1?"need":"needs"} open · HS {codes.length?codes.join(", "):cat.hs}</p>
+        <p>{rows.length?`${rows.length} founding cohort ${rows.length===1?"need":"needs"} open`:"Founding cohort opening"} · HS {codes.length?codes.join(", "):cat.hs}</p>
         <Link aria-label={`View needs for ${cat.name}`} href={`/needs?hs=${cat.hs}`}>View needs</Link></div></article>;
     })}</div></section>
-    <section><h2>Demo importer needs</h2><p className="section-note">Demo listings for the beta sandbox. Real needs replace these as importers onboard.</p><div className="market-grid">{buyers.map(lead=>
+    <section><h2>Founding cohort importer needs</h2><p className="section-note">Beta founding cohort. Verified importer needs appear here as importers onboard.</p><div className="market-grid">{buyers.map(lead=>
       <NeedPreview key={lead.id} lead={lead} store={store} profile={profile} now={now}/>)}</div>
-      {!buyers.length&&<p>No demo importer needs are open yet.</p>}</section>
-    <section><h2>Demo supplier listings</h2><p className="section-note">Demo listings. Verification in beta is format checks plus operations manual review, not a full registry check.</p>
+      {!buyers.length&&<div className="cue-card block-card"><h3>Beta founding cohort opening</h3><p>No verified importer needs are live yet. Post the first need free, or join the waitlist.</p><Link href="/buyer/post">Post a Need</Link></div>}</section>
+    <section><h2>Founding cohort supplier listings</h2><p className="section-note">Beta founding cohort. Verification is format checks plus operations manual review, not a full registry check.</p>
       {catalog.map(cat=>{
         const group=suppliers.filter(l=>l.hs_code.split(",").some(code=>code.trim().startsWith(cat.hs)));
         if(!group.length)return null;
@@ -56,11 +58,11 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
           const responses=threads.filter(u=>store.messages.some(m=>m.unlock_id===u.id && m.sender_profile_id===u.seller_id));
           return <article className="market-card" key={l.id}><ProductPhoto hs={cat.hs}/><div><h4>{l.buyer_company}</h4><p>{l.country} · Ships to {l.port}</p>
             <p>{[...new Set(codes.map(c=>category(c)?.name??c))].join(", ")} · HS {codes.join(", ")}</p>
-            <p>{checks.length?`Passed: ${checks.map(c=>c.check_name).join(", ")}`:"Demo listing. Check history unavailable."}</p>
+            <p>{checks.length?`Passed: ${checks.map(c=>c.check_name).join(", ")}`:"Check history unavailable yet."}</p>
             <span className="response-badge">{threads.length?`Responded in ${responses.length} of ${threads.length} threads`:"No response history yet"}</span><DetailDoor id={l.id} signed={!!profile?.role} supplier/></div></article>;
         })}</div></div>;
       })}
-      {!suppliers.length && <p>No demo suppliers are listed yet.</p>}
+      {!suppliers.length && <div className="cue-card block-card"><h3>Beta founding cohort opening</h3><p>No verified supplier listings are live yet. List your supply free, or join the waitlist.</p><Link href="/login">List supply</Link></div>}
       <Link className="market-action" href="/talk-to-founder">Request sourcing help</Link>
     </section>
   </>;
