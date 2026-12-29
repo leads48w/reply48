@@ -347,3 +347,20 @@ body{background:#fff4e6}
  .support-launcher{bottom:calc(56px + env(safe-area-inset-bottom) + 5.2rem);right:.75rem}
  .block-card{box-shadow:5px 5px 0 #101a3b}.chat-box{box-shadow:5px 5px 0 #101a3b}
 }
+
+/* Trade Buddy pick hero */
+.trade-pick{background:#fff4e6;color:#101a3b;border:3px solid #070d2e;border-radius:26px;box-shadow:9px 9px 0 #070d2e;padding:1.3rem;position:relative;overflow:visible}
+.emblem-wrap{position:relative;display:grid;place-items:center;padding:.4rem 0 .2rem}
+.reply-emblem{width:min(210px,58vw);height:auto;filter:drop-shadow(6px 6px 0 #070d2e);animation:emblemFloat 4s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes emblemFloat{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}50%{transform:translateY(-12px) rotate(3deg) scale(1.04)}}
+.trade-pick .sticker-verified{top:2%;left:0}.trade-pick .sticker-48{bottom:4%;left:auto;right:0}
+.pick-title{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:950;letter-spacing:-.03em;text-align:center;color:#101a3b!important;margin:.4rem 0 0}
+.pick-niche{text-align:center;color:#26315e!important;font-weight:700;margin:.35rem auto 1rem;max-width:34ch}
+.pick-cards{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.pick-card{display:grid;gap:.45rem;border:3px solid #070d2e;border-radius:18px;padding:1rem;box-shadow:5px 5px 0 #070d2e;transition:transform .2s ease,box-shadow .2s ease;color:#101a3b}
+.pick-buyer{background:#8ef0c3}.pick-seller{background:#ffd166}
+.pick-card strong{font-size:1.25rem;font-weight:950}.pick-card span{font-weight:650;color:#26315e}
+.pick-card b{justify-self:start;background:#101a3b;color:white;border-radius:999px;padding:.45rem .85rem}
+@media(hover:hover){.pick-card:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:8px 9px 0 #070d2e}}
+@media(max-width:767px){.pick-cards{grid-template-columns:1fr}.trade-pick{box-shadow:6px 6px 0 #070d2e}.reply-emblem{width:168px}}
+@media(prefers-reduced-motion:reduce){.reply-emblem{animation:none}}
