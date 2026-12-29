@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getSessionProfile } from "@/lib/auth";
 import { Header } from "@/components/header";
 import { Brand } from "@/components/brand";
+import { GsapMotion } from "@/components/gsap-motion";
 
 export const instant = false;
 
@@ -58,7 +59,7 @@ export default async function LandingPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <Header profile={profile} />
+      <Header profile={profile} /><GsapMotion/>
       <main className="opening mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-16">
         <div className="market-hero hero-animated"><div>
         <p className="hero-kicker">Reply48 Beta Version</p>
