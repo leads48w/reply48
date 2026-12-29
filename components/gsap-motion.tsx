@@ -1,6 +1,6 @@
 "use client";
 import {useEffect} from "react";
-declare global { interface Window { gsap?: any; ScrollTrigger?: any } }
+declare global { interface Window { gsap?: any; ScrollTrigger?: any; Lenis?: any } }
 export function GsapMotion(){
   useEffect(()=>{
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -12,6 +12,11 @@ export function GsapMotion(){
         if(!window.ScrollTrigger) await load("https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js");
         if(cancelled||!window.gsap) return;
         const gsap=window.gsap; gsap.registerPlugin(window.ScrollTrigger);
+        try{ if(!window.Lenis) await load("https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js");
+          if(window.Lenis && window.innerWidth>=768){ const lenis=new window.Lenis({duration:1.05,smoothWheel:true});
+            lenis.on("scroll",window.ScrollTrigger.update);
+            gsap.ticker.add((t:number)=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0); }
+        }catch{}
         gsap.fromTo(".kinetic-headline",{y:34,opacity:0},{y:0,opacity:1,duration:.9,ease:"power3.out"});
         gsap.to(".reply-emblem",{y:-12,rotate:4,scale:1.04,duration:1.8,yoyo:true,repeat:-1,ease:"sine.inOut"});
         gsap.fromTo(".pick-card",{y:26,opacity:0},{y:0,opacity:1,duration:.65,stagger:.14,ease:"back.out(1.6)",delay:.35});

@@ -364,3 +364,13 @@ body{background:#fff4e6}
 @media(hover:hover){.pick-card:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:8px 9px 0 #070d2e}}
 @media(max-width:767px){.pick-cards{grid-template-columns:1fr}.trade-pick{box-shadow:6px 6px 0 #070d2e}.reply-emblem{width:168px}}
 @media(prefers-reduced-motion:reduce){.reply-emblem{animation:none}}
+
+/* Vanta-like light net + vivid buttons */
+.market-hero{position:relative;isolation:isolate;overflow:hidden}
+.market-hero::before{content:"";position:absolute;inset:-40%;z-index:-1;background-image:radial-gradient(circle,#ffffff66 1.5px,transparent 1.6px),linear-gradient(35deg,transparent 48%,#ff8a1e55 49%,transparent 51%);background-size:34px 34px,120px 120px;animation:netDrift 18s linear infinite;opacity:.55}
+@keyframes netDrift{to{transform:translate(60px,34px) rotate(2deg)}}
+a.primary,.primary,.beta-big-button,.pick-card b,.market-action{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+@media(hover:hover){a.primary:hover,.primary:hover,.market-action:hover{transform:translateY(-3px) scale(1.03);box-shadow:5px 6px 0 #070d2e}}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){.market-hero::before{animation:none}html{scroll-behavior:auto}}
+@media(max-width:767px){.market-hero::before{animation-duration:28s;opacity:.35}}

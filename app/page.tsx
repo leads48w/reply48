@@ -1,4 +1,3 @@
-import {ProductPhoto} from "@/components/product-photo";
 import {OpeningMarket} from "@/components/opening-market";
 import {getStore} from "@/lib/store";
 import {liveNeeds,policies,countryListText} from "@/lib/catalog";
