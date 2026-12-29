@@ -142,7 +142,7 @@ function DraftForm({country, profileId, approved, suppliers = buyerCountries, de
     <p>Posting as a buyer in {current.country}</p>
     {storageIssue && <p role="alert">This browser could not save your draft. Keep this page open.</p>}
     <fieldset disabled={busy} className="min-w-0">
-    {demo && current.step < 3 && <label>Demo buyer country
+    {demo && current.step < 3 && <label>Buyer country
       <select value={current.country} onChange={e => update({country: e.target.value, port: ports[e.target.value][0]})}>
         {buyerCountries.map(name => <option key={name}>{name}</option>)}
       </select></label>}
