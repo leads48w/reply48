@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: `%s · ${APP_NAME}`,
   },
   description:
-    "Importers post sourcing needs free. Lead purchasers pay only when a verified importer replies.",
+    "Trust is the most expensive thing in trade. Verified buyer and seller portal. Pay only for a counterparty who replies in 48 hours.",
 };
 
 async function ContextualHelp(){
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </Suspense>
-        <Suspense fallback={null}><QuickCall/><ContextualHelp/></Suspense>
+        <Suspense fallback={null}><QuickCall/><ContextualHelp/></Suspense><a className="whatsapp-float" href="/#footer-contact" aria-label="WhatsApp coming soon" title="WhatsApp coming soon">WA</a>
       </body>
     </html>
   );
