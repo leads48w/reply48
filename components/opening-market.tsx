@@ -1,6 +1,6 @@
 import {DetailDoor} from "./detail-door";
 import Link from "next/link";
-import { catalog, category, countries, inCountry, liveNeeds, marketName } from "@/lib/catalog";
+import { catalog, category, countries, waitlistCountries, inCountry, liveNeeds, marketName } from "@/lib/catalog";
 import { database } from "@/lib/supabase/admin";
 import { ProductPhoto } from "./product-photo";
 import { NeedPreview } from "./need-preview";
@@ -32,7 +32,7 @@ export async function OpeningMarket({store,profile}:{store:DemoStore;profile:Pro
         <small>Import and export</small><strong>{country}</strong>
         <p>{matches.length} demo {matches.length===1?"need":"needs"} open</p>
         <small>{top.map(c=>c.name).join(", ")||"No active categories"}</small></Link>;
-    })}</div></section>
+    })}{waitlistCountries.map(country=><div className="country-tile" key={country}><small>Waitlist only</small><strong>{country}</strong><p>Join the waitlist. Matching is not open yet.</p><small>Manual review when opened</small></div>)}</div></section>
     <section id="categories"><h2>Category catalog</h2><div className="market-grid">{categoryOrder.map(cat=>{
       const rows=needs.filter(l=>l.hs_code.startsWith(cat.hs));
       const counts=new Map<string,number>();
