@@ -1,6 +1,6 @@
 export function maskEmail(email: string): string {
   const [local, domain] = email.split("@");
-  if (!local || !domain) return "••••@demo.test";
+  if (!local || !domain) return "••••@company.com";
   return `${local[0]}••••@${domain}`;
 }
 
