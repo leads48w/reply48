@@ -239,7 +239,7 @@ export function SupportWidget({account,role,tier,walletBand}: {account:string;ro
               <button type="button" onClick={()=>article("A6")}><SupportIcon name="edit"/>Post a need</button>
             </div>
             <section className="support-group"><h3>Popular articles</h3><HelpList entries={popular} onOpen={article}/></section>
-            <p className="support-market"><span/>Beta is live. Importers and exporters in the USA, UAE, UK, Netherlands, Singapore and India.</p>
+            <p className="support-market"><span/>Beta is live. Importers and exporters in India, USA, UAE, Netherlands, UK, Singapore, Bangladesh, Sri Lanka, Nepal, Saudi Arabia, Malaysia, Indonesia and Vietnam. China waitlist only.</p>
           </>}
         </> : session.tab==="conversation" ?
           <SupportConversation key={active?.id??"empty"} threads={session.threads} active={active} busy={busy||saving} error={error}
