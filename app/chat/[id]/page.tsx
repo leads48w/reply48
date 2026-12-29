@@ -24,7 +24,7 @@ export default async function Thread({params,searchParams}:{params:Promise<{id:s
    try {await returnUnanswered(u);u=(await getStore()).unlocks.find(row=>row.id===id) ?? u;} catch {error="billing";}
  }
  const contact=store.contacts.find(c=>c.lead_id===lead.id);
- return <PageShell><h1 className="font-serif text-3xl">{lead.product} chat</h1><p>{u.state}{u.demo_credit && " · Demo credit"}</p>
+ return <PageShell><h1 className="font-serif text-3xl">{lead.product} chat</h1><p>{u.state}{u.demo_credit && " · Beta credit"}</p>
  <p>{lead.quantity} {lead.unit} · HS {lead.hs_code} · {lead.country} · {lead.port} · {lead.payment_terms}</p>
  <section className="my-4 rounded-xl border p-4" aria-label="Status timeline">
    <h2 className="font-semibold">Status timeline</h2>
@@ -44,6 +44,6 @@ export default async function Thread({params,searchParams}:{params:Promise<{id:s
  {error && <p role="alert">{error==="quote"?"Quote could not be sent. Check the amounts, terms and reply window.":error==="billing"?"Stripe credit return pending. Retry after billing is available.":"Message could not be delivered. Check the reply window."}</p>}
  {u.reply_status!=="refunded" && !u.refund_pending && <form action={sendMessage}><input type="hidden" name="thread" value={id}/><label>Message<textarea className="block border p-2" required maxLength={2000} name="body"/></label><button className="my-2 rounded border px-3 py-1">Send message</button></form>}
  {profile.id===u.seller_id && <><Link className="underline" href={`/support?lead=${lead.id}&topic=invalid`}>Report invalid contact</Link>
- {u.reply_status==="none" && <form className="mt-4" action={advanceClock}><input type="hidden" name="thread" value={id}/><PendingButton className="rounded border px-3 py-1" label="Advance 48 hours" busyLabel="Advancing…"/><p>Demo control. Simulate the end of the buyer’s reply window.</p></form>}</>}
+ {u.reply_status==="none" && <form className="mt-4" action={advanceClock}><input type="hidden" name="thread" value={id}/><PendingButton className="rounded border px-3 py-1" label="Advance 48 hours" busyLabel="Advancing…"/><p>Beta test control. Simulate the end of the buyer’s reply window.</p></form>}</>}
  </PageShell>;
 }
