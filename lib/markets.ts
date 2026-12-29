@@ -6,6 +6,13 @@ export const markets:Record<string,{prefix:string;registry:string;tax:string;tra
  Netherlands:{prefix:"NL",registry:"KVK registration",tax:"VAT identification",trade:"EORI number"},
  Singapore:{prefix:"SG",registry:"ACRA registration (UEN)",tax:"GST registration (if applicable)",trade:"Activated Customs Account (UEN)"},
  India:{prefix:"IN",registry:"Udyam, CIN or LLPIN",tax:"PAN and GSTIN",trade:"IEC"},
+ Bangladesh:{prefix:"BD",registry:"Business registration number",tax:"Tax identification number",trade:"Trade licence or customs ID"},
+ "Sri Lanka":{prefix:"LK",registry:"Business registration number",tax:"Tax identification number",trade:"Trade licence or customs ID"},
+ Nepal:{prefix:"NP",registry:"Business registration number",tax:"PAN or tax ID",trade:"Trade licence or customs ID"},
+ "Saudi Arabia":{prefix:"SA",registry:"Commercial registration",tax:"VAT or tax ID",trade:"Customs ID"},
+ Malaysia:{prefix:"MY",registry:"Company registration number",tax:"Tax identification number",trade:"Trade licence or customs ID"},
+ Indonesia:{prefix:"ID",registry:"Business registration number (NIB)",tax:"Tax identification number (NPWP)",trade:"Trade licence or customs ID"},
+ Vietnam:{prefix:"VN",registry:"Enterprise registration number",tax:"Tax code",trade:"Trade licence or customs ID"},
 };
 // Synthetic examples for the sandbox, never proof of registration.
 export function sample(country:string) {
@@ -17,6 +24,6 @@ export function sample(country:string) {
    UAE:["DEMO-0000","000000000000000","TEST-0000"],
    Singapore:["000000000X","",""],
  };
- const [registry,tax,trade]=examples[country];
+ const [registry,tax,trade]=examples[country]??["DEMO-0000","DEMO-TAX-0000","DEMO-TRADE-0000"];
  return {company:"Demo Export Desk",registry,tax,trade};
 }
