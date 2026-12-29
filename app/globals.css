@@ -314,3 +314,36 @@ dialog.entry-dialog a:first-of-type { background:#1b2a6b; color:white; }
 @media(hover:hover){.beta-big-button:hover{transform:translateY(-3px) rotate(-1deg) scale(1.03)}}
 @media(max-width:767px){.kinetic-headline{font-size:clamp(2.35rem,13vw,3.4rem)}.word-swap{min-width:4.6ch}.sticker{font-size:.72rem}.trade-marquee{transform:none}}
 @media(prefers-reduced-motion:reduce){.word-swap>span,.sticker,.trade-marquee-track,.reveal,.beta-big-button{animation:none!important;transition:none!important}.word-swap>span{opacity:0}.word-swap>span:first-child{opacity:1;transform:none}.trade-marquee-track{flex-wrap:wrap;width:auto;white-space:normal}}
+
+/* Saturated Butter blocks + vivid chat 2026-12-30 */
+body{background:#fff4e6}
+.opening section{margin-top:2.6rem}
+.opening h2{font-size:clamp(1.9rem,4.5vw,3.2rem);font-weight:900;letter-spacing:-.03em;color:#101a3b;line-height:1.02}
+.market-hero{background:radial-gradient(circle at 85% 15%,#ff8a1e 0 12%,transparent 32%),linear-gradient(125deg,#070d2e,#172a7a 58%,#2847c9);border:3px solid #070d2e;box-shadow:10px 10px 0 #ff8a1e}
+.block-card{color:#101a3b;border-width:3px;box-shadow:7px 7px 0 #101a3b;padding:1.35rem}
+.block-card h3{font-size:1.35rem;font-weight:900;letter-spacing:-.02em}
+.block-card p{color:#26315e;font-weight:550}
+.block-card:nth-child(5n+1){background:#ffd166}.block-card:nth-child(5n+2){background:#8ef0c3}.block-card:nth-child(5n+3){background:#a9c6ff}.block-card:nth-child(5n+4){background:#ffb3c7}.block-card:nth-child(5n){background:#ff9e5e}
+.cue-grid .block-card{min-height:150px}
+.chat-compare{gap:1.4rem}
+.chat-box{border:3px solid #101a3b;border-radius:22px;box-shadow:8px 8px 0 #101a3b;padding:1.3rem}
+.chat-old{background:#e8eaf2}.chat-old header strong{color:#5a637e}
+.chat-reply48{background:linear-gradient(160deg,#0b3d2e,#0e9f6e 130%);color:white}
+.chat-reply48 header{border-color:#ffffff55}.chat-reply48 header span,.chat-reply48 .chat-meta,.chat-reply48 .chat-buyer{color:#d9ffef}
+.chat-reply48 .chat-meta{color:#d9ffef}.chat-reply48 .chat-buyer{color:#eafff4;font-weight:600}
+.bubble{font-weight:650;box-shadow:0 3px 0 #101a3b33}
+.bubble-me{background:#ffd166;color:#101a3b;border:2px solid #101a3b}
+.bubble-them{background:white;color:#07351a;border:2px solid #07351a}
+.chat-silence{background:#fff;color:#b00020;border:3px dashed #b00020;font-size:1.05rem}
+.country-tile,.market-card{border:3px solid #101a3b!important;box-shadow:6px 6px 0 #101a3b;border-radius:18px;background:white}
+.country-tile:nth-child(odd){background:#a9c6ff}.country-tile:nth-child(even){background:#8ef0c3}
+.tutorial-list li,.faq-list details{border:3px solid #101a3b;box-shadow:5px 5px 0 #101a3b;background:#fff7ec}
+.funnel-card{border:3px solid #101a3b;box-shadow:8px 8px 0 #ff8a1e}
+/* WhatsApp bottom-most, chatbot above it */
+.whatsapp-float{bottom:1rem;right:1rem;z-index:51;border:3px solid #07351a}
+.support-launcher{bottom:5.6rem;right:1rem}
+@media(max-width:767px){
+ .whatsapp-float{bottom:calc(56px + env(safe-area-inset-bottom) + .7rem);right:.75rem}
+ .support-launcher{bottom:calc(56px + env(safe-area-inset-bottom) + 5.2rem);right:.75rem}
+ .block-card{box-shadow:5px 5px 0 #101a3b}.chat-box{box-shadow:5px 5px 0 #101a3b}
+}
