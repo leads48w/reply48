@@ -27,6 +27,6 @@ export function AccountEntry({next = "", google = false}: {next?: string; google
       <summary>Email code login</summary>
       <LoginForm desks={false} next={next}/>
     </details>
-    <p className="funnel-note">Importers and exporters in the USA, UAE, UK, Netherlands, Singapore and India. Matches are cross-border only.</p>
+    <p className="funnel-note">Importers and exporters in India, USA, UAE, Netherlands, UK, Singapore, Bangladesh, Sri Lanka, Nepal, Saudi Arabia, Malaysia, Indonesia and Vietnam. China waitlist only. Matches are cross-border only.</p>
   </div>;
 }
