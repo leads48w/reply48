@@ -77,12 +77,12 @@ export default async function LandingPage() {
         </div>
         </div><div className="hero-photo"><ProductPhoto hs="0910"/><span className="sticker sticker-verified">Verified badge after review</span><span className="sticker sticker-chat">Trade Buddy chat</span><span className="sticker sticker-48">48h reply or credit back</span></div>
         <ul className="trust-strip mt-10 flex flex-wrap gap-4 text-sm">{["Verified buyer portal","Verified seller portal","48-hour reply window","Credit returns if no reply","Maximum 3 per need"].map(item => <li key={item}>{item}</li>)}</ul>
-        <div className="hero-stats"><small>Demo marketplace</small><span><b>{liveNeeds(store.leads, new Date().getTime()).length}</b><span>demo needs open</span></span><span><b>13</b><span>beta countries, China waitlist</span></span></div></div>
+        <div className="hero-stats"><small>Beta founding cohort</small><span><b>{liveNeeds(store.leads.filter(l=>!/^demo\b/i.test(l.buyer_company)&&!/\(demo\)/i.test(l.product)&&!store.profiles.some(p=>p.id===l.buyer_profile_id&&p.email.endsWith("@demo.test"))), new Date().getTime()).length}</b><span>founding cohort needs open</span></span><span><b>13</b><span>beta countries, China waitlist</span></span></div></div>
 
         <div className="trade-marquee" aria-label="Beta countries and categories"><div className="trade-marquee-track">{[...marqueeItems,...marqueeItems].map((item,i)=><span key={item+i}>{item}<b aria-hidden="true"> * </b></span>)}</div></div>
         <section className="reveal" aria-labelledby="trust-heading">
           <h2 id="trust-heading">Why should traders trust Reply48?</h2>
-          <p className="section-note">Same question, two very different answers. Example chat, demo data.</p>
+          <p className="section-note">Same question, two very different answers. Example chat.</p>
           <div className="chat-compare">
             <article className="chat-box chat-old">
               <header><strong>Traditional website</strong><span>General lead portal</span></header>
@@ -93,8 +93,8 @@ export default async function LandingPage() {
             </article>
             <article className="chat-box chat-reply48">
               <header><strong>Trade Buddy</strong><span>Reply48 verified match</span></header>
-              <p><span className="verified-badge">Verified Buyer</span> <span className="verified-badge badge-soft">Demo example</span></p>
-              <p className="chat-buyer">Demo buyer profile: spices importer, UAE route, example traded volume shown only after verification review. Personalised, trustable, reply committed.</p>
+              <p><span className="verified-badge">Verified Buyer</span> <span className="verified-badge badge-soft">Example</span></p>
+              <p className="chat-buyer">Example buyer profile: spices importer, UAE route, example traded volume shown only after verification review. Personalised, trustable, reply committed.</p>
               <p className="chat-meta">30 December 2026</p>
               <p className="bubble bubble-me">I have stock ready. Is this buyer trustable? Can you confirm quantity and payment terms?</p>
               <p className="chat-meta">31 December 2026</p>
@@ -138,7 +138,7 @@ export default async function LandingPage() {
 
         <section className="reveal" aria-labelledby="traders-heading">
           <h2 id="traders-heading">Real traders, beta first</h2>
-          <p>Reply48 is in beta with founder led onboarding. Demo listings are labelled demo until real importer needs replace them. Pilot traders test 3 free unlocks and give feedback on a quick call. No fake testimonials, no invented customer numbers.</p>
+          <p>Reply48 is in beta with founder led onboarding. Founding cohort listings go live only after verification review. Pilot traders test 3 free unlocks and give feedback on a quick call. No fake testimonials, no invented customer numbers.</p>
           <p className="mt-2">Importer supply opens first, then paying unlocks at scale. Participants get direct support and priority matching on the first live need.</p>
         </section>
 
