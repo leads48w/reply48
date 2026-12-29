@@ -98,7 +98,7 @@ export function SignupWizard({next,trial=false,buyer=false,initialCodes=[]}:{nex
      {launchCountries(role).map(c=><option key={c}>{c}</option>)}
    </select>
  </label>
- <p className="funnel-note">Six launch countries only. Matches are cross-border only, so your own country is excluded below.</p>
+ <p className="funnel-note">Beta countries only, China is waitlist only. Matches are cross-border only, so your own country is excluded below.</p>
  <fieldset className="my-4"><legend>{role==="seller"?"Countries you ship to":"Countries you buy from"}</legend>
    <div className="check-grid">
      {launchCountries(role).filter(c=>c!==country).map(c=>
