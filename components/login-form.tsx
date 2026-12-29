@@ -83,7 +83,7 @@ export function LoginForm({desks=true,next=""}:{desks?:boolean;next?:string}) {
       ) : (
         <form action={onVerify} className="flex flex-col gap-3">
           <input type="hidden" name="email" value={email} />
-          <p className="text-sm text-[var(--muted)]">{email.endsWith("@demo.test") ? "Demo address. Use the demo code shown." : `Code sent to ${email}. Check inbox and spam.`}</p>
+          <p className="text-sm text-[var(--muted)]">{email.endsWith("@demo.test") ? "Beta test address. Use the code shown." : `Code sent to ${email}. Check inbox and spam.`}</p>
           <label className="text-sm">
             6 digit code
             <input
