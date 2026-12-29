@@ -5,10 +5,11 @@ import type { Profile, VerificationCheck } from "./types";
 const registryFormats:Record<string,RegExp>={
  India:/^[A-Z0-9-]{4,30}$/, USA:/^[A-Z0-9-]{3,30}$/,
  UK:/^(?:[A-Z]{2}|[0-9]{2})[0-9]{6}$/, Netherlands:/^[0-9]{8}$/,
- UAE:/^[A-Z0-9/-]{3,30}$/, Singapore:/^[A-Z0-9]{8,9}[A-Z]$/
+ UAE:/^[A-Z0-9/-]{3,30}$/, Singapore:/^[A-Z0-9]{8,9}[A-Z]$/,
+ Bangladesh:/^[A-Z0-9/-]{3,30}$/, "Sri Lanka":/^[A-Z0-9/-]{3,30}$/, Nepal:/^[A-Z0-9/-]{3,30}$/, "Saudi Arabia":/^[A-Z0-9/-]{3,30}$/, Malaysia:/^[A-Z0-9/-]{3,30}$/, Indonesia:/^[A-Z0-9/-]{3,30}$/, Vietnam:/^[A-Z0-9/-]{3,30}$/
 };
 const tradeFormats:Record<string,RegExp>={
- India:/^[A-Z0-9]{10}$/, UK:/^(GB|XI)[0-9]{12}$/, Netherlands:/^NL[A-Z0-9]{9,15}$/, UAE:/^[A-Z0-9/-]{4,30}$/
+ India:/^[A-Z0-9]{10}$/, UK:/^(GB|XI)[0-9]{12}$/, Netherlands:/^NL[A-Z0-9]{9,15}$/, UAE:/^[A-Z0-9/-]{4,30}$/, Bangladesh:/^[A-Z0-9/-]{3,30}$/, "Sri Lanka":/^[A-Z0-9/-]{3,30}$/, Nepal:/^[A-Z0-9/-]{3,30}$/, "Saudi Arabia":/^[A-Z0-9/-]{3,30}$/, Malaysia:/^[A-Z0-9/-]{3,30}$/, Indonesia:/^[A-Z0-9/-]{3,30}$/, Vietnam:/^[A-Z0-9/-]{3,30}$/
 };
 const TAX_FORMATS: Record<string, RegExp> = {
   USA: /^\d{2}-?\d{7}$/,
@@ -17,6 +18,7 @@ const TAX_FORMATS: Record<string, RegExp> = {
   Singapore: /^[A-Z0-9]{9,10}$/,
   UAE: /^\d{15}$/,
   India: /^[A-Z]{5}\d{4}[A-Z]$/,
+  Bangladesh: /^[A-Z0-9/-]{3,30}$/, "Sri Lanka": /^[A-Z0-9/-]{3,30}$/, Nepal: /^[A-Z0-9/-]{3,30}$/, "Saudi Arabia": /^[A-Z0-9/-]{3,30}$/, Malaysia: /^[A-Z0-9/-]{3,30}$/, Indonesia: /^[A-Z0-9/-]{3,30}$/, Vietnam: /^[A-Z0-9/-]{3,30}$/,
 };
 
 export function checkBusiness(p:Profile,form:FormData) {
