@@ -449,3 +449,29 @@ img,svg,video{max-width:100%}
 .whatsapp-float{bottom:1rem!important;right:1rem;z-index:52}
 .support-launcher{bottom:5.6rem!important;right:1rem;z-index:51}
 @media(max-width:767px){.whatsapp-float{bottom:calc(56px + env(safe-area-inset-bottom) + .7rem)!important;right:.75rem}.support-launcher{bottom:calc(56px + env(safe-area-inset-bottom) + 5.2rem)!important;right:.75rem}}
+
+/* Hero above the fold 2026-12-30: compact, pick visible first screen */
+.showcase{padding-top:.8rem}
+.sc-hero{gap:1.2rem;padding:clamp(1.1rem,2.6vw,2rem)}
+.sc-hero h1{margin-top:.7rem}
+.kinetic-headline{font-size:clamp(2.3rem,5.2vw,4rem);line-height:1}
+.sc-lede{margin-top:.8rem;font-size:1.05rem;line-height:1.45}
+.sc-cta{margin-top:1rem}.sc-proofline{margin-top:.9rem}
+.trade-pick{padding:.9rem}
+.reply-emblem{width:min(128px,42vw)}
+.pick-title{font-size:clamp(1.45rem,3vw,2rem)}
+.pick-niche{margin:.25rem auto .7rem;font-size:.94rem}
+.pick-card{padding:.75rem;gap:.3rem}
+@media(max-width:767px){
+ .showcase{padding-top:.55rem}
+ .sc-hero{gap:.9rem;padding:1rem .9rem}
+ .kinetic-headline{font-size:clamp(2rem,10.5vw,2.7rem)}
+ .sc-lede{font-size:.98rem}
+ .sc-cta{gap:.55rem}.sc-cta>*{width:auto;flex:1 1 10rem}
+ .sc-proofline{display:none}
+ .reply-emblem{width:92px}
+ .emblem-wrap{padding:0}
+ .pick-cards{grid-template-columns:1fr 1fr;gap:.6rem}
+ .pick-card{padding:.65rem}.pick-card strong{font-size:1.02rem}.pick-card span{font-size:.86rem;line-height:1.35}
+ .sticker{font-size:.66rem}
+}
