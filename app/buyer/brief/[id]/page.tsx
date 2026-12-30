@@ -24,11 +24,11 @@ export default async function Brief({params,searchParams}:{params:Promise<{id:st
  {!report.suppliers.length&&<p>Availability changed. Contact support for a manual shortlist.</p>}
  <h2>Request for quotation</h2><p>{report.rfq}</p>
  <p>Confirm current documents, minimum order and delivery dates directly with suppliers.</p></>:
- <><p>Posting stays free. This optional digital report includes up to three matching overseas suppliers and a ready-to-send quote request. All listings are fictional. No payment for goods.</p>
+ <><p>Posting stays free. This optional digital report includes up to three matching overseas suppliers and a ready-to-send quote request. Beta founding cohort. No payment for goods.</p>
  {report===false||status==="offline"?<p role="alert">Test billing is unavailable. Please try again later.</p>:
  status==="waiting"?<p role="status">Waiting for Stripe confirmation. <a className="underline" href={"?status=waiting"}>Check again</a></p>:
  !count?<p>No matching suppliers yet. Check back later.</p>:
  p.tier!==1?<a href="/verify">Verify your business first</a>:
- <form action={buyBrief}><input type="hidden" name="lead" value={id}/><p>{count} matching supplier{count===1?"":"s"} · Fictional billing details only</p><button className="primary">Review price in test Checkout</button></form>}</>}
+ <form action={buyBrief}><input type="hidden" name="lead" value={id}/><p>{count} matching supplier{count===1?"":"s"} · Stripe test checkout. No real money moves in beta.</p><button className="primary">Review price in Stripe test checkout</button></form>}</>}
  <a className="block underline" href="/my-leads">My needs and conversations</a></article></PageShell>;
 }
