@@ -17,7 +17,7 @@ export default async function Support({searchParams}:{searchParams:Promise<{lead
  const thread=ticketIds.length ? await db?.from("support_messages").select("ticket_id,from_ops,message").in("ticket_id",ticketIds).order("created_at") : null;
  const messages:Record<string,string>={offline:"Ticket service unavailable. Please retry.",window:"Contact reports require a metered unlock within the last 48 hours.",details:"Check the ticket details and try again.",duplicate:"This contact already has a report. See the ticket below."};
  return <PageShell><h1 className="font-serif text-3xl">Talk to a person</h1>
- <p className="my-3">Contact reports are due for review within 24 hours. Include fictional evidence only.</p>
+ <p className="my-3">Contact reports are due for review within 24 hours. Include real evidence only. Do not share passwords or bank details.</p>
  {params.error && <p role="alert">{messages[params.error]}</p>}
  {profile ? <form action={fileTicket} className="grid gap-3 max-w-xl"><label>Topic <select name="topic" defaultValue={params.topic==="invalid"?"Invalid contact":"Other"}>{topics.map(topic=><option key={topic}>{topic}</option>)}</select></label>
  <label>Related lead ID (optional)<input className="block border p-2" name="lead" defaultValue={context?.lead_id ?? params.lead}/></label>
