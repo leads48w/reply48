@@ -88,7 +88,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
           <h2 className="mt-3 font-medium">Unlock history</h2>
           {history.length ? <ul className="mt-3 space-y-2">{history.map((unlock) => (
             <li key={unlock.id}><Link className="underline" href={`/leads/${unlock.lead_id}`}>{title(unlock.lead_id)}</Link>
-              {unlock.unlocked_at.slice(0,10)} · 1 credit · Rs 149{" · "}{!confirmedUnlock(unlock) ? "Payment pending" : unlock.refund_pending ? "Credit return pending" : unlock.reply_status === "none" ? "Awaiting reply" : unlock.state}{unlock.demo_credit && " · Demo credit"}
+              {unlock.unlocked_at.slice(0,10)} · 1 credit · Rs 149{" · "}{!confirmedUnlock(unlock) ? "Payment pending" : unlock.refund_pending ? "Credit return pending" : unlock.reply_status === "none" ? "Awaiting reply" : unlock.state}{unlock.demo_credit && " · Beta credit"}
             </li>
           ))}</ul> : <p className="mt-3 text-sm">No unlocks yet.</p>}
         </section>
