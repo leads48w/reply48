@@ -19,7 +19,7 @@ export default async function VerifyPage({searchParams}:{searchParams:Promise<{e
  return <PageShell><div className="wizard">
    <small>{buyer?"Importer":"Lead purchaser"} · Beta verification</small>
    <h1 className="text-2xl font-bold">Business checks</h1>
-   <p>Use fictional details only. We check formats only. Our operations team handles manual review within 24 to 48 hours.</p>
+   <p>Use your real business details. Beta verification is format checks first, then operations manual review within 24 to 48 hours. Trusted badge only after review.</p>
    <p className="my-3 font-semibold" role="status">Tier {profile.tier} · {profile.verified_status}</p>
    {(await searchParams).error&&<p role="alert">Could not save these checks. Please retry.</p>}
    <ul>{checks.map(c=><li key={c.id} className={c.result==="Pass"?"text-green-800":"text-red-800"}>{c.check_name} · {c.result}{c.result!=="Pass" && " · "+c.detail}</li>)}</ul>
