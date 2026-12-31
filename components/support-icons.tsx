@@ -22,6 +22,6 @@ export function EmptyConversation() {
     <path d="M45 84v-7c0-9 7-15 16-15s16 6 16 15v7H45Z" stroke="#1B2A6B"/>
     <circle cx="61" cy="48" r="10" stroke="#1B2A6B"/>
     <path d="M80 25c0-8 6-14 14-14h10c8 0 14 6 14 14s-6 14-14 14H91l-8 5 2-9c-3-2-5-6-5-10Z" fill="white" stroke="#1B2A6B"/>
-    <path d="M91 25h1m7 0h1m7 0h1M24 69h8m-4-4v8" stroke="#F28C28"/>
+    <path d="M91 25h1m7 0h1m7 0h1M24 69h8m-4-4v8" stroke="#2450d8"/>
   </svg>;
 }
