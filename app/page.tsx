@@ -64,7 +64,7 @@ export default async function LandingPage(){
    </div>
    <div className="trade-pick" aria-label="Pick your trade side">
     <div className="emblem-wrap" aria-hidden="true">
-     <svg className="reply-emblem" viewBox="0 0 160 160" role="img" aria-label="Reply48 emblem"><rect x="18" y="24" width="124" height="96" rx="28" fill="#f28c28" stroke="#070d2e" strokeWidth="7"/><path d="M48 118 L42 146 L82 120" fill="#f28c28" stroke="#070d2e" strokeWidth="7" strokeLinejoin="round"/><circle cx="80" cy="72" r="34" fill="white" stroke="#070d2e" strokeWidth="7"/><path d="M80 50 V72 L98 84" fill="none" stroke="#101a3b" strokeWidth="9" strokeLinecap="round"/><path d="M118 38 A48 48 0 0 1 132 78" fill="none" stroke="#f28c28" strokeWidth="9" strokeLinecap="round"/><path d="M132 60 L133 82 L112 72" fill="#f28c28" stroke="#070d2e" strokeWidth="4" strokeLinejoin="round"/></svg>
+     <svg className="reply-emblem" viewBox="0 0 160 160" role="img" aria-label="Reply48 emblem"><rect x="18" y="24" width="124" height="96" rx="28" fill="#2450d8" stroke="#070d2e" strokeWidth="7"/><path d="M48 118 L42 146 L82 120" fill="#2450d8" stroke="#070d2e" strokeWidth="7" strokeLinejoin="round"/><circle cx="80" cy="72" r="34" fill="white" stroke="#070d2e" strokeWidth="7"/><path d="M80 50 V72 L98 84" fill="none" stroke="#101a3b" strokeWidth="9" strokeLinecap="round"/><path d="M118 38 A48 48 0 0 1 132 78" fill="none" stroke="#2450d8" strokeWidth="9" strokeLinecap="round"/><path d="M132 60 L133 82 L112 72" fill="#2450d8" stroke="#070d2e" strokeWidth="4" strokeLinejoin="round"/></svg>
      <span className="sticker sticker-verified">Verified after review</span><span className="sticker sticker-48">48h or credit back</span>
     </div>
     <p className="pick-title">Pick your trade side.</p>
